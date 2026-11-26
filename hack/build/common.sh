@@ -28,10 +28,34 @@ determine_cri_bin() {
     fi
 }
 
+# CDI_BUILDER_PULL_POLICY: "always" (default) keeps the legacy behavior: bazel-docker.sh
+# pulls the builder image explicitly, in-docker.sh keeps the runtime's default behavior.
+# "never" uses a local image only (for example one made by "make builder-build").
+# Callers must run this before require_local_builder_image and check_builder_stream.
+configure_builder_pull_policy() {
+    CDI_BUILDER_PULL_POLICY="${CDI_BUILDER_PULL_POLICY:-always}"
+    case "${CDI_BUILDER_PULL_POLICY}" in
+    always) BUILDER_RUN_PULL_FLAG="" ;;
+    never) BUILDER_RUN_PULL_FLAG="--pull=never" ;;
+    *)
+        echo "ERROR: CDI_BUILDER_PULL_POLICY must be 'always' or 'never', got '${CDI_BUILDER_PULL_POLICY}'" >&2
+        exit 1
+        ;;
+    esac
+}
+
+# Fail if the builder image is not present in the local container storage.
+require_local_builder_image() {
+    if ! ${CDI_CRI} image inspect "${BUILDER_IMAGE}" >/dev/null 2>&1; then
+        echo "ERROR: CDI_BUILDER_PULL_POLICY=never but ${BUILDER_IMAGE} is not present locally" >&2
+        exit 1
+    fi
+}
+
 # Fail if the builder image's VERSION_ID differs from CDI_CENTOS_STREAM_VERSION.
 check_builder_stream() {
     local os_release version_id
-    os_release=$(${CDI_CRI} run --rm --security-opt label=disable ${DISABLE_SECCOMP:-} --entrypoint cat "${BUILDER_IMAGE}" /etc/os-release) || {
+    os_release=$(${CDI_CRI} run --rm ${BUILDER_RUN_PULL_FLAG:-} --security-opt label=disable ${DISABLE_SECCOMP:-} --entrypoint cat "${BUILDER_IMAGE}" /etc/os-release) || {
         echo "ERROR: cannot read /etc/os-release from ${BUILDER_IMAGE}" >&2
         exit 1
     }
