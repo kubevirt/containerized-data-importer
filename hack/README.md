@@ -46,7 +46,8 @@ The standard workflow is performed inside a helper container to normalize the bu
 - `bazel-build-images`: build all the container images used (for both CDI and functional tests).
 - `bazel-generate`: generate BUILD files for Bazel.
 - `bazel-push-images`: push the built container images to the registry defined in DOCKER_PREFIX
-- `builder-push`: Build and push the builder container image, declared in docker/builder/Dockerfile.
+- `builder-build`: Build a local builder image for the host architecture. Requires `CDI_CENTOS_STREAM_VERSION=9` or `10`.
+- `builder-push`: Build and publish the CS9 and CS10 builder images. Set `CDI_CENTOS_STREAM_VERSION=9` or `10` to publish only one.
 - `clean`: cleans up previous build artifacts
 - `cluster-up`: start a default Kubernetes or Open Shift cluster. set KUBEVIRT_PROVIDER environment variable to either 'k8s-1.18' or 'os-3.11.0' to select the type of cluster. set KUBEVIRT_NUM_NODES to something higher than 1 to have more than one node.
 - `cluster-down`: stop the cluster, doing a make cluster-down && make cluster-up will basically restart the cluster into an empty fresh state.
