@@ -455,6 +455,28 @@ var _ = Describe("Clone processor tests", func() {
 		_, _ = cloneProcessor(stream, common.BlockdeviceClone, dest, false)
 		Expect(cleanedPath).To(Equal(dest))
 	})
+
+	DescribeTable("should report preallocation on filesystem-to-filesystem clone only when requested", func(preallocate bool) {
+		var unarchivedPath string
+		origUnArchive := unArchiveTarFunc
+		defer func() {
+			unArchiveTarFunc = origUnArchive
+		}()
+
+		unArchiveTarFunc = func(reader io.Reader, destDir string) error {
+			unarchivedPath = destDir
+			return nil
+		}
+
+		stream := io.NopCloser(strings.NewReader("data"))
+		preallocationApplied, err := cloneProcessor(stream, common.FilesystemCloneContentType, common.ImporterWritePath, preallocate)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(unarchivedPath).To(Equal(common.ImporterVolumePath))
+		Expect(preallocationApplied).To(Equal(preallocate))
+	},
+		Entry("with preallocation requested", true),
+		Entry("without preallocation requested", false),
+	)
 })
 
 func newFormRequest(path string) *http.Request {

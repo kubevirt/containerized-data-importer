@@ -101,6 +101,8 @@ var uploadProcessorFunc = newUploadStreamProcessor
 var uploadProcessorFuncAsync = newAsyncUploadStreamProcessor
 var cleanDestFunc = importer.CleanAll
 
+var unArchiveTarFunc = util.UnArchiveTar
+
 func bodyReadCloser(r *http.Request) (io.ReadCloser, error) {
 	return r.Body, nil
 }
@@ -477,7 +479,7 @@ func newUploadStreamProcessor(stream io.ReadCloser, dest, imageSize string, file
 func cloneProcessor(stream io.ReadCloser, contentType, dest string, preallocate bool) (bool, error) {
 	if contentType == common.FilesystemCloneContentType {
 		if dest != common.WriteBlockPath {
-			return fileToFileCloneProcessor(stream)
+			return fileToFileCloneProcessor(stream, preallocate)
 		}
 
 		tarImageReader, err := newTarDiskImageReader(stream)
@@ -502,12 +504,13 @@ func cloneProcessor(stream io.ReadCloser, contentType, dest string, preallocate 
 	return false, nil
 }
 
-func fileToFileCloneProcessor(stream io.ReadCloser) (bool, error) {
+func fileToFileCloneProcessor(stream io.ReadCloser, preallocate bool) (bool, error) {
 	defer stream.Close()
-	if err := util.UnArchiveTar(stream, common.ImporterVolumePath); err != nil {
+	if err := unArchiveTarFunc(stream, common.ImporterVolumePath); err != nil {
 		return false, errors.Wrapf(err, "error unarchiving to %s", common.ImporterVolumePath)
 	}
-	return true, nil
+	// The source image is copied as-is, so only report preallocation when it was requested
+	return preallocate, nil
 }
 
 type closeWrapper struct {
