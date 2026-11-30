@@ -58,6 +58,8 @@ type RegistryDataSource struct {
 	certDir           string
 	insecureTLS       bool
 	imageDir          string
+	pullMethod        string
+	imageRootDir      string
 	//The discovered image file in scratch space.
 	url *url.URL
 	//The discovered image info from the registry.
@@ -65,7 +67,7 @@ type RegistryDataSource struct {
 }
 
 // NewRegistryDataSource creates a new instance of the Registry Data Source.
-func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layerMatchAnnotationsJSON, certDir string, insecureTLS bool) (*RegistryDataSource, error) {
+func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layerMatchAnnotationsJSON, certDir, pullMethod, imageRootDir string, insecureTLS bool) (*RegistryDataSource, error) {
 	layer, err := parseLayerSelector(layerMatchAnnotationsJSON)
 	if err != nil {
 		return nil, err
@@ -88,6 +90,8 @@ func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layer
 		imageArchitecture: imageArchitecture,
 		layer:             layer,
 		certDir:           allCertDir,
+		pullMethod:        pullMethod,
+		imageRootDir:      imageRootDir,
 		insecureTLS:       insecureTLS,
 	}, nil
 }
@@ -113,7 +117,22 @@ func (rd *RegistryDataSource) Info() (ProcessingPhase, error) {
 
 // Transfer is called to transfer the data from the source registry to a temporary location.
 func (rd *RegistryDataSource) Transfer(path string, preallocation bool) (ProcessingPhase, error) {
+	if rd.pullMethod == string(cdiv1.RegistryPullNode) {
+		return rd.useNodePulledImage()
+	}
 	return rd.copyImageToScratch(path, preallocation)
+}
+
+func (rd *RegistryDataSource) useNodePulledImage() (ProcessingPhase, error) {
+	if rd.imageRootDir == "" {
+		return ProcessingPhaseError, errors.New("ImporterImageRootDir environment variable is empty")
+	}
+	if isBootcImage(rd.imageRootDir) {
+		klog.Errorf("bootc image detected: this image contains an ostree-based bootable OS and cannot be imported as a regular container disk; bootc-to-disk conversion is not yet implemented")
+		return ProcessingPhaseError, ErrBootcImageDetected
+	}
+	rd.imageDir = filepath.Join(rd.imageRootDir, containerDiskImageDir)
+	return rd.locateImage()
 }
 
 func (rd *RegistryDataSource) copyImageToScratch(path string, preallocation bool) (ProcessingPhase, error) {
@@ -147,7 +166,6 @@ func (rd *RegistryDataSource) locateImage() (ProcessingPhase, error) {
 	klog.V(3).Infof("Successfully found file. VM disk image filename is %s", rd.url.String())
 	return ProcessingPhaseConvert, nil
 }
-
 
 func isBootcImage(basePath string) bool {
 	for _, dir := range []string{"/sysroot", "/ostree"} {
