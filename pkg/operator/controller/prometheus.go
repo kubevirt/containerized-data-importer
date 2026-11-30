@@ -36,6 +36,7 @@ import (
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/source"
 
 	"kubevirt.io/containerized-data-importer/pkg/common"
@@ -341,5 +342,11 @@ func (r *ReconcileCDI) watchPrometheusResources() error {
 		}
 	}
 
-	return nil
+	// The PrometheusRule CRD can be installed or removed while the operator runs.
+	// Reconcile on either, so the monitoring resources are created or cleaned up.
+	var crd client.Object = &extv1.CustomResourceDefinition{}
+	isPrometheusRuleCRD := predicate.NewPredicateFuncs(func(obj client.Object) bool {
+		return obj.GetName() == prometheusRuleCRDName
+	})
+	return r.controller.Watch(source.Kind(r.getCache(), crd, enqueueCDI(r.client), isPrometheusRuleCRD))
 }

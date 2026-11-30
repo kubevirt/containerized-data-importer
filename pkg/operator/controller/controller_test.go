@@ -491,7 +491,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should have CDIOperatorDown", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -529,7 +529,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should use the default runbook URL template when no ENV Variable is set", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -558,7 +558,7 @@ var _ = Describe("Controller", func() {
 				desiredRunbookURLTemplate := "desired/runbookURL/template/%s"
 				os.Setenv(runbookURLTemplateEnv, desiredRunbookURLTemplate)
 
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -586,7 +586,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should create prometheus service monitor", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -606,7 +606,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should create prometheus rbac", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -648,7 +648,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should configure service monitor with authorization", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -684,7 +684,7 @@ var _ = Describe("Controller", func() {
 					return append(monitorDependencies(), monitor())
 				}
 				deployThenRemovePrometheusRuleCRD := func() *args {
-					args := createArgs()
+					args := createArgs(newPrometheusRuleCRD())
 					doReconcile(args)
 					Expect(setDeploymentsReady(args)).To(BeTrue())
 					Expect(args.client.Delete(context.TODO(), newPrometheusRuleCRD())).To(Succeed())
@@ -812,7 +812,6 @@ var _ = Describe("Controller", func() {
 
 				It("should reconcile cleanly when there is nothing to delete", func() {
 					args := createArgs()
-					Expect(args.client.Delete(context.TODO(), newPrometheusRuleCRD())).To(Succeed())
 					doReconcile(args)
 					Expect(setDeploymentsReady(args)).To(BeTrue())
 					doReconcile(args)
@@ -2332,7 +2331,7 @@ func doReconcileExpectDelete(args *args) {
 }
 
 func createClient(objs ...client.Object) client.Client {
-	runtimeObjs := []runtime.Object{newPrometheusRuleCRD()}
+	var runtimeObjs []runtime.Object
 	for _, obj := range objs {
 		runtimeObjs = append(runtimeObjs, obj)
 	}
