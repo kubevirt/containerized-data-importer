@@ -144,6 +144,15 @@ func (rd *RegistryDataSource) Transfer(path string, preallocation bool) (Process
 	return ProcessingPhaseConvert, nil
 }
 
+func isBootcImage() bool {
+	for _, dir := range []string{"/sysroot", "/ostree"} {
+		if fi, err := os.Stat(dir); err == nil && fi.IsDir() {
+			return true
+		}
+	}
+	return false
+}
+
 // TransferFile is called to transfer the data from the source to the passed in file.
 func (rd *RegistryDataSource) TransferFile(fileName string, preallocation bool) (ProcessingPhase, error) {
 	return ProcessingPhaseError, errors.New("Transferfile should not be called")
