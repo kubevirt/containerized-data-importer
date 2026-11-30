@@ -144,9 +144,10 @@ func (rd *RegistryDataSource) Transfer(path string, preallocation bool) (Process
 	return ProcessingPhaseConvert, nil
 }
 
-func isBootcImage() bool {
+
+func isBootcImage(basePath string) bool {
 	for _, dir := range []string{"/sysroot", "/ostree"} {
-		if fi, err := os.Stat(dir); err == nil && fi.IsDir() {
+		if fi, err := os.Stat(filepath.Join(basePath, dir)); err == nil && fi.IsDir() {
 			return true
 		}
 	}
