@@ -55,9 +55,6 @@ elif [ "${go_opt}" == "build" ]; then
         rm -f ${outFile}
         rm -f ${outLink}
         static_flag=""
-        if [ "$tgt" == "tools/cdi-containerimage-server" ]; then
-            static_flag="static"
-        fi
         (
             cd $tgt
             # Only build executables for linux
