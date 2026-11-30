@@ -113,31 +113,35 @@ func (rd *RegistryDataSource) Info() (ProcessingPhase, error) {
 
 // Transfer is called to transfer the data from the source registry to a temporary location.
 func (rd *RegistryDataSource) Transfer(path string, preallocation bool) (ProcessingPhase, error) {
+	return rd.copyImageToScratch(path, preallocation)
+}
+
+func (rd *RegistryDataSource) copyImageToScratch(path string, preallocation bool) (ProcessingPhase, error) {
 	rd.imageDir = filepath.Join(path, containerDiskImageDir)
 	if err := CleanAll(rd.imageDir); err != nil {
 		return ProcessingPhaseError, err
 	}
-
 	size, err := GetAvailableSpace(path)
 	if err != nil {
 		return ProcessingPhaseError, err
 	}
 	if size <= int64(0) {
-		//Path provided is invalid.
+		// Path provided is invalid.
 		return ProcessingPhaseError, ErrInvalidPath
 	}
-
 	klog.V(1).Infof("Copying registry image to scratch space.")
 	rd.info, err = rd.copyImage(path, containerDiskImageDir, preallocation)
 	if err != nil {
 		return ProcessingPhaseError, fmt.Errorf("Failed to read registry image: %w", err)
 	}
+	return rd.locateImage()
+}
 
+func (rd *RegistryDataSource) locateImage() (ProcessingPhase, error) {
 	imageFile, err := getImageFileName(rd.imageDir)
 	if err != nil {
 		return ProcessingPhaseError, fmt.Errorf("Cannot locate image file: %w", err)
 	}
-
 	// imageFile and rd.imageDir are both valid, thus the Join will be valid, and the parse will work, no need to check for parse errors
 	rd.url, _ = url.Parse(filepath.Join(rd.imageDir, imageFile))
 	klog.V(3).Infof("Successfully found file. VM disk image filename is %s", rd.url.String())
