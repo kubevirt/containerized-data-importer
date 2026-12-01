@@ -1506,9 +1506,11 @@ var _ = Describe("Create Importer Pod", func() {
 		pod := &corev1.Pod{}
 		err = reconciler.client.Get(context.TODO(), types.NamespacedName{Name: podName, Namespace: "default"}, pod)
 		Expect(err).ToNot(HaveOccurred())
-		Expect(pod.Spec.InitContainers).To(BeEmpty())
+		Expect(pod.Spec.InitContainers).To(HaveLen(2))
 		Expect(pod.Spec.Containers).To(HaveLen(1))
 		Expect(pod.Spec.Containers[0].TerminationMessagePolicy).To(Equal(corev1.TerminationMessageFallbackToLogsOnError))
+		Expect(pod.Spec.InitContainers[0].TerminationMessagePolicy).To(Equal(corev1.TerminationMessageFallbackToLogsOnError))
+		Expect(pod.Spec.InitContainers[1].TerminationMessagePolicy).To(Equal(corev1.TerminationMessageFallbackToLogsOnError))
 	})
 })
 
@@ -1529,6 +1531,7 @@ var _ = Describe("Import test env", func() {
 			diskID:                    "",
 			uuid:                      "",
 			imageRootDir:              "",
+			envFile:                   "",
 			backingFile:               "",
 			thumbprint:                "",
 			filesystemOverhead:        "0.06",
@@ -1807,6 +1810,10 @@ func createImportTestEnv(podEnvVar *importPodEnvVar, uid string) []corev1.EnvVar
 		{
 			Name:  common.ImporterImageRootDir,
 			Value: podEnvVar.imageRootDir,
+		},
+		{
+			Name:  common.ImporterEnvFile,
+			Value: podEnvVar.envFile,
 		},
 		{
 			Name:  common.ImporterBackingFile,
