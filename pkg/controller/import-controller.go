@@ -84,6 +84,7 @@ type importPodEnvVar struct {
 	source                    string
 	contentType               string
 	imageRootDir              string
+	envFile                   string
 	imageSize                 string
 	certConfigMap             string
 	diskID                    string
@@ -1164,10 +1165,16 @@ func makeImporterContainerSpec(args *importerPodArgs) []corev1.Container {
 		containers[0].VolumeMounts = cc.AddImportVolumeMounts()
 	}
 	if isRegistryNodeImport(args) {
-		containers[0].VolumeMounts = append(containers[0].VolumeMounts, corev1.VolumeMount{
-			MountPath: "/image",
-			Name:      "image-volume",
-		})
+		containers[0].VolumeMounts = append(containers[0].VolumeMounts,
+			corev1.VolumeMount{
+				MountPath: "/image",
+				Name:      "image-volume",
+			},
+			corev1.VolumeMount{
+				MountPath: "/shared",
+				Name:      "shared-volume",
+			},
+		)
 	}
 	if args.scratchPvcName != nil {
 		containers[0].VolumeMounts = append(containers[0].VolumeMounts, corev1.VolumeMount{
@@ -1238,15 +1245,23 @@ func makeImporterVolumeSpec(args *importerPodArgs) []corev1.Volume {
 		},
 	}
 	if isRegistryNodeImport(args) {
-		volumes = append(volumes, corev1.Volume{
-			Name: "image-volume",
-			VolumeSource: corev1.VolumeSource{
-				Image: &corev1.ImageVolumeSource{
-					Reference:  args.importImage,
-					PullPolicy: corev1.PullPolicy(args.pullPolicy),
+		volumes = append(volumes,
+			corev1.Volume{
+				Name: "image-volume",
+				VolumeSource: corev1.VolumeSource{
+					Image: &corev1.ImageVolumeSource{
+						Reference:  args.importImage,
+						PullPolicy: corev1.PullPolicy(args.pullPolicy),
+					},
 				},
 			},
-		})
+			corev1.Volume{
+				Name: "shared-volume",
+				VolumeSource: corev1.VolumeSource{
+					EmptyDir: &corev1.EmptyDirVolumeSource{},
+				},
+			},
+		)
 	}
 	if args.scratchPvcName != nil {
 		volumes = append(volumes, corev1.Volume{
@@ -1318,6 +1333,36 @@ func makeImporterVolumeSpec(args *importerPodArgs) []corev1.Volume {
 
 func makeImporterInitContainersSpec(args *importerPodArgs) []corev1.Container {
 	var initContainers []corev1.Container
+	if isRegistryNodeImport(args) {
+		initContainers = append(initContainers,
+			corev1.Container{
+				Name:            "init",
+				Image:           args.image,
+				ImagePullPolicy: corev1.PullPolicy(args.pullPolicy),
+				Command:         []string{"sh", "-c", "cp /usr/bin/cdi-env-extractor /shared/env-extractor"},
+				VolumeMounts: []corev1.VolumeMount{
+					{
+						MountPath: "/shared",
+						Name:      "shared-volume",
+					},
+				},
+				TerminationMessagePolicy: corev1.TerminationMessageFallbackToLogsOnError,
+			},
+			corev1.Container{
+				Name:            "env-extractor",
+				Image:           args.importImage,
+				ImagePullPolicy: corev1.PullPolicy(args.pullPolicy),
+				Command:         []string{"/shared/env-extractor", "-env-file", "/shared/env"},
+				VolumeMounts: []corev1.VolumeMount{
+					{
+						MountPath: "/shared",
+						Name:      "shared-volume",
+					},
+				},
+				TerminationMessagePolicy: corev1.TerminationMessageFallbackToLogsOnError,
+			},
+		)
+	}
 	if args.vddkImageName != nil && *args.vddkImageName != args.image {
 		initContainers = append(initContainers, corev1.Container{
 			Name:  "vddk-side-car",
@@ -1354,6 +1399,7 @@ func getOwnerUID(args *importerPodArgs) types.UID {
 func setRegistryNodeImportEnvVars(args *importerPodArgs) {
 	args.podEnvVar.pullMethod = string(cdiv1.RegistryPullNode)
 	args.podEnvVar.imageRootDir = "/image"
+	args.podEnvVar.envFile = "/shared/env"
 }
 
 func setImportNodeSelectorArch(args *importerPodArgs, arch string) {
@@ -1433,6 +1479,10 @@ func makeImportEnv(podEnvVar *importPodEnvVar, uid types.UID) []corev1.EnvVar {
 		{
 			Name:  common.ImporterImageRootDir,
 			Value: podEnvVar.imageRootDir,
+		},
+		{
+			Name:  common.ImporterEnvFile,
+			Value: podEnvVar.envFile,
 		},
 		{
 			Name:  common.ImporterBackingFile,

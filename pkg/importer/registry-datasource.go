@@ -60,6 +60,7 @@ type RegistryDataSource struct {
 	imageDir          string
 	pullMethod        string
 	imageRootDir      string
+	envFile           string
 	//The discovered image file in scratch space.
 	url *url.URL
 	//The discovered image info from the registry.
@@ -67,7 +68,7 @@ type RegistryDataSource struct {
 }
 
 // NewRegistryDataSource creates a new instance of the Registry Data Source.
-func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layerMatchAnnotationsJSON, certDir, pullMethod, imageRootDir string, insecureTLS bool) (*RegistryDataSource, error) {
+func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layerMatchAnnotationsJSON, certDir, pullMethod, imageRootDir, envFile string, insecureTLS bool) (*RegistryDataSource, error) {
 	layer, err := parseLayerSelector(layerMatchAnnotationsJSON)
 	if err != nil {
 		return nil, err
@@ -92,6 +93,7 @@ func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layer
 		certDir:           allCertDir,
 		pullMethod:        pullMethod,
 		imageRootDir:      imageRootDir,
+		envFile:           envFile,
 		insecureTLS:       insecureTLS,
 	}, nil
 }
@@ -188,6 +190,22 @@ func (rd *RegistryDataSource) GetURL() *url.URL {
 
 // GetTerminationMessage returns data to be serialized and used as the termination message of the importer.
 func (rd *RegistryDataSource) GetTerminationMessage() *common.TerminationMessage {
+	if rd.pullMethod == string(cdiv1.RegistryPullNode) {
+		if rd.envFile == "" {
+			klog.Errorf("ImporterEnvFile environment variable is empty")
+			return nil
+		}
+		data, err := os.ReadFile(rd.envFile)
+		if err != nil {
+			klog.Errorf("Failed to read env file: %v", err)
+			return nil
+		}
+		klog.V(1).Infof("Found env file: %s", rd.envFile)
+		envString := strings.Split(strings.TrimSpace(string(data)), "\n")
+		return &common.TerminationMessage{
+			Labels: envsToLabels(envString),
+		}
+	}
 	if rd.info == nil {
 		return nil
 	}
