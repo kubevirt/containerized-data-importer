@@ -38,7 +38,7 @@ var _ = Describe("Registry data source", func() {
 	})
 
 	It("should return transfer after info is called", func() {
-		ds, err = NewRegistryDataSource("", "", "", "", "", "", "", "", true)
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", "", "", "", true)
 		Expect(err).ToNot(HaveOccurred())
 		result, err := ds.Info()
 		Expect(err).NotTo(HaveOccurred())
@@ -49,7 +49,7 @@ var _ = Describe("Registry data source", func() {
 		if scratchPath == "" {
 			scratchPath = tmpDir
 		}
-		ds, err = NewRegistryDataSource(ep, accKey, secKey, "", "", certDir, "", "", insecureRegistry)
+		ds, err = NewRegistryDataSource(ep, accKey, secKey, "", "", certDir, "", "", "", insecureRegistry)
 		Expect(err).ToNot(HaveOccurred())
 
 		// Need to pass in a real path if we don't want scratch space needed error.
@@ -70,7 +70,7 @@ var _ = Describe("Registry data source", func() {
 	)
 
 	It("TransferFile should not be called", func() {
-		ds, err = NewRegistryDataSource("", "", "", "", "", "", "", "", true)
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", "", "", "", true)
 		Expect(err).ToNot(HaveOccurred())
 		result, err := ds.TransferFile("file", false)
 		Expect(err).To(HaveOccurred())
@@ -78,7 +78,7 @@ var _ = Describe("Registry data source", func() {
 	})
 
 	It("GetTerminationMessage should contain labels collected from the image", func() {
-		ds, err = NewRegistryDataSource("", "", "", "", "", "", "", "", true)
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", "", "", "", true)
 		Expect(err).ToNot(HaveOccurred())
 		ds.info = &types.ImageInspectInfo{
 			Env: []string{
@@ -95,7 +95,7 @@ var _ = Describe("Registry data source", func() {
 	})
 
 	It("Transfer should return error for bootc image", func() {
-		ds, err = NewRegistryDataSource("oci-archive:"+filepath.Join(imageDir, "bootc-registry-image.tar"), "", "", "", "", "", "", "", true)
+		ds, err = NewRegistryDataSource("oci-archive:"+filepath.Join(imageDir, "bootc-registry-image.tar"), "", "", "", "", "", "", "", "", true)
 		Expect(err).ToNot(HaveOccurred())
 		result, err := ds.Transfer(tmpDir, false)
 		Expect(err).To(HaveOccurred())
