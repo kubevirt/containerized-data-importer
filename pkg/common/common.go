@@ -154,6 +154,8 @@ const (
 	ImporterPullMethod = "IMPORTER_PULL_METHOD"
 	// ImporterImageRootDir provides a constant to capture our env variable "IMPORTER_IMAGE_ROOT_DIR"
 	ImporterImageRootDir = "IMPORTER_IMAGE_ROOT_DIR"
+	// ImporterEnvFile provides a constant to capture our env variable "IMPORTER_ENV_FILE"
+	ImporterEnvFile = "IMPORTER_ENV_FILE"
 	// ImporterBackingFile provides a constant to capture our env variable "IMPORTER_BACKING_FILE"
 	ImporterBackingFile = "IMPORTER_BACKING_FILE"
 	// ImporterThumbprint provides a constant to capture our env variable "IMPORTER_THUMBPRINT"

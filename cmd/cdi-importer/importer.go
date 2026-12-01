@@ -235,6 +235,7 @@ func newDataSource(source string, contentType string, volumeMode v1.PersistentVo
 
 	pullMethod, _ := util.ParseEnvVar(common.ImporterPullMethod, false)
 	imageRootDir, _ := util.ParseEnvVar(common.ImporterImageRootDir, false)
+	envFile, _ := util.ParseEnvVar(common.ImporterEnvFile, false)
 
 	switch source {
 	case cc.SourceHTTP:
@@ -250,7 +251,7 @@ func newDataSource(source string, contentType string, volumeMode v1.PersistentVo
 		}
 		return ds
 	case cc.SourceRegistry:
-		ds, err := importer.NewRegistryDataSource(ep, acc, sec, registryImageArchitecture, layerMatchAnnotationsJSON, certDir, pullMethod, imageRootDir, insecureTLS)
+		ds, err := importer.NewRegistryDataSource(ep, acc, sec, registryImageArchitecture, layerMatchAnnotationsJSON, certDir, pullMethod, imageRootDir, envFile, insecureTLS)
 		if err != nil {
 			errorCannotConnectDataSource(err, "registry")
 		}
