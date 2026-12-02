@@ -58,6 +58,9 @@ type RegistryDataSource struct {
 	certDir           string
 	insecureTLS       bool
 	imageDir          string
+	pullMethod        string
+	imageRootDir      string
+	envFile           string
 	//The discovered image file in scratch space.
 	url *url.URL
 	//The discovered image info from the registry.
@@ -65,7 +68,7 @@ type RegistryDataSource struct {
 }
 
 // NewRegistryDataSource creates a new instance of the Registry Data Source.
-func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layerMatchAnnotationsJSON, certDir string, insecureTLS bool) (*RegistryDataSource, error) {
+func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layerMatchAnnotationsJSON, certDir, pullMethod, imageRootDir, envFile string, insecureTLS bool) (*RegistryDataSource, error) {
 	layer, err := parseLayerSelector(layerMatchAnnotationsJSON)
 	if err != nil {
 		return nil, err
@@ -88,6 +91,9 @@ func NewRegistryDataSource(endpoint, accessKey, secKey, imageArchitecture, layer
 		imageArchitecture: imageArchitecture,
 		layer:             layer,
 		certDir:           allCertDir,
+		pullMethod:        pullMethod,
+		imageRootDir:      imageRootDir,
+		envFile:           envFile,
 		insecureTLS:       insecureTLS,
 	}, nil
 }
@@ -113,35 +119,63 @@ func (rd *RegistryDataSource) Info() (ProcessingPhase, error) {
 
 // Transfer is called to transfer the data from the source registry to a temporary location.
 func (rd *RegistryDataSource) Transfer(path string, preallocation bool) (ProcessingPhase, error) {
+	if rd.pullMethod == string(cdiv1.RegistryPullNode) {
+		return rd.useNodePulledImage()
+	}
+	return rd.copyImageToScratch(path, preallocation)
+}
+
+func (rd *RegistryDataSource) useNodePulledImage() (ProcessingPhase, error) {
+	if rd.imageRootDir == "" {
+		return ProcessingPhaseError, errors.New("ImporterImageRootDir environment variable is empty")
+	}
+	if isBootcImage(rd.imageRootDir) {
+		klog.Errorf("bootc image detected: this image contains an ostree-based bootable OS and cannot be imported as a regular container disk; bootc-to-disk conversion is not yet implemented")
+		return ProcessingPhaseError, ErrBootcImageDetected
+	}
+	rd.imageDir = filepath.Join(rd.imageRootDir, containerDiskImageDir)
+	return rd.locateImage()
+}
+
+func (rd *RegistryDataSource) copyImageToScratch(path string, preallocation bool) (ProcessingPhase, error) {
 	rd.imageDir = filepath.Join(path, containerDiskImageDir)
 	if err := CleanAll(rd.imageDir); err != nil {
 		return ProcessingPhaseError, err
 	}
-
 	size, err := GetAvailableSpace(path)
 	if err != nil {
 		return ProcessingPhaseError, err
 	}
 	if size <= int64(0) {
-		//Path provided is invalid.
+		// Path provided is invalid.
 		return ProcessingPhaseError, ErrInvalidPath
 	}
-
 	klog.V(1).Infof("Copying registry image to scratch space.")
 	rd.info, err = rd.copyImage(path, containerDiskImageDir, preallocation)
 	if err != nil {
 		return ProcessingPhaseError, fmt.Errorf("Failed to read registry image: %w", err)
 	}
+	return rd.locateImage()
+}
 
+func (rd *RegistryDataSource) locateImage() (ProcessingPhase, error) {
 	imageFile, err := getImageFileName(rd.imageDir)
 	if err != nil {
 		return ProcessingPhaseError, fmt.Errorf("Cannot locate image file: %w", err)
 	}
-
 	// imageFile and rd.imageDir are both valid, thus the Join will be valid, and the parse will work, no need to check for parse errors
 	rd.url, _ = url.Parse(filepath.Join(rd.imageDir, imageFile))
 	klog.V(3).Infof("Successfully found file. VM disk image filename is %s", rd.url.String())
 	return ProcessingPhaseConvert, nil
+}
+
+func isBootcImage(basePath string) bool {
+	for _, dir := range []string{"/sysroot", "/ostree"} {
+		if fi, err := os.Stat(filepath.Join(basePath, dir)); err == nil && fi.IsDir() {
+			return true
+		}
+	}
+	return false
 }
 
 // TransferFile is called to transfer the data from the source to the passed in file.
@@ -156,6 +190,22 @@ func (rd *RegistryDataSource) GetURL() *url.URL {
 
 // GetTerminationMessage returns data to be serialized and used as the termination message of the importer.
 func (rd *RegistryDataSource) GetTerminationMessage() *common.TerminationMessage {
+	if rd.pullMethod == string(cdiv1.RegistryPullNode) {
+		if rd.envFile == "" {
+			klog.Errorf("ImporterEnvFile environment variable is empty")
+			return nil
+		}
+		data, err := os.ReadFile(rd.envFile)
+		if err != nil {
+			klog.Errorf("Failed to read env file: %v", err)
+			return nil
+		}
+		klog.V(1).Infof("Found env file: %s", rd.envFile)
+		envString := strings.Split(strings.TrimSpace(string(data)), "\n")
+		return &common.TerminationMessage{
+			Labels: envsToLabels(envString),
+		}
+	}
 	if rd.info == nil {
 		return nil
 	}
