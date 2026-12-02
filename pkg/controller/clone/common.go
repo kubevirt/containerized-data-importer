@@ -9,6 +9,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	storagev1 "k8s.io/api/storage/v1"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/client-go/tools/record"
@@ -129,6 +130,31 @@ func GetGlobalCloneStrategyOverride(ctx context.Context, c client.Client) (*cdiv
 }
 
 // GetStorageClassForClaim returns the storageclass for a PVC
+// AnnCloneRequestTargetSize, set to "true" on a StorageClass, makes a smart or CSI clone into that class
+// request the target size from the provisioner directly instead of the source size followed by an expansion.
+// Only for provisioners that create a clone (or a restore) larger than its source.
+const AnnCloneRequestTargetSize = "cdi.kubevirt.io/clone.requestTargetSize"
+
+// cloneRequestSize is the size a clone claim asks the provisioner for: the source size, or the claim's own
+// request when its StorageClass opts in with AnnCloneRequestTargetSize and the request is larger.
+func cloneRequestSize(ctx context.Context, c client.Client, claim *corev1.PersistentVolumeClaim, sourceSize resource.Quantity) (resource.Quantity, error) {
+	targetSize, hasTarget := claim.Spec.Resources.Requests[corev1.ResourceStorage]
+	if !hasTarget || targetSize.Cmp(sourceSize) <= 0 {
+		return sourceSize, nil
+	}
+
+	sc, err := GetStorageClassForClaim(ctx, c, claim)
+	if err != nil {
+		return sourceSize, err
+	}
+
+	if sc == nil || sc.Annotations[AnnCloneRequestTargetSize] != "true" {
+		return sourceSize, nil
+	}
+
+	return targetSize, nil
+}
+
 func GetStorageClassForClaim(ctx context.Context, c client.Client, pvc *corev1.PersistentVolumeClaim) (*storagev1.StorageClass, error) {
 	if pvc.Spec.StorageClassName == nil || *pvc.Spec.StorageClassName == "" {
 		return nil, nil
