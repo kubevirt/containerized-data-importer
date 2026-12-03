@@ -38,18 +38,18 @@ var _ = Describe("Registry data source", func() {
 	})
 
 	It("should return transfer after info is called", func() {
-		ds, err = NewRegistryDataSource("", "", "", "", "", "", true)
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", "", "", "", true)
 		Expect(err).ToNot(HaveOccurred())
 		result, err := ds.Info()
 		Expect(err).NotTo(HaveOccurred())
 		Expect(ProcessingPhaseTransferScratch).To(Equal(result))
 	})
 
-	DescribeTable("Transfer should ", func(ep, accKey, secKey, certDir, scratchPath string, insecureRegistry bool, wantErr bool) {
+	DescribeTable("pod pull Transfer should", func(ep, accKey, secKey, certDir, scratchPath string, insecureRegistry bool, wantErr bool) {
 		if scratchPath == "" {
 			scratchPath = tmpDir
 		}
-		ds, err = NewRegistryDataSource(ep, accKey, secKey, "", "", certDir, insecureRegistry)
+		ds, err = NewRegistryDataSource(ep, accKey, secKey, "", "", certDir, "", "", "", insecureRegistry)
 		Expect(err).ToNot(HaveOccurred())
 
 		// Need to pass in a real path if we don't want scratch space needed error.
@@ -69,38 +69,91 @@ var _ = Describe("Registry data source", func() {
 		Entry("return Error on valid scratch space, but CopyImage failed", "invalid", "", "", "", "", true, true),
 	)
 
+	It("node pull Transfer should successfully return Convert when given valid args", func() {
+		diskDir := filepath.Join(tmpDir, containerDiskImageDir)
+		Expect(os.Mkdir(diskDir, 0755)).To(Succeed())
+		Expect(os.WriteFile(filepath.Join(diskDir, "disk.img"), []byte("image"), 0600)).To(Succeed())
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", string(cdiv1.RegistryPullNode), tmpDir, "", true)
+		Expect(err).ToNot(HaveOccurred())
+		result, err := ds.Transfer(tmpDir, false)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(ProcessingPhaseConvert).To(Equal(result))
+		Expect(filepath.Join(tmpDir, containerDiskImageDir)).To(Equal(ds.imageDir))
+	})
+
 	It("TransferFile should not be called", func() {
-		ds, err = NewRegistryDataSource("", "", "", "", "", "", true)
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", "", "", "", true)
 		Expect(err).ToNot(HaveOccurred())
 		result, err := ds.TransferFile("file", false)
 		Expect(err).To(HaveOccurred())
 		Expect(ProcessingPhaseError).To(Equal(result))
 	})
 
-	It("GetTerminationMessage should contain labels collected from the image", func() {
-		ds, err = NewRegistryDataSource("", "", "", "", "", "", true)
+	DescribeTable("GetTerminationMessage should contain labels collected from the image", func(pullMethod string) {
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", pullMethod, "", "", true)
 		Expect(err).ToNot(HaveOccurred())
-		ds.info = &types.ImageInspectInfo{
-			Env: []string{
-				"INSTANCETYPE_KUBEVIRT_IO_DEFAULT_INSTANCETYPE=u1.small",
-				"INSTANCETYPE_KUBEVIRT_IO_DEFAULT_PREFERENCE=fedora",
-			},
+		envVariables := []string{
+			"INSTANCETYPE_KUBEVIRT_IO_DEFAULT_INSTANCETYPE=u1.small",
+			"INSTANCETYPE_KUBEVIRT_IO_DEFAULT_PREFERENCE=fedora",
 		}
-
+		if pullMethod == string(cdiv1.RegistryPullNode) {
+			envFile := filepath.Join(tmpDir, "env-file")
+			envString := strings.Join(envVariables, "\n")
+			err := os.WriteFile(envFile, []byte(envString), 0600)
+			Expect(err).NotTo(HaveOccurred())
+			ds.envFile = envFile
+		} else {
+			ds.info = &types.ImageInspectInfo{
+				Env: envVariables,
+			}
+		}
 		termMesg := ds.GetTerminationMessage()
 		Expect(termMesg).ToNot(BeNil())
 		Expect(termMesg.Labels).To(HaveLen(2))
 		Expect(termMesg.Labels).To(HaveKeyWithValue("instancetype.kubevirt.io/default-instancetype", "u1.small"))
 		Expect(termMesg.Labels).To(HaveKeyWithValue("instancetype.kubevirt.io/default-preference", "fedora"))
-	})
+	},
+		Entry("when pull method = pod", string(cdiv1.RegistryPullPod)),
+		Entry("when pull method = node", string(cdiv1.RegistryPullNode)),
+	)
 
-	It("Transfer should return error for bootc image", func() {
-		ds, err = NewRegistryDataSource("oci-archive:"+filepath.Join(imageDir, "bootc-registry-image.tar"), "", "", "", "", "", true)
+	It("Transfer should return error for bootc image when pull method = pod", func() {
+		ds, err = NewRegistryDataSource("oci-archive:"+filepath.Join(imageDir, "bootc-registry-image.tar"), "", "", "", "", "", "", "", "", true)
 		Expect(err).ToNot(HaveOccurred())
 		result, err := ds.Transfer(tmpDir, false)
 		Expect(err).To(HaveOccurred())
 		Expect(err.Error()).To(ContainSubstring("bootc image detected"))
 		Expect(ProcessingPhaseError).To(Equal(result))
+	})
+
+	DescribeTable("Transfer should return error for bootc image when pull method = node and", func(dirName string) {
+		err := os.Mkdir(filepath.Join(tmpDir, dirName), 0755)
+		Expect(err).NotTo(HaveOccurred())
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", string(cdiv1.RegistryPullNode), tmpDir, "", true)
+		Expect(err).NotTo(HaveOccurred())
+		result, err := ds.Transfer(tmpDir, false)
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("bootc image detected"))
+		Expect(ProcessingPhaseError).To(Equal(result))
+	},
+		Entry("and ostree folder exists in ImageRootDir", "ostree"),
+		Entry("and sysroot folder exists in ImageRootDir", "sysroot"),
+	)
+
+	It("Transfer should return error when imageRootDir is empty", func() {
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", string(cdiv1.RegistryPullNode), "", "", true)
+		Expect(err).NotTo(HaveOccurred())
+		result, err := ds.Transfer(tmpDir, false)
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("ImporterImageRootDir environment variable is empty"))
+		Expect(ProcessingPhaseError).To(Equal(result))
+	})
+
+	It("GetTerminationMessage should return nil when ImporterEnvFile is empty", func() {
+		ds, err = NewRegistryDataSource("", "", "", "", "", "", string(cdiv1.RegistryPullNode), "", "", true)
+		Expect(err).NotTo(HaveOccurred())
+		termMesg := ds.GetTerminationMessage()
+		Expect(termMesg).To(BeNil())
 	})
 
 	It("getImageFileName should return an error with non-existing image directory", func() {

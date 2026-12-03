@@ -245,7 +245,7 @@ var _ = Describe("Registry artifact import", func() {
 			)
 
 			It("should be what Transfer imports when a layer is selected", func() {
-				ds, err := NewRegistryDataSource(ociArtifactSource, "", "", "amd64", `{"`+diskNameAnnotation+`":"rootdisk"}`, "", false)
+				ds, err := NewRegistryDataSource(ociArtifactSource, "", "", "amd64", `{"`+diskNameAnnotation+`":"rootdisk"}`, "", "", "", "", false)
 				Expect(err).ToNot(HaveOccurred())
 				phase, err := ds.Transfer(tmpDir, false)
 				Expect(err).ToNot(HaveOccurred())
