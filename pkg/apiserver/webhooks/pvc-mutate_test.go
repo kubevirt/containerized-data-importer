@@ -155,11 +155,11 @@ var _ = Describe("Mutating PVC Webhook", func() {
 			// newPvc requests 1G; block mode has no filesystem overhead, so fsOverhead == 0
 			requestedSize := resource.MustParse("1G")
 			Expect(patchObjs[0].Operation).Should(Equal("add"))
-			Expect(patchObjs[0].Path).Should(Equal("/metadata/labels/" + strings.ReplaceAll(cc.LabelFsOverheadBytes, "/", "~1")))
+			Expect(patchObjs[0].Path).Should(Equal("/metadata/annotations/" + strings.ReplaceAll(cc.AnnFsOverheadBytes, "/", "~1")))
 			Expect(patchObjs[0].Value).Should(Equal("0"))
 
 			Expect(patchObjs[1].Operation).Should(Equal("add"))
-			Expect(patchObjs[1].Path).Should(Equal("/metadata/labels/" + strings.ReplaceAll(cc.LabelOriginalRequestedSizeBytes, "/", "~1")))
+			Expect(patchObjs[1].Path).Should(Equal("/metadata/annotations/" + strings.ReplaceAll(cc.AnnOriginalRequestedSizeBytes, "/", "~1")))
 			Expect(patchObjs[1].Value).Should(Equal(fmt.Sprint(requestedSize.Value())))
 
 			Expect(patchObjs[2].Operation).Should(Equal("add"))
@@ -187,9 +187,9 @@ var _ = Describe("Mutating PVC Webhook", func() {
 			Entry("choose virt default storage class over default", true, "", virtDefaultStorageClassName, &defaultStorageClass, &virtDefaultStorageClass, &storageProfile, &virtDefaultStorageProfile),
 		)
 
-		DescribeTable("should label the PVC with the requested size and fs overhead", func(requested string, expectBump bool) {
-			labelPath := func(key string) string {
-				return "/metadata/labels/" + strings.ReplaceAll(key, "/", "~1")
+		DescribeTable("should annotate the PVC with the requested size and fs overhead", func(requested string, expectBump bool) {
+			annotationPath := func(key string) string {
+				return "/metadata/annotations/" + strings.ReplaceAll(key, "/", "~1")
 			}
 
 			pvc := newPvc()
@@ -218,11 +218,11 @@ var _ = Describe("Mutating PVC Webhook", func() {
 			var patches []jsonpatch.Operation
 			Expect(json.Unmarshal(resp.Patch, &patches)).To(Succeed())
 			Expect(patches).To(ContainElements(
-				jsonpatch.Operation{Operation: "add", Path: labelPath(cc.LabelOriginalRequestedSizeBytes), Value: fmt.Sprint(requestedSize.Value())},
-				jsonpatch.Operation{Operation: "add", Path: labelPath(cc.LabelFsOverheadBytes), Value: "0"},
+				jsonpatch.Operation{Operation: "add", Path: annotationPath(cc.AnnOriginalRequestedSizeBytes), Value: fmt.Sprint(requestedSize.Value())},
+				jsonpatch.Operation{Operation: "add", Path: annotationPath(cc.AnnFsOverheadBytes), Value: "0"},
 			))
 
-			// The minimum bump shows up only as the final size, which a dashboard compares against the labels.
+			// The minimum bump shows up only as the final size, which a dashboard compares against the annotations.
 			storageReplacedToMin := jsonpatch.Operation{Operation: "replace", Path: "/spec/resources/requests/storage", Value: "4Gi"}
 			if expectBump {
 				Expect(patches).To(ContainElement(storageReplacedToMin))
@@ -234,9 +234,9 @@ var _ = Describe("Mutating PVC Webhook", func() {
 			Entry("above the minimum", "5Gi", false),
 		)
 
-		It("should label a PVC restored from a VolumeSnapshot with the requested size only", func() {
-			labelPath := func(key string) string {
-				return "/metadata/labels/" + strings.ReplaceAll(key, "/", "~1")
+		It("should annotate a PVC restored from a VolumeSnapshot with the requested size only", func() {
+			annotationPath := func(key string) string {
+				return "/metadata/annotations/" + strings.ReplaceAll(key, "/", "~1")
 			}
 
 			pvc := newPvc()
@@ -267,11 +267,11 @@ var _ = Describe("Mutating PVC Webhook", func() {
 			Expect(json.Unmarshal(resp.Patch, &patches)).To(Succeed())
 			Expect(patches).To(ContainElement(jsonpatch.Operation{
 				Operation: "add",
-				Path:      labelPath(cc.LabelOriginalRequestedSizeBytes),
+				Path:      annotationPath(cc.AnnOriginalRequestedSizeBytes),
 				Value:     fmt.Sprint(requestedSize.Value()),
 			}))
 			// Snapshot restores are not sized by CDI's overhead+minimum sizing
-			Expect(patches).ToNot(ContainElement(HaveField("Path", labelPath(cc.LabelFsOverheadBytes))))
+			Expect(patches).ToNot(ContainElement(HaveField("Path", annotationPath(cc.AnnFsOverheadBytes))))
 		})
 	})
 })
@@ -279,8 +279,9 @@ var _ = Describe("Mutating PVC Webhook", func() {
 func newPvc() *corev1.PersistentVolumeClaim {
 	pvc := &corev1.PersistentVolumeClaim{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:   "testPvc",
-			Labels: map[string]string{common.PvcApplyStorageProfileLabel: "true"},
+			Name:        "testPvc",
+			Labels:      map[string]string{common.PvcApplyStorageProfileLabel: "true"},
+			Annotations: map[string]string{"example.com/existing": "keep"},
 		},
 		Spec: corev1.PersistentVolumeClaimSpec{
 			Resources: corev1.VolumeResourceRequirements{
