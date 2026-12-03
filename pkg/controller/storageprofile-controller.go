@@ -18,6 +18,7 @@ import (
 	apiequality "k8s.io/apimachinery/pkg/api/equality"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
+	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -455,9 +456,9 @@ func (r *StorageProfileReconciler) computeMetrics(profile *cdiv1.StorageProfile,
 	isDegraded := (!isSNO && !isRWX) || !isSmartClone
 
 	// Setting the labeled Gauge to 1 will not delete older metric, so we need to explicitly delete them
-	scLabels := prometheus.Labels{counterLabelStorageClass: storageClass, counterLabelProvisioner: provisioner}
+	scLabels := prometheus.Labels{counterLabelStorageClass: storageClass}
 	metricsDeleted := metrics.DeleteStorageProfileStatus(scLabels)
-	scLabels = createLabels(storageClass, provisioner, isComplete, isDefault, isVirtDefault, isRWX, isSmartClone, isDegraded)
+	scLabels = createLabels(storageClass, provisioner, minimumSupportedSizeComparison(profile, sc), isComplete, isDefault, isVirtDefault, isRWX, isSmartClone, isDegraded)
 	metrics.SetStorageProfileStatus(scLabels, 1)
 	r.log.Info(fmt.Sprintf("Set metric:%s complete:%t default:%t vdefault:%t rwx:%t smartclone:%t degraded:%t (deleted %d)",
 		storageClass, isComplete, isDefault, isVirtDefault, isRWX, isSmartClone, isDegraded, metricsDeleted))
@@ -493,16 +494,40 @@ func (r *StorageProfileReconciler) hasSmartClone(sp *cdiv1.StorageProfile) (bool
 	return false, nil
 }
 
-func createLabels(storageClass, provisioner string, isComplete, isDefault, isVirtDefault, isRWX, isSmartClone, isDegraded bool) prometheus.Labels {
+func minimumSupportedSizeComparison(profile *cdiv1.StorageProfile, sc *storagev1.StorageClass) string {
+	actual, err := resource.ParseQuantity(profile.Annotations[cc.AnnMinimumSupportedPVCSize])
+	if err != nil || actual.Sign() <= 0 {
+		return "none"
+	}
+	recommendation, ok := storagecapabilities.GetMinimumSupportedPVCSize(sc)
+	if !ok {
+		return "no_recommendation"
+	}
+	expected, err := resource.ParseQuantity(recommendation)
+	if err != nil || expected.Sign() <= 0 {
+		return "no_recommendation"
+	}
+	switch actual.Cmp(expected) {
+	case -1:
+		return "below"
+	case 1:
+		return "above"
+	default:
+		return "equal"
+	}
+}
+
+func createLabels(storageClass, provisioner, minimumSizeComparison string, isComplete, isDefault, isVirtDefault, isRWX, isSmartClone, isDegraded bool) prometheus.Labels {
 	return prometheus.Labels{
-		counterLabelStorageClass: storageClass,
-		counterLabelProvisioner:  provisioner,
-		counterLabelComplete:     strconv.FormatBool(isComplete),
-		counterLabelDefault:      strconv.FormatBool(isDefault),
-		counterLabelVirtDefault:  strconv.FormatBool(isVirtDefault),
-		counterLabelRWX:          strconv.FormatBool(isRWX),
-		counterLabelSmartClone:   strconv.FormatBool(isSmartClone),
-		counterLabelDegraded:     strconv.FormatBool(isDegraded),
+		counterLabelStorageClass:                    storageClass,
+		metrics.MinimumSupportedSizeComparisonLabel: minimumSizeComparison,
+		counterLabelProvisioner:                     provisioner,
+		counterLabelComplete:                        strconv.FormatBool(isComplete),
+		counterLabelDefault:                         strconv.FormatBool(isDefault),
+		counterLabelVirtDefault:                     strconv.FormatBool(isVirtDefault),
+		counterLabelRWX:                             strconv.FormatBool(isRWX),
+		counterLabelSmartClone:                      strconv.FormatBool(isSmartClone),
+		counterLabelDegraded:                        strconv.FormatBool(isDegraded),
 	}
 }
 

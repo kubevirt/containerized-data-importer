@@ -252,4 +252,10 @@ restore, or a clone sized from its source) was not sized by that pipeline.
 CDI's temporary claims (scratch, prime and clone staging) can carry the
 annotations too and should be excluded by consumers. PVCs created before
 the change keep the older sizing labels and are not migrated.
+
+On `kubevirt_cdi_storageprofile_info`, `minsupportedsizecomparison` reports whether the
+current profile minimum is `below`, `equal` to, or `above` CDI's recommendation for the
+StorageClass. Equivalent quantities such as `4096Mi` and `4Gi` compare equal.
+`none` means the configured minimum is missing, invalid, or nonpositive.
+`no_recommendation` means the minimum is valid but CDI has no recommendation.
 This describes the profile now, not necessarily when a PVC was provisioned.
