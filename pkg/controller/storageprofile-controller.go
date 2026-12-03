@@ -18,6 +18,7 @@ import (
 	apiequality "k8s.io/apimachinery/pkg/api/equality"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
+	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -67,6 +68,8 @@ type StorageProfileReconciler struct {
 	scheme          *runtime.Scheme
 	log             logr.Logger
 	installerLabels map[string]string
+	// reportStorageProfileStatus persists the profile metric; injectable for tests
+	reportStorageProfileStatus func(labels storageProfileMetricLabels)
 }
 
 // Reconcile the reconcile.Reconciler implementation for the StorageProfileReconciler object.
@@ -454,15 +457,28 @@ func (r *StorageProfileReconciler) computeMetrics(profile *cdiv1.StorageProfile,
 
 	isDegraded := (!isSNO && !isRWX) || !isSmartClone
 
-	// Setting the labeled Gauge to 1 will not delete older metric, so we need to explicitly delete them
-	scLabels := prometheus.Labels{counterLabelStorageClass: storageClass, counterLabelProvisioner: provisioner}
-	metricsDeleted := metrics.DeleteStorageProfileStatus(scLabels)
-	scLabels = createLabels(storageClass, provisioner, isComplete, isDefault, isVirtDefault, isRWX, isSmartClone, isDegraded)
-	metrics.SetStorageProfileStatus(scLabels, 1)
-	r.log.Info(fmt.Sprintf("Set metric:%s complete:%t default:%t vdefault:%t rwx:%t smartclone:%t degraded:%t (deleted %d)",
-		storageClass, isComplete, isDefault, isVirtDefault, isRWX, isSmartClone, isDegraded, metricsDeleted))
+	r.reportStorageProfileStatus(storageProfileMetricLabels{
+		storageClass:          storageClass,
+		provisioner:           provisioner,
+		minimumSizeComparison: minimumSupportedSizeComparison(profile, sc),
+		isComplete:            isComplete,
+		isDefault:             isDefault,
+		isVirtDefault:         isVirtDefault,
+		isRWX:                 isRWX,
+		isSmartClone:          isSmartClone,
+		isDegraded:            isDegraded,
+	})
 
 	return nil
+}
+
+// setStorageProfileStatus replaces the gauge series of the given storage class
+// so a changed comparison label cannot leave a stale series behind.
+func (r *StorageProfileReconciler) setStorageProfileStatus(labels storageProfileMetricLabels) {
+	metricsDeleted := metrics.DeleteStorageProfileStatus(prometheus.Labels{counterLabelStorageClass: labels.storageClass})
+	metrics.SetStorageProfileStatus(createLabels(labels), 1)
+	r.log.Info(fmt.Sprintf("Set metric:%s comparison:%s complete:%t default:%t vdefault:%t rwx:%t smartclone:%t degraded:%t (deleted %d)",
+		labels.storageClass, labels.minimumSizeComparison, labels.isComplete, labels.isDefault, labels.isVirtDefault, labels.isRWX, labels.isSmartClone, labels.isDegraded, metricsDeleted))
 }
 
 func (r *StorageProfileReconciler) hasSmartClone(sp *cdiv1.StorageProfile) (bool, error) {
@@ -493,16 +509,52 @@ func (r *StorageProfileReconciler) hasSmartClone(sp *cdiv1.StorageProfile) (bool
 	return false, nil
 }
 
-func createLabels(storageClass, provisioner string, isComplete, isDefault, isVirtDefault, isRWX, isSmartClone, isDegraded bool) prometheus.Labels {
+func minimumSupportedSizeComparison(profile *cdiv1.StorageProfile, sc *storagev1.StorageClass) string {
+	actual, err := resource.ParseQuantity(profile.Annotations[cc.AnnMinimumSupportedPVCSize])
+	if err != nil || actual.Sign() <= 0 {
+		return "none"
+	}
+	recommendation, ok := storagecapabilities.GetMinimumSupportedPVCSize(sc)
+	if !ok {
+		return "no_recommendation"
+	}
+	expected, err := resource.ParseQuantity(recommendation)
+	if err != nil || expected.Sign() <= 0 {
+		return "no_recommendation"
+	}
+	switch actual.Cmp(expected) {
+	case -1:
+		return "below"
+	case 1:
+		return "above"
+	default:
+		return "equal"
+	}
+}
+
+type storageProfileMetricLabels struct {
+	storageClass          string
+	provisioner           string
+	minimumSizeComparison string
+	isComplete            bool
+	isDefault             bool
+	isVirtDefault         bool
+	isRWX                 bool
+	isSmartClone          bool
+	isDegraded            bool
+}
+
+func createLabels(labels storageProfileMetricLabels) prometheus.Labels {
 	return prometheus.Labels{
-		counterLabelStorageClass: storageClass,
-		counterLabelProvisioner:  provisioner,
-		counterLabelComplete:     strconv.FormatBool(isComplete),
-		counterLabelDefault:      strconv.FormatBool(isDefault),
-		counterLabelVirtDefault:  strconv.FormatBool(isVirtDefault),
-		counterLabelRWX:          strconv.FormatBool(isRWX),
-		counterLabelSmartClone:   strconv.FormatBool(isSmartClone),
-		counterLabelDegraded:     strconv.FormatBool(isDegraded),
+		counterLabelStorageClass:                    labels.storageClass,
+		metrics.MinimumSupportedSizeComparisonLabel: labels.minimumSizeComparison,
+		counterLabelProvisioner:                     labels.provisioner,
+		counterLabelComplete:                        strconv.FormatBool(labels.isComplete),
+		counterLabelDefault:                         strconv.FormatBool(labels.isDefault),
+		counterLabelVirtDefault:                     strconv.FormatBool(labels.isVirtDefault),
+		counterLabelRWX:                             strconv.FormatBool(labels.isRWX),
+		counterLabelSmartClone:                      strconv.FormatBool(labels.isSmartClone),
+		counterLabelDegraded:                        strconv.FormatBool(labels.isDegraded),
 	}
 }
 
@@ -541,6 +593,7 @@ func NewStorageProfileController(mgr manager.Manager, log logr.Logger, installer
 		log:             log.WithName(storageProfileControllerName),
 		installerLabels: installerLabels,
 	}
+	reconciler.reportStorageProfileStatus = reconciler.setStorageProfileStatus
 
 	storageProfileController, err := controller.New(
 		storageProfileControllerName,
