@@ -182,6 +182,21 @@ var _ = Describe("SnapshotClonePhase test", func() {
 			Expect(pvc.Labels[cc.LabelExcludeFromVeleroBackup]).To(Equal("true"))
 		})
 
+		It("should request the target size when the storage class opts in", func() {
+			snapshot := getSnapshot()
+			snapshot.Status.ReadyToUse = ptr.To[bool](true)
+			storageClass := getStorageClass()
+			storageClass.Annotations = map[string]string{AnnCloneRequestTargetSize: "true"}
+
+			p := createSnapshotClonePhase(snapshot, storageClass)
+			_, err := p.Reconcile(context.Background())
+			Expect(err).ToNot(HaveOccurred())
+
+			pvc, err := getDesiredClaim(p)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse("20Gi")))
+		})
+
 		Context("with desired claim created", func() {
 			getDesiredClaim := func() *corev1.PersistentVolumeClaim {
 				return &corev1.PersistentVolumeClaim{

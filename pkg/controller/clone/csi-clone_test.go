@@ -162,6 +162,32 @@ var _ = Describe("CSIClonePhase test", func() {
 			Expect(pvc.Labels[cc.LabelExcludeFromVeleroBackup]).To(Equal("true"))
 		})
 
+		It("should request the target size when the storage class opts in", func() {
+			storageClass := getStorageClass()
+			storageClass.Annotations = map[string]string{AnnCloneRequestTargetSize: "true"}
+			p := createCSIClonePhase(sourceClaim, storageClass)
+
+			_, err := p.Reconcile(context.Background())
+			Expect(err).ToNot(HaveOccurred())
+
+			pvc := getDesiredClaim(p)
+			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse("20Gi")))
+		})
+
+		It("should request the source size when the target is not larger", func() {
+			storageClass := getStorageClass()
+			storageClass.Annotations = map[string]string{AnnCloneRequestTargetSize: "true"}
+			p := createCSIClonePhase(sourceClaim, storageClass)
+			p.DesiredClaim.Spec.Resources.Requests[corev1.ResourceStorage] = resource.MustParse("5Gi")
+
+			_, err := p.Reconcile(context.Background())
+			Expect(err).ToNot(HaveOccurred())
+
+			pvc := getDesiredClaim(p)
+			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).
+				To(Equal(sourceClaim.Status.Capacity[corev1.ResourceStorage]))
+		})
+
 		Context("with desired claim created", func() {
 			getDesiredClaim := func() *corev1.PersistentVolumeClaim {
 				return &corev1.PersistentVolumeClaim{
