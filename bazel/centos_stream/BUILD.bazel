@@ -32,6 +32,11 @@ alias(
 )
 
 alias(
+    name = "centos_base_ppc64le",
+    actual = "//rpm:centos_base_ppc64le",
+)
+
+alias(
     name = "cdi_importer_base_x86_64",
     actual = select({
         ":is_cs10": "//rpm:cdi_importer_base_x86_64_cs10",
@@ -53,6 +58,11 @@ alias(
         ":is_cs10": "//rpm:cdi_importer_base_s390x_cs10",
         "//conditions:default": "//rpm:cdi_importer_base_s390x",
     }),
+)
+
+alias(
+    name = "cdi_importer_base_ppc64le",
+    actual = "//rpm:cdi_importer_base_ppc64le",
 )
 
 alias(
@@ -80,6 +90,11 @@ alias(
 )
 
 alias(
+    name = "cdi_uploadserver_base_ppc64le",
+    actual = "//rpm:cdi_uploadserver_base_ppc64le",
+)
+
+alias(
     name = "testimage_x86_64",
     actual = select({
         ":is_cs10": "//rpm:testimage_x86_64_cs10",
@@ -101,4 +116,9 @@ alias(
         ":is_cs10": "//rpm:testimage_s390x_cs10",
         "//conditions:default": "//rpm:testimage_s390x",
     }),
+)
+
+alias(
+    name = "testimage_ppc64le",
+    actual = "//rpm:testimage_ppc64le",
 )
