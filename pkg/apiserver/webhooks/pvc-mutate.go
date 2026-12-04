@@ -64,8 +64,9 @@ func (wh *pvcMutatingWebhook) Admit(ar admissionv1.AdmissionReview) *admissionv1
 		return toAdmissionResponseError(err)
 	}
 
+	delete(pvcCpy.Annotations, cc.AnnOriginalRequestedSizeBytes)
 	if size, found := pvc.Spec.Resources.Requests[v1.ResourceStorage]; found && !size.IsZero() {
-		cc.AddLabel(pvcCpy, cc.LabelOriginalRequestedSizeBytes, strconv.FormatInt(size.Value(), 10))
+		cc.AddAnnotation(pvcCpy, cc.AnnOriginalRequestedSizeBytes, strconv.FormatInt(size.Value(), 10))
 	}
 
 	return toPatchResponse(pvc, pvcCpy)

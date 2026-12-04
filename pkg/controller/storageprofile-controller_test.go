@@ -450,7 +450,7 @@ var _ = Describe("Storage profile controller reconcile loop", func() {
 		Entry("provisioners where there is no known preferred format", "format.unknown.provisioner.csi.com", cdiv1.DataImportCronSourceFormatPvc, false),
 	)
 
-	DescribeTable("should annotate minimum supported PVC size for", func(provisioner string, setAnnotation *string, expectedAnnotation *string) {
+	DescribeTable("should annotate minimum supported PVC size for", func(provisioner string, setAnnotation *string, expectedAnnotation *string, expectedComparison string) {
 		storageClass := CreateStorageClassWithProvisioner(storageClassName, nil, nil, provisioner)
 		reconciler = createStorageProfileReconciler(storageClass)
 		_, err := reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: storageClassName}})
@@ -484,14 +484,30 @@ var _ = Describe("Storage profile controller reconcile loop", func() {
 		} else {
 			Expect(sp.Annotations[AnnMinimumSupportedPVCSize]).To(Equal(*expectedAnnotation))
 		}
+		// Verify existence without calling With(), which creates a missing series.
+		Expect(metrics.DeleteStorageProfileStatus(map[string]string{
+			counterLabelStorageClass: storageClassName, metrics.MinimumSupportedSizeComparisonLabel: expectedComparison,
+		})).To(Equal(1))
+		Expect(metrics.DeleteStorageProfileStatus(map[string]string{counterLabelStorageClass: storageClassName})).To(BeZero())
+		if expectedComparison == "none" {
+			request := resource.MustParse("1Mi")
+			effective, err := GetEffectiveVolumeSize(context.TODO(), reconciler.client, request, storageClassName, nil)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(effective.Equal(request)).To(BeTrue())
+		}
 	},
-		Entry("provisioner with minimum and StorageProfile not annotated", "pd.csi.storage.gke.io/hyperdisk", nil, ptr.To("4Gi")),
-		Entry("provisioner with minimum and StorageProfile annotated", "ebs.csi.aws.com/io2", ptr.To("1Mi"), ptr.To("1Mi")),
-		Entry("provisioner with minimum and StorageProfile annotated with no-size", "ebs.csi.aws.com/io1", ptr.To(""), ptr.To("")),
-		Entry("provisioner without minimum and StorageProfile annotated", "rbd.csi.ceph.com", ptr.To("1Mi"), ptr.To("1Mi")),
-		Entry("provisioner without minimum and StorageProfile not annotated", "prov", nil, nil),
-		Entry("HPE XP provisioner with minimum and StorageProfile not annotated", "xspc.csi.hpe.com", nil, ptr.To("1Gi")),
-		Entry("Hitachi HSPC provisioner with minimum and StorageProfile not annotated", "hspc.csi.hitachi.com", nil, ptr.To("1Gi")),
+		Entry("provisioner with minimum and StorageProfile not annotated", "pd.csi.storage.gke.io/hyperdisk", nil, ptr.To("4Gi"), "equal"),
+		Entry("user-supplied equivalent minimum", "ebs.csi.aws.com/io2", ptr.To("4096Mi"), ptr.To("4096Mi"), "equal"),
+		Entry("minimum below recommendation", "ebs.csi.aws.com/io2", ptr.To("4095Mi"), ptr.To("4095Mi"), "below"),
+		Entry("minimum above recommendation", "ebs.csi.aws.com/io2", ptr.To("4097Mi"), ptr.To("4097Mi"), "above"),
+		Entry("empty minimum", "ebs.csi.aws.com/io1", ptr.To(""), ptr.To(""), "none"),
+		Entry("malformed minimum", "ebs.csi.aws.com/io1", ptr.To("oops"), ptr.To("oops"), "none"),
+		Entry("zero minimum", "ebs.csi.aws.com/io1", ptr.To("0"), ptr.To("0"), "none"),
+		Entry("negative minimum", "ebs.csi.aws.com/io1", ptr.To("-1Gi"), ptr.To("-1Gi"), "none"),
+		Entry("provisioner without minimum and StorageProfile annotated", "rbd.csi.ceph.com", ptr.To("1Mi"), ptr.To("1Mi"), "no_recommendation"),
+		Entry("provisioner without minimum and StorageProfile not annotated", "prov", nil, nil, "none"),
+		Entry("HPE XP provisioner with minimum and StorageProfile not annotated", "xspc.csi.hpe.com", nil, ptr.To("1Gi"), "equal"),
+		Entry("Hitachi HSPC provisioner with minimum and StorageProfile not annotated", "hspc.csi.hitachi.com", nil, ptr.To("1Gi"), "equal"),
 	)
 
 	Context("DataImportCron annotations", func() {
@@ -646,9 +662,9 @@ var _ = Describe("Storage profile controller reconcile loop", func() {
 		Expect(*sp.Status.StorageClass).To(Equal(storageClassName))
 		Expect(sp.Status.ClaimPropertySets).To(BeEmpty())
 
-		labels := createLabels(storageClassName, provisioner, isComplete, true, false, false, false, true)
+		labels := createLabels(storageClassName, provisioner, "none", isComplete, true, false, false, false, true)
 		Expect(int(metrics.GetStorageProfileStatus(labels))).To(Equal(1))
-		labels = createLabels(storageClassName, provisioner, !isComplete, true, false, false, false, true)
+		labels = createLabels(storageClassName, provisioner, "none", !isComplete, true, false, false, false, true)
 		Expect(int(metrics.GetStorageProfileStatus(labels))).To(Equal(0))
 	},
 		Entry("Noobaa (not supported)", storagecapabilities.ProvisionerNoobaa, true),
@@ -692,7 +708,7 @@ var _ = Describe("Storage profile controller reconcile loop", func() {
 		Expect(err).ToNot(HaveOccurred())
 		Expect(sp.Status.ClaimPropertySets).ToNot(BeEmpty())
 
-		labels := createLabels(storageClassName, provisionerName, true, false, false, accessMode == v1.ReadWriteMany, true, isDegraded)
+		labels := createLabels(storageClassName, provisionerName, "none", true, false, false, accessMode == v1.ReadWriteMany, true, isDegraded)
 		Expect(int(metrics.GetStorageProfileStatus(labels))).To(Equal(1))
 	},
 		Entry("With RWX, not degraded", v1.ReadWriteMany, false, false),

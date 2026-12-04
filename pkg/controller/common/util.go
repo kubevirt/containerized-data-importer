@@ -248,11 +248,11 @@ const (
 
 	// AnnMinimumSupportedPVCSize annotation on a StorageProfile specifies its minimum supported PVC size
 	AnnMinimumSupportedPVCSize = AnnAPIGroup + "/minimumSupportedPvcSize"
-	// LabelOriginalRequestedSizeBytes records the user's originally requested storage size in bytes (before filesystem overhead and the minimum supported size)
-	LabelOriginalRequestedSizeBytes = AnnAPIGroup + "/originalRequestedSizeBytes"
-	// LabelFsOverheadBytes records the filesystem overhead added to the requested size, in bytes (0 for Block).
-	// Dashboards add it to LabelOriginalRequestedSizeBytes to get the size the minimum supported size is compared against.
-	LabelFsOverheadBytes = AnnAPIGroup + "/fsOverheadBytes"
+	// AnnOriginalRequestedSizeBytes records the user's originally requested storage size in bytes (before filesystem overhead and the minimum supported size)
+	AnnOriginalRequestedSizeBytes = AnnAPIGroup + "/originalRequestedSizeBytes"
+	// AnnFsOverheadBytes records the filesystem overhead added to the requested size, in bytes (0 for Block).
+	// Dashboards add it to AnnOriginalRequestedSizeBytes to get the size the minimum supported size is compared against.
+	AnnFsOverheadBytes = AnnAPIGroup + "/fsOverheadBytes"
 	// AnnUseReadWriteOnceForDataImportCron annotation on a StorageProfile signals that DataImportCron should use RWO for DataImportCron PVCs
 	AnnUseReadWriteOnceForDataImportCron = AnnAPIGroup + "/useReadWriteOnceForDataImportCron"
 	// AnnSnapshotClassForDataImportCron annotation on a StorageProfile specifies the VolumeSnapshotClass to use for DataImportCron snapshots
