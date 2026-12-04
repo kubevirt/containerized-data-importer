@@ -136,8 +136,16 @@ manifests: ## Generate a cdi-controller and operator manifests in '_out/manifest
 release-description: ## Generate a release announcement detailing changes between 2 commits (typically tags).  Expects 'RELREF' and 'PREREF' to be set
 	cd tools/release-notes; go run ./ ${RELREF} ${PREREF}
 
-builder-push: ## Build and push the builder container image, declared in docker/builder/Dockerfile.
-	./hack/build/bazel-build-builder.sh
+builder-build: ## Build a native-architecture builder image locally, without pushing. Requires CDI_CENTOS_STREAM_VERSION=9 or 10.
+	./hack/build/bazel-build-builder.sh build
+
+builder-push: ## Build and push the builder container image, declared in docker/builder/Dockerfile. Publishes CentOS Stream 9 and then 10 unless CDI_CENTOS_STREAM_VERSION=9 or 10 is set.
+ifeq ($(origin CDI_CENTOS_STREAM_VERSION),undefined)
+	CDI_CENTOS_STREAM_VERSION=9 ./hack/build/bazel-build-builder.sh push
+	CDI_CENTOS_STREAM_VERSION=10 ./hack/build/bazel-build-builder.sh push
+else
+	./hack/build/bazel-build-builder.sh push
+endif
 
 openshift-ci-image-push: ## Build and push the OpenShift CI build+test container image, declared in hack/ci/Dockerfile.ci
 	./hack/build/osci-image-builder.sh
@@ -233,7 +241,7 @@ format: ## Format shell and go source files."
 	update-codegen generate bootstrap-ginkgo generate-verify gomod-update apidocs \
 	deps-update deps-verify rpm-deps \
 	build-functest go-build-functest test test-unit test-functional goveralls coverage \
-	docker-registry-cleanup publish manifests release-description builder-push openshift-ci-image-push \
+	docker-registry-cleanup publish manifests release-description builder-build builder-push openshift-ci-image-push \
 	cluster-up cluster-down cluster-down-purge cluster-sync \
 	bazel-generate bazel-build bazel-build-images bazel-push-images push \
 	build-docgen generate-doc \
