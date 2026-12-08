@@ -38,7 +38,7 @@ For bigger changes, please create a tracker Issue, describing what you want to
 do. Then either as the first commit in a Pull Request, or as an independent
 Pull Request, provide an **informal** design proposal of your intended changes.
 The location for such propoals is
-[/docs](docs/) in the CDI repository. Make sure that all your Pull Requests link back to the
+[/doc](doc/) in the CDI repository. Make sure that all your Pull Requests link back to the
 relevant Issues.
 
 ### Getting started
@@ -95,9 +95,9 @@ Before your PR can be merged it must meet the following criteria:
 ### [KubeVirt](https://github.com/kubevirt/)
 
 * Getting started
-  * [Developer Guide](docs/getting-started.md)
+  * [Developer Guide](https://github.com/kubevirt/kubevirt/blob/main/docs/getting-started.md)
   * [Demo](https://github.com/kubevirt/demo)
-  * [Documentation](docs/)
+  * [Documentation](https://github.com/kubevirt/kubevirt/tree/main/docs)
 
 ### [Kubernetes](http://kubernetes.io/)
 
