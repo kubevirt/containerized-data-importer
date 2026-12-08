@@ -773,10 +773,10 @@ func (r *ReconcilerBase) createPvcForDatavolume(datavolume *cdiv1.DataVolume, pv
 	if err != nil {
 		return nil, err
 	}
-	// Record the filesystem overhead for spec.storage DVs. labelFsOverhead skips PVCs whose
+	// Record the filesystem overhead for spec.storage DVs. annotateFsOverhead skips PVCs whose
 	// size did not come from CDI's sizing (the webhook renders it later, or clone size detection).
 	if requested := cc.GetDVRequestedSize(datavolume); requested != nil && datavolume.Spec.Storage != nil {
-		if err := labelFsOverhead(context.TODO(), r.client, newPvc, *requested); err != nil {
+		if err := annotateFsOverhead(context.TODO(), r.client, newPvc, *requested); err != nil {
 			return nil, err
 		}
 	}
@@ -1152,15 +1152,18 @@ func (r *ReconcilerBase) newPersistentVolumeClaim(dataVolume *cdiv1.DataVolume, 
 	for k, v := range dataVolume.Labels {
 		labels[k] = v
 	}
-	// Size-tracking labels are CDI-owned; never inherit them from the DataVolume.
-	delete(labels, cc.LabelOriginalRequestedSizeBytes)
-	delete(labels, cc.LabelFsOverheadBytes)
-	if requested := cc.GetDVRequestedSize(dataVolume); requested != nil {
-		labels[cc.LabelOriginalRequestedSizeBytes] = strconv.FormatInt(requested.Value(), 10)
-	}
+	// Older releases used the annotation keys as labels. Do not propagate stale sizes.
+	delete(labels, cc.AnnOriginalRequestedSizeBytes)
+	delete(labels, cc.AnnFsOverheadBytes)
 	annotations := make(map[string]string)
 	for k, v := range dataVolume.ObjectMeta.Annotations {
 		annotations[k] = v
+	}
+	// Size-tracking annotations are CDI-owned; never inherit them from the DataVolume.
+	delete(annotations, cc.AnnOriginalRequestedSizeBytes)
+	delete(annotations, cc.AnnFsOverheadBytes)
+	if requested := cc.GetDVRequestedSize(dataVolume); requested != nil {
+		annotations[cc.AnnOriginalRequestedSizeBytes] = strconv.FormatInt(requested.Value(), 10)
 	}
 	annotations[cc.AnnPodRestarts] = "0"
 	annotations[cc.AnnContentType] = string(cc.GetContentType(dataVolume.Spec.ContentType))

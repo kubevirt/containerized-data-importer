@@ -231,3 +231,25 @@ Shortly, all provided parameters should be visible in the status section. User d
 3. User provided parameters - defined on StorageProfile spec section.
 4. Parameters provided by CDI.
 5. Empty or kubernetes defaults (if available).
+
+## Observing PVC sizes
+
+CDI records how it sized a PVC as annotations, so any downstream consumer
+(dashboards, external collectors) can read them from the object:
+
+* `cdi.kubevirt.io/originalRequestedSizeBytes` - the storage size the user
+  originally requested, in bytes, before CDI's sizing adjustments. Set on
+  every PVC with a requested size: PVCs created for a DataVolume and PVCs
+  rendered by the PVC mutating webhook.
+* `cdi.kubevirt.io/fsOverheadBytes` - the filesystem overhead CDI added to
+  the request, in bytes (0 for Block). Set only when the PVC's final size
+  came from CDI's overhead and minimum sizing.
+
+Compared with the PVC's final size, these split CDI's additions into
+filesystem overhead and the storage profile's minimum supported size bump.
+A PVC without the overhead annotation (for example spec.pvc, a snapshot
+restore, or a clone sized from its source) was not sized by that pipeline.
+CDI's temporary claims (scratch, prime and clone staging) can carry the
+annotations too and should be excluded by consumers. PVCs created before
+the change keep the older sizing labels and are not migrated.
+This describes the profile now, not necessarily when a PVC was provisioned.

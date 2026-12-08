@@ -274,10 +274,10 @@ var _ = Describe("All DataVolume Tests", func() {
 			Expect(reconciler.client.Get(context.TODO(), types.NamespacedName{Name: "test-dv", Namespace: metav1.NamespaceDefault}, pvc)).To(Succeed())
 
 			// Original request, no overhead.
-			Expect(pvc.Labels).To(HaveKeyWithValue(LabelOriginalRequestedSizeBytes, strconv.FormatInt(requestedSize.Value(), 10)))
+			Expect(pvc.Annotations).To(HaveKeyWithValue(AnnOriginalRequestedSizeBytes, strconv.FormatInt(requestedSize.Value(), 10)))
 
 			// Filesystem overhead added to the request (0 for Block).
-			overheadStr, ok := pvc.Labels[LabelFsOverheadBytes]
+			overheadStr, ok := pvc.Annotations[AnnFsOverheadBytes]
 			Expect(ok).To(BeTrue())
 			overhead, err := strconv.ParseInt(overheadStr, 10, 64)
 			Expect(err).ToNot(HaveOccurred())
@@ -324,23 +324,26 @@ var _ = Describe("All DataVolume Tests", func() {
 			Expect(reconciler.client.Get(context.TODO(), types.NamespacedName{Name: "test-dv", Namespace: metav1.NamespaceDefault}, pvc)).To(Succeed())
 			// The fake client does not run admission webhooks, so the PVC is not rendered yet
 			Expect(pvc.Spec.Resources.Requests.Storage().Cmp(requestedSize)).To(Equal(0))
-			Expect(pvc.Labels).To(HaveKeyWithValue(LabelOriginalRequestedSizeBytes, strconv.FormatInt(requestedSize.Value(), 10)))
-			// The controller did not render the size, so it leaves the overhead label to the webhook.
-			Expect(pvc.Labels).ToNot(HaveKey(LabelFsOverheadBytes))
+			Expect(pvc.Annotations).To(HaveKeyWithValue(AnnOriginalRequestedSizeBytes, strconv.FormatInt(requestedSize.Value(), 10)))
+			// The controller did not render the size, so it leaves the overhead annotation to the webhook.
+			Expect(pvc.Annotations).ToNot(HaveKey(AnnFsOverheadBytes))
 
 			Expect(RenderPvc(context.TODO(), reconciler.client, pvc)).To(Succeed())
 			Expect(pvc.Spec.Resources.Requests.Storage().Cmp(resource.MustParse("4Gi"))).To(Equal(0))
 			withOverhead, err := InflateSizeWithOverhead(context.TODO(), reconciler.client, requestedSize.Value(), &pvc.Spec)
 			Expect(err).ToNot(HaveOccurred())
-			Expect(pvc.Labels).To(HaveKeyWithValue(LabelFsOverheadBytes, strconv.FormatInt(withOverhead.Value()-requestedSize.Value(), 10)))
+			Expect(pvc.Annotations).To(HaveKeyWithValue(AnnFsOverheadBytes, strconv.FormatInt(withOverhead.Value()-requestedSize.Value(), 10)))
 		})
 
-		It("Should not inherit size-tracking labels from the DataVolume", func() {
+		It("Should not inherit size-tracking annotations or legacy labels from the DataVolume", func() {
 			requestedSize := resource.MustParse("1Gi")
 			dv := NewImportDataVolume("test-dv")
 			dv.Spec.PVC.Resources.Requests = corev1.ResourceList{corev1.ResourceStorage: requestedSize}
-			AddLabel(dv, LabelOriginalRequestedSizeBytes, "1")
-			AddLabel(dv, LabelFsOverheadBytes, "2")
+			AddAnnotation(dv, AnnOriginalRequestedSizeBytes, "1")
+			AddAnnotation(dv, AnnFsOverheadBytes, "2")
+			AddLabel(dv, AnnOriginalRequestedSizeBytes, "3")
+			AddLabel(dv, AnnFsOverheadBytes, "4")
+			AddLabel(dv, "team", "storage")
 
 			reconciler = createImportReconciler(dv)
 			_, err := reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: "test-dv", Namespace: metav1.NamespaceDefault}})
@@ -348,9 +351,12 @@ var _ = Describe("All DataVolume Tests", func() {
 
 			pvc := &corev1.PersistentVolumeClaim{}
 			Expect(reconciler.client.Get(context.TODO(), types.NamespacedName{Name: "test-dv", Namespace: metav1.NamespaceDefault}, pvc)).To(Succeed())
-			Expect(pvc.Labels).To(HaveKeyWithValue(LabelOriginalRequestedSizeBytes, strconv.FormatInt(requestedSize.Value(), 10)))
-			// spec.pvc DVs are not sized by CDI, so there is no overhead label
-			Expect(pvc.Labels).ToNot(HaveKey(LabelFsOverheadBytes))
+			Expect(pvc.Annotations).To(HaveKeyWithValue(AnnOriginalRequestedSizeBytes, strconv.FormatInt(requestedSize.Value(), 10)))
+			// spec.pvc DVs are not sized by CDI, so there is no overhead annotation
+			Expect(pvc.Annotations).ToNot(HaveKey(AnnFsOverheadBytes))
+			Expect(pvc.Labels).ToNot(HaveKey(AnnOriginalRequestedSizeBytes))
+			Expect(pvc.Labels).ToNot(HaveKey(AnnFsOverheadBytes))
+			Expect(pvc.Labels).To(HaveKeyWithValue("team", "storage"))
 		})
 
 		It("Should create a PVC on a valid import DV without delayed annotation then add on success", func() {

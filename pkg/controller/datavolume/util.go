@@ -79,7 +79,7 @@ func RenderPvc(ctx context.Context, client client.Client, pvc *v1.PersistentVolu
 	// Capture the requested size before rendering changes it.
 	requested := pvc.Spec.Resources.Requests[v1.ResourceStorage]
 	// Set below only when this call sizes the PVC; drop any value copied from another object.
-	delete(pvc.Labels, cc.LabelFsOverheadBytes)
+	delete(pvc.Annotations, cc.AnnFsOverheadBytes)
 
 	if pvc.Spec.VolumeMode != nil &&
 		*pvc.Spec.VolumeMode == cdiv1.PersistentVolumeFromStorageProfile {
@@ -105,15 +105,15 @@ func RenderPvc(ctx context.Context, client client.Client, pvc *v1.PersistentVolu
 	if _, err := renderPvcSpecVolumeSize(client, &pvc.Spec, false, nil); err != nil {
 		return err
 	}
-	return labelFsOverhead(ctx, client, pvc, requested)
+	return annotateFsOverhead(ctx, client, pvc, requested)
 }
 
-// labelFsOverhead records, in bytes, the filesystem overhead added to the requested size
+// annotateFsOverhead records, in bytes, the filesystem overhead added to the requested size
 // (before the storage profile's minimum supported size), so dashboards can separate
 // overhead growth from the minimum bump. It is 0 for Block. VolumeMode and storage class
 // must already be rendered on pvc.Spec.
-func labelFsOverhead(ctx context.Context, c client.Client, pvc *v1.PersistentVolumeClaim, requested resource.Quantity) error {
-	delete(pvc.Labels, cc.LabelFsOverheadBytes)
+func annotateFsOverhead(ctx context.Context, c client.Client, pvc *v1.PersistentVolumeClaim, requested resource.Quantity) error {
+	delete(pvc.Annotations, cc.AnnFsOverheadBytes)
 	if requested.IsZero() {
 		return nil
 	}
@@ -132,7 +132,7 @@ func labelFsOverhead(ctx context.Context, c client.Client, pvc *v1.PersistentVol
 		return nil
 	}
 	overhead := withOverhead.Value() - requested.Value()
-	cc.AddLabel(pvc, cc.LabelFsOverheadBytes, strconv.FormatInt(overhead, 10))
+	cc.AddAnnotation(pvc, cc.AnnFsOverheadBytes, strconv.FormatInt(overhead, 10))
 	return nil
 }
 

@@ -247,7 +247,7 @@ var _ = Describe("RenderPvc", func() {
 	})
 })
 
-var _ = Describe("labelFsOverhead", func() {
+var _ = Describe("annotateFsOverhead", func() {
 	scName := "test"
 	sc := CreateStorageClassWithProvisioner(scName, nil, nil, "csi.example.com")
 
@@ -273,16 +273,16 @@ var _ = Describe("labelFsOverhead", func() {
 			},
 		}
 
-		// The label records overhead only (withOverhead - original), never the minimum bump.
+		// The annotation records overhead only (withOverhead - original), never the minimum bump.
 		withOverhead, err := InflateSizeWithOverhead(context.Background(), cl, requestedSize.Value(), &pvc.Spec)
 		Expect(err).ToNot(HaveOccurred())
 		expectedOverhead := withOverhead.Value() - requestedSize.Value()
 
-		// Size the PVC the way callers do before labeling it.
+		// Size the PVC the way callers do before annotating it.
 		_, err = renderPvcSpecVolumeSize(cl, &pvc.Spec, false, nil)
 		Expect(err).ToNot(HaveOccurred())
-		Expect(labelFsOverhead(context.Background(), cl, pvc, requestedSize)).To(Succeed())
-		Expect(pvc.Labels).To(HaveKeyWithValue(LabelFsOverheadBytes, strconv.FormatInt(expectedOverhead, 10)))
+		Expect(annotateFsOverhead(context.Background(), cl, pvc, requestedSize)).To(Succeed())
+		Expect(pvc.Annotations).To(HaveKeyWithValue(AnnFsOverheadBytes, strconv.FormatInt(expectedOverhead, 10)))
 
 		if volumeMode == corev1.PersistentVolumeBlock {
 			// Block mode has no filesystem overhead.
@@ -297,7 +297,7 @@ var _ = Describe("labelFsOverhead", func() {
 		Entry("filesystem 5Gi", "5Gi", corev1.PersistentVolumeFilesystem),
 	)
 
-	It("does not label when there is no requested size", func() {
+	It("does not annotate when there is no requested size", func() {
 		sp := createStorageProfile(scName, []corev1.PersistentVolumeAccessMode{corev1.ReadWriteOnce}, corev1.PersistentVolumeBlock)
 		cl := createClient(sc, sp)
 
@@ -307,11 +307,11 @@ var _ = Describe("labelFsOverhead", func() {
 				VolumeMode:       ptr.To(corev1.PersistentVolumeBlock),
 			},
 		}
-		Expect(labelFsOverhead(context.Background(), cl, pvc, resource.Quantity{})).To(Succeed())
-		Expect(pvc.Labels).ToNot(HaveKey(LabelFsOverheadBytes))
+		Expect(annotateFsOverhead(context.Background(), cl, pvc, resource.Quantity{})).To(Succeed())
+		Expect(pvc.Annotations).ToNot(HaveKey(AnnFsOverheadBytes))
 	})
 
-	It("does not label, and drops a copied label, when the final size did not come from CDI's sizing", func() {
+	It("does not annotate, and drops a copied annotation, when the final size did not come from CDI's sizing", func() {
 		sp := createStorageProfile(scName, []corev1.PersistentVolumeAccessMode{corev1.ReadWriteOnce}, corev1.PersistentVolumeBlock)
 		sp.Annotations = map[string]string{AnnMinimumSupportedPVCSize: "4Gi"}
 		cl := createClient(sc, sp)
@@ -319,7 +319,7 @@ var _ = Describe("labelFsOverhead", func() {
 
 		pvc := &corev1.PersistentVolumeClaim{
 			ObjectMeta: metav1.ObjectMeta{
-				Labels: map[string]string{LabelFsOverheadBytes: "123"},
+				Annotations: map[string]string{AnnFsOverheadBytes: "123"},
 			},
 			Spec: corev1.PersistentVolumeClaimSpec{
 				StorageClassName: &scName,
@@ -330,8 +330,8 @@ var _ = Describe("labelFsOverhead", func() {
 				},
 			},
 		}
-		Expect(labelFsOverhead(context.Background(), cl, pvc, requestedSize)).To(Succeed())
-		Expect(pvc.Labels).ToNot(HaveKey(LabelFsOverheadBytes))
+		Expect(annotateFsOverhead(context.Background(), cl, pvc, requestedSize)).To(Succeed())
+		Expect(pvc.Annotations).ToNot(HaveKey(AnnFsOverheadBytes))
 	})
 })
 
