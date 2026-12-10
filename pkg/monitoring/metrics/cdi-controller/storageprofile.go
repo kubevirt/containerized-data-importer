@@ -7,14 +7,16 @@ import (
 )
 
 const (
-	counterLabelStorageClass = "storageclass"
-	counterLabelProvisioner  = "provisioner"
-	counterLabelComplete     = "complete"
-	counterLabelDefault      = "default"
-	counterLabelVirtDefault  = "virtdefault"
-	counterLabelRWX          = "rwx"
-	counterLabelSmartClone   = "smartclone"
-	counterLabelDegraded     = "degraded"
+	// MinimumSupportedSizeComparisonLabel classifies the current profile's minimum PVC size.
+	MinimumSupportedSizeComparisonLabel = "minsupportedsizecomparison"
+	counterLabelStorageClass            = "storageclass"
+	counterLabelProvisioner             = "provisioner"
+	counterLabelComplete                = "complete"
+	counterLabelDefault                 = "default"
+	counterLabelVirtDefault             = "virtdefault"
+	counterLabelRWX                     = "rwx"
+	counterLabelSmartClone              = "smartclone"
+	counterLabelDegraded                = "degraded"
 )
 
 var (
@@ -32,7 +34,8 @@ var (
 				"`virtdefault` indicates if it's the default virtualization storage class, " +
 				"`rwx` indicates if the storage class supports `ReadWriteMany`, " +
 				"`smartclone` indicates if it supports snapshot or CSI based clone, " +
-				"`degraded` indicates it is not optimal for virtualization",
+				"`degraded` indicates it is not optimal for virtualization, " +
+				"`minsupportedsizecomparison` compares the current profile minimum to CDI's recommendation (`below`, `equal`, or `above`); `none` means no valid positive minimum is configured, and `no_recommendation` means one is configured but CDI has no recommendation",
 		},
 		[]string{
 			counterLabelStorageClass,
@@ -43,6 +46,7 @@ var (
 			counterLabelRWX,
 			counterLabelSmartClone,
 			counterLabelDegraded,
+			MinimumSupportedSizeComparisonLabel,
 		},
 	)
 )
