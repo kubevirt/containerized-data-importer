@@ -32,8 +32,6 @@ OPENAPI_PKG=${OPENAPI_PKG:-$(
 
 (GOPROXY=off go install ${CODEGEN_PKG}/cmd/deepcopy-gen)
 (GOPROXY=off go install ${CODEGEN_PKG}/cmd/client-gen)
-(GOPROXY=off go install ${CODEGEN_PKG}/cmd/informer-gen)
-(GOPROXY=off go install ${CODEGEN_PKG}/cmd/lister-gen)
 (GOPROXY=off go install ${OPENAPI_PKG}/cmd/openapi-gen)
 
 find "${SCRIPT_ROOT}/pkg/" -name "*generated*.go" -exec rm {} -f \;
@@ -41,8 +39,6 @@ find "${SCRIPT_ROOT}/staging/src/kubevirt.io/containerized-data-importer-api/" -
 rm -rf "${SCRIPT_ROOT}/pkg/client"
 mkdir "${SCRIPT_ROOT}/pkg/client"
 mkdir "${SCRIPT_ROOT}/pkg/client/clientset"
-mkdir "${SCRIPT_ROOT}/pkg/client/informers"
-mkdir "${SCRIPT_ROOT}/pkg/client/listers"
 
 ${SCRIPT_ROOT}/hack/build/build-go.sh generate
 
@@ -65,26 +61,6 @@ client-gen \
     --input core/v1beta1 \
     --input upload/v1beta1 \
     --input forklift/v1beta1
-
-lister-gen \
-    --output-dir "${SCRIPT_ROOT}/pkg/client/listers" \
-    --output-pkg kubevirt.io/containerized-data-importer/pkg/client/listers \
-    --go-header-file "${SCRIPT_ROOT}/hack/custom-boilerplate.go.txt" \
-    kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1alpha1 \
-    kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1beta1 \
-    kubevirt.io/containerized-data-importer-api/pkg/apis/upload/v1beta1 \
-    kubevirt.io/containerized-data-importer-api/pkg/apis/forklift/v1beta1
-
-informer-gen \
-    --versioned-clientset-package kubevirt.io/containerized-data-importer/pkg/client/clientset/versioned \
-    --listers-package kubevirt.io/containerized-data-importer/pkg/client/listers \
-    --output-dir "${SCRIPT_ROOT}/pkg/client/informers" \
-    --output-pkg kubevirt.io/containerized-data-importer/pkg/client/informers \
-    --go-header-file "${SCRIPT_ROOT}/hack/custom-boilerplate.go.txt" \
-    kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1alpha1 \
-    kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1beta1 \
-    kubevirt.io/containerized-data-importer-api/pkg/apis/upload/v1beta1 \
-    kubevirt.io/containerized-data-importer-api/pkg/apis/forklift/v1beta1
 
 echo "Generating swagger doc"
 swagger-doc -in ${SCRIPT_ROOT}/staging/src/kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1alpha1/types.go
