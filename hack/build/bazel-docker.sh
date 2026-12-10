@@ -44,19 +44,24 @@ common --noshow_progress --noshow_loading_progress
 EOF
 fi
 
+configure_builder_pull_policy
+if [[ "${CDI_BUILDER_PULL_POLICY}" == "never" ]]; then
+    require_local_builder_image
+else
+    # Wait until builder image is pulled
+    pullcount=0
+    until ${CDI_CRI} pull ${BUILDER_IMAGE}; do
+        ((pullcount++)) && ((pullcount == 5)) && echo "Couldn't pull builder image" && exit 1
+        sleep $((2 ** pullcount))
+    done
+fi
+
+check_builder_stream
+
 # Create the persistent docker volume
 if [ -z "$(${CDI_CRI} volume list | grep ${BUILDER_VOLUME})" ]; then
     ${CDI_CRI} volume create ${BUILDER_VOLUME}
 fi
-
-# Wait until builder image is pulled
-pullcount=0
-until ${CDI_CRI} pull ${BUILDER_IMAGE}; do
-    ((pullcount++)) && ((pullcount == 5)) && echo "Couldn't pull builder image" && exit 1
-    sleep $((2 ** pullcount))
-done
-
-check_builder_stream
 
 # Refuse to reuse a running server started from a different image.
 if ${CDI_CRI} ps --format '{{.Names}}' | grep -qx "${BAZEL_BUILDER_SERVER}"; then
@@ -71,13 +76,13 @@ fi
 
 # Make sure that the output directory exists
 echo "Making sure output directory exists..."
-${CDI_CRI} run -v "${BUILDER_VOLUME}:/root:rw,z" --security-opt label=disable $DISABLE_SECCOMP --rm --entrypoint "/entrypoint-bazel.sh" ${BUILDER_IMAGE} mkdir -p /root/go/src/kubevirt.io/containerized-data-importer/_out
+${CDI_CRI} run ${BUILDER_RUN_PULL_FLAG} -v "${BUILDER_VOLUME}:/root:rw,z" --security-opt label=disable $DISABLE_SECCOMP --rm --entrypoint "/entrypoint-bazel.sh" ${BUILDER_IMAGE} mkdir -p /root/go/src/kubevirt.io/containerized-data-importer/_out
 
-${CDI_CRI} run -v "${BUILDER_VOLUME}:/root:rw,z" --security-opt label=disable $DISABLE_SECCOMP --rm --entrypoint "/entrypoint-bazel.sh" ${BUILDER_IMAGE} git config --global --add safe.directory /root/go/src/kubevirt.io/containerized-data-importer
+${CDI_CRI} run ${BUILDER_RUN_PULL_FLAG} -v "${BUILDER_VOLUME}:/root:rw,z" --security-opt label=disable $DISABLE_SECCOMP --rm --entrypoint "/entrypoint-bazel.sh" ${BUILDER_IMAGE} git config --global --add safe.directory /root/go/src/kubevirt.io/containerized-data-importer
 
 echo "Starting rsyncd"
 # Start an rsyncd instance and make sure it gets stopped after the script exits
-RSYNC_CID_CDI=$(${CDI_CRI} run -d -v "${BUILDER_VOLUME}:/root:rw,z" --security-opt label=disable $DISABLE_SECCOMP --cap-add SYS_CHROOT --expose 873 -P --entrypoint "/entrypoint-bazel.sh" ${BUILDER_IMAGE} /usr/bin/rsync --no-detach --daemon --verbose)
+RSYNC_CID_CDI=$(${CDI_CRI} run ${BUILDER_RUN_PULL_FLAG} -d -v "${BUILDER_VOLUME}:/root:rw,z" --security-opt label=disable $DISABLE_SECCOMP --cap-add SYS_CHROOT --expose 873 -P --entrypoint "/entrypoint-bazel.sh" ${BUILDER_IMAGE} /usr/bin/rsync --no-detach --daemon --verbose)
 
 function finish() {
     local exit_code=$?
@@ -157,7 +162,7 @@ fi
 
 # Ensure that a bazel server is running
 if [ -z "$(${CDI_CRI} ps --format '{{.Names}}' | grep ${BAZEL_BUILDER_SERVER})" ]; then
-    ${CDI_CRI} run --ulimit nofile=10000:10000 $DISABLE_SECCOMP --network host -d ${volumes} --security-opt label=disable --name ${BAZEL_BUILDER_SERVER} -e "GOPATH=/root/go" -e "CDI_CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION}" -w "/root/go/src/kubevirt.io/containerized-data-importer" --rm ${BUILDER_IMAGE} hack/build/bazel-server.sh
+    ${CDI_CRI} run ${BUILDER_RUN_PULL_FLAG} --ulimit nofile=10000:10000 $DISABLE_SECCOMP --network host -d ${volumes} --security-opt label=disable --name ${BAZEL_BUILDER_SERVER} -e "GOPATH=/root/go" -e "CDI_CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION}" -w "/root/go/src/kubevirt.io/containerized-data-importer" --rm ${BUILDER_IMAGE} hack/build/bazel-server.sh
 fi
 
 echo "Starting bazel server"

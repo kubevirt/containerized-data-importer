@@ -27,12 +27,18 @@ if [ ! -d "${CACHE_DIR}" ]; then
     mkdir -p "${CACHE_DIR}"
 fi
 
+configure_builder_pull_policy
+if [[ "${CDI_BUILDER_PULL_POLICY}" == "never" ]]; then
+    require_local_builder_image
+fi
+
 check_builder_stream
 
 # Execute the build
 [ -t 1 ] && USE_TTY="-it"
 ${CDI_CRI} run ${USE_TTY} \
     --rm \
+    ${BUILDER_RUN_PULL_FLAG} \
     -v ${CDI_DIR}:${WORK_DIR}:rw,Z \
     -v ${CACHE_DIR}:/gocache:rw,Z \
     -e RUN_UID=$(id -u) \
