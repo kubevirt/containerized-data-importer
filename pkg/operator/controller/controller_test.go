@@ -54,6 +54,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/cache"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	fakeClient "sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
@@ -491,7 +492,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should have CDIOperatorDown", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -529,7 +530,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should use the default runbook URL template when no ENV Variable is set", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -558,7 +559,7 @@ var _ = Describe("Controller", func() {
 				desiredRunbookURLTemplate := "desired/runbookURL/template/%s"
 				os.Setenv(runbookURLTemplateEnv, desiredRunbookURLTemplate)
 
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -586,7 +587,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should create prometheus service monitor", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -606,7 +607,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should create prometheus rbac", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -648,7 +649,7 @@ var _ = Describe("Controller", func() {
 			})
 
 			It("should configure service monitor with authorization", func() {
-				args := createArgs()
+				args := createArgs(newPrometheusRuleCRD())
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 
@@ -667,6 +668,161 @@ var _ = Describe("Controller", func() {
 				Expect(monitor.Spec.Endpoints[0].Authorization.Credentials).ToNot(BeNil())
 				Expect(monitor.Spec.Endpoints[0].Authorization.Credentials.Name).To(Equal(common.MetricsReaderTokenName))
 				Expect(monitor.Spec.Endpoints[0].Authorization.Credentials.Key).To(Equal("token"))
+			})
+
+			Context("without the PrometheusRule CRD", func() {
+				monitor := func() client.Object {
+					return &promv1.ServiceMonitor{ObjectMeta: metav1.ObjectMeta{Namespace: cdiNamespace, Name: "service-monitor-cdi"}}
+				}
+				monitorDependencies := func() []client.Object {
+					return []client.Object{
+						&corev1.Secret{ObjectMeta: metav1.ObjectMeta{Namespace: cdiNamespace, Name: common.MetricsReaderTokenName}},
+						&rbacv1.Role{ObjectMeta: metav1.ObjectMeta{Namespace: cdiNamespace, Name: "cdi-monitoring"}},
+						&rbacv1.RoleBinding{ObjectMeta: metav1.ObjectMeta{Namespace: cdiNamespace, Name: "cdi-monitoring"}},
+					}
+				}
+				monitoringResources := func() []client.Object {
+					return append(monitorDependencies(), monitor())
+				}
+				deployThenRemovePrometheusRuleCRD := func() *args {
+					args := createArgs(newPrometheusRuleCRD())
+					doReconcile(args)
+					Expect(setDeploymentsReady(args)).To(BeTrue())
+					Expect(args.client.Delete(context.TODO(), newPrometheusRuleCRD())).To(Succeed())
+					return args
+				}
+				failMonitorDelete := func(c client.Client) client.Client {
+					return interceptor.NewClient(c.(client.WithWatch), interceptor.Funcs{
+						Delete: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.DeleteOption) error {
+							if _, ok := obj.(*promv1.ServiceMonitor); ok {
+								return fmt.Errorf("delete refused")
+							}
+							return c.Delete(ctx, obj, opts...)
+						},
+					})
+				}
+
+				It("should delete the monitoring resources it created", func() {
+					args := deployThenRemovePrometheusRuleCRD()
+					for _, obj := range monitoringResources() {
+						_, err := getObject(args.client, obj)
+						Expect(err).ToNot(HaveOccurred())
+					}
+
+					args.reconciler = createReconciler(args.client)
+					doReconcile(args)
+
+					for _, obj := range monitoringResources() {
+						_, err := getObject(args.client, obj)
+						Expect(errors.IsNotFound(err)).To(BeTrue(), "%T %s should be deleted", obj, obj.GetName())
+					}
+					validateEvents(args.reconciler, map[string]bool{})
+				})
+
+				It("should keep a same-named monitoring resource it does not control", func() {
+					args := deployThenRemovePrometheusRuleCRD()
+
+					obj, err := getObject(args.client, monitor())
+					Expect(err).ToNot(HaveOccurred())
+					userMonitor := obj.(*promv1.ServiceMonitor)
+					userMonitor.OwnerReferences = nil
+					Expect(args.client.Update(context.TODO(), userMonitor)).To(Succeed())
+
+					doReconcile(args)
+
+					_, err = getObject(args.client, userMonitor)
+					Expect(err).ToNot(HaveOccurred())
+					_, err = getObject(args.client, &rbacv1.Role{ObjectMeta: metav1.ObjectMeta{Namespace: cdiNamespace, Name: "cdi-monitoring"}})
+					Expect(errors.IsNotFound(err)).To(BeTrue())
+				})
+
+				It("should finish the reconcile with a warning when a delete fails, and retry on the next one", func() {
+					args := deployThenRemovePrometheusRuleCRD()
+
+					args.reconciler = createReconciler(failMonitorDelete(args.client))
+					doReconcileRequeue(args)
+					validateEvents(args.reconciler, map[string]bool{
+						"Warning DeleteResourceFailed Failed to delete prometheus resources, delete refused": false,
+					})
+
+					args.reconciler = createReconciler(args.client)
+					doReconcile(args)
+					for _, obj := range monitoringResources() {
+						_, err := getObject(args.client, obj)
+						Expect(errors.IsNotFound(err)).To(BeTrue(), "%T %s should be deleted", obj, obj.GetName())
+					}
+				})
+
+				It("should keep the token Secret and RBAC while the ServiceMonitor delete fails", func() {
+					args := deployThenRemovePrometheusRuleCRD()
+
+					args.reconciler = createReconciler(failMonitorDelete(args.client))
+					doReconcile(args)
+
+					for _, obj := range monitoringResources() {
+						_, err := getObject(args.client, obj)
+						Expect(err).ToNot(HaveOccurred(), "%T %s should be kept", obj, obj.GetName())
+					}
+				})
+
+				It("should keep the token Secret and RBAC until a terminating ServiceMonitor is gone", func() {
+					args := deployThenRemovePrometheusRuleCRD()
+					obj, err := getObject(args.client, monitor())
+					Expect(err).ToNot(HaveOccurred())
+					obj.SetFinalizers([]string{"example.com/hold"})
+					Expect(args.client.Update(context.TODO(), obj)).To(Succeed())
+
+					doReconcile(args)
+
+					obj, err = getObject(args.client, monitor())
+					Expect(err).ToNot(HaveOccurred())
+					Expect(obj.GetDeletionTimestamp()).ToNot(BeNil())
+					for _, dependency := range monitorDependencies() {
+						_, err := getObject(args.client, dependency)
+						Expect(err).ToNot(HaveOccurred(), "%T %s should be kept", dependency, dependency.GetName())
+					}
+
+					obj.SetFinalizers(nil)
+					Expect(args.client.Update(context.TODO(), obj)).To(Succeed())
+					doReconcile(args)
+
+					for _, obj := range monitoringResources() {
+						_, err := getObject(args.client, obj)
+						Expect(errors.IsNotFound(err)).To(BeTrue(), "%T %s should be deleted", obj, obj.GetName())
+					}
+				})
+
+				It("should not delete a ServiceMonitor that changed after it was read", func() {
+					args := deployThenRemovePrometheusRuleCRD()
+
+					args.reconciler = createReconciler(interceptor.NewClient(args.client.(client.WithWatch), interceptor.Funcs{
+						Delete: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.DeleteOption) error {
+							if read, ok := obj.(*promv1.ServiceMonitor); ok {
+								takenOver := read.DeepCopy()
+								takenOver.OwnerReferences = nil
+								Expect(c.Update(ctx, takenOver)).To(Succeed())
+							}
+							return c.Delete(ctx, obj, opts...)
+						},
+					}))
+					doReconcile(args)
+
+					_, err := getObject(args.client, monitor())
+					Expect(err).ToNot(HaveOccurred())
+				})
+
+				It("should reconcile cleanly when there is nothing to delete", func() {
+					args := createArgs()
+					doReconcile(args)
+					Expect(setDeploymentsReady(args)).To(BeTrue())
+					doReconcile(args)
+
+					for _, obj := range monitoringResources() {
+						_, err := getObject(args.client, obj)
+						Expect(errors.IsNotFound(err)).To(BeTrue(), "%T %s should not exist", obj, obj.GetName())
+					}
+					validateEvents(args.reconciler, createReadyEventValidationMap())
+				})
 			})
 
 			It("should have tokenreviews permission in controller clusterrole", func() {
@@ -2181,6 +2337,10 @@ func createClient(objs ...client.Object) client.Client {
 		runtimeObjs = append(runtimeObjs, obj)
 	}
 	return fakeClient.NewClientBuilder().WithScheme(scheme.Scheme).WithRuntimeObjects(runtimeObjs...).Build()
+}
+
+func newPrometheusRuleCRD() *extv1.CustomResourceDefinition {
+	return &extv1.CustomResourceDefinition{ObjectMeta: metav1.ObjectMeta{Name: "prometheusrules.monitoring.coreos.com"}}
 }
 
 func createCDI(name, uid string) *cdiv1.CDI {
