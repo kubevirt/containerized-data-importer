@@ -24,6 +24,6 @@ export PATH=${GOPATH}/bin:/go/bin:/opt/gradle/gradle-6.6/bin:$PATH
 
 eval "$@"
 
-if [ "$KUBEVIRTCI_RUNTIME" != "podman" ] && [ -n ${RUN_UID} ] && [ -n ${RUN_GID} ]; then
+if [ "$KUBEVIRTCI_RUNTIME" != "podman" ] && [ -n "${RUN_UID}" ] && [ -n "${RUN_GID}" ]; then
     find . -user root -exec chown -h ${RUN_UID}:${RUN_GID} {} \;
 fi
