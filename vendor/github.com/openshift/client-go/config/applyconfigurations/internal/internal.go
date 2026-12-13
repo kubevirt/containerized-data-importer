@@ -3,10 +3,10 @@
 package internal
 
 import (
-	"fmt"
-	"sync"
+	fmt "fmt"
+	sync "sync"
 
-	typed "sigs.k8s.io/structured-merge-diff/v4/typed"
+	typed "sigs.k8s.io/structured-merge-diff/v6/typed"
 )
 
 func Parser() *typed.Parser {
@@ -47,9 +47,18 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.openshift.api.config.v1.APIServerEncryption
   map:
     fields:
+    - name: kms
+      type:
+        namedType: com.github.openshift.api.config.v1.KMSPluginConfig
+      default: {}
     - name: type
       type:
         scalar: string
+    unions:
+    - discriminator: type
+      fields:
+      - fieldName: kms
+        discriminatorValue: KMS
 - name: com.github.openshift.api.config.v1.APIServerNamedServingCert
   map:
     fields:
@@ -97,6 +106,9 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         namedType: com.github.openshift.api.config.v1.APIServerServingCerts
       default: {}
+    - name: tlsAdherence
+      type:
+        scalar: string
     - name: tlsSecurityProfile
       type:
         namedType: com.github.openshift.api.config.v1.TLSSecurityProfile
@@ -125,6 +137,7 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: type
       type:
         scalar: string
+      default: ""
     unions:
     - discriminator: type
 - name: com.github.openshift.api.config.v1.AWSPlatformSpec
@@ -144,6 +157,10 @@ var schemaYAML = typed.YAMLObject(`types:
         namedType: com.github.openshift.api.config.v1.CloudLoadBalancerConfig
       default:
         dnsType: PlatformDefault
+    - name: ipFamily
+      type:
+        scalar: string
+      default: IPv4
     - name: region
       type:
         scalar: string
@@ -182,6 +199,12 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.AcceptRisk
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
 - name: com.github.openshift.api.config.v1.AlibabaCloudPlatformSpec
   map:
     elementType:
@@ -247,6 +270,7 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: profile
       type:
         scalar: string
+      default: ""
 - name: com.github.openshift.api.config.v1.Authentication
   map:
     fields:
@@ -334,9 +358,18 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: armEndpoint
       type:
         scalar: string
+    - name: cloudLoadBalancerConfig
+      type:
+        namedType: com.github.openshift.api.config.v1.CloudLoadBalancerConfig
+      default:
+        dnsType: PlatformDefault
     - name: cloudName
       type:
         scalar: string
+    - name: ipFamily
+      type:
+        scalar: string
+      default: IPv4
     - name: networkResourceGroupName
       type:
         scalar: string
@@ -403,6 +436,9 @@ var schemaYAML = typed.YAMLObject(`types:
           elementType:
             scalar: string
           elementRelationship: atomic
+    - name: dnsRecordsType
+      type:
+        scalar: string
     - name: ingressIP
       type:
         scalar: string
@@ -424,6 +460,9 @@ var schemaYAML = typed.YAMLObject(`types:
             scalar: string
           elementRelationship: atomic
     - name: nodeDNSIP
+      type:
+        scalar: string
+    - name: vipManagement
       type:
         scalar: string
 - name: com.github.openshift.api.config.v1.BasicAuthIdentityProvider
@@ -525,6 +564,75 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         namedType: com.github.openshift.api.config.v1.BuildOverrides
       default: {}
+- name: com.github.openshift.api.config.v1.CRIOCredentialProviderConfig
+  map:
+    fields:
+    - name: apiVersion
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+    - name: metadata
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+      default: {}
+    - name: spec
+      type:
+        namedType: com.github.openshift.api.config.v1.CRIOCredentialProviderConfigSpec
+    - name: status
+      type:
+        namedType: com.github.openshift.api.config.v1.CRIOCredentialProviderConfigStatus
+      default: {}
+- name: com.github.openshift.api.config.v1.CRIOCredentialProviderConfigSpec
+  map:
+    fields:
+    - name: matchImages
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+- name: com.github.openshift.api.config.v1.CRIOCredentialProviderConfigStatus
+  map:
+    fields:
+    - name: conditions
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Condition
+          elementRelationship: associative
+          keys:
+          - type
+- name: com.github.openshift.api.config.v1.ClientCredentialConfig
+  map:
+    fields:
+    - name: clientID
+      type:
+        scalar: string
+    - name: clientSecret
+      type:
+        namedType: com.github.openshift.api.config.v1.ClientSecretSecretReference
+      default: {}
+    - name: scopes
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+    - name: tls
+      type:
+        namedType: com.github.openshift.api.config.v1.ExternalSourceTLS
+      default: {}
+    - name: tokenEndpoint
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.ClientSecretSecretReference
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
 - name: com.github.openshift.api.config.v1.CloudControllerManagerStatus
   map:
     fields:
@@ -578,6 +686,51 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.ClusterImagePolicy
+  map:
+    fields:
+    - name: apiVersion
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+    - name: metadata
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+      default: {}
+    - name: spec
+      type:
+        namedType: com.github.openshift.api.config.v1.ClusterImagePolicySpec
+      default: {}
+    - name: status
+      type:
+        namedType: com.github.openshift.api.config.v1.ClusterImagePolicyStatus
+      default: {}
+- name: com.github.openshift.api.config.v1.ClusterImagePolicySpec
+  map:
+    fields:
+    - name: policy
+      type:
+        namedType: com.github.openshift.api.config.v1.ImageSigstoreVerificationPolicy
+      default: {}
+    - name: scopes
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+- name: com.github.openshift.api.config.v1.ClusterImagePolicyStatus
+  map:
+    fields:
+    - name: conditions
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Condition
+          elementRelationship: associative
+          keys:
+          - type
 - name: com.github.openshift.api.config.v1.ClusterNetworkEntry
   map:
     fields:
@@ -766,6 +919,14 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         namedType: com.github.openshift.api.config.v1.ClusterVersionCapabilitiesStatus
       default: {}
+    - name: conditionalUpdateRisks
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.ConditionalUpdateRisk
+          elementRelationship: associative
+          keys:
+          - name
     - name: conditionalUpdates
       type:
         list:
@@ -828,6 +989,12 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+    - name: labels
+      type:
+        map:
+          elementType:
+            scalar: string
+          elementRelationship: separable
     - name: name
       type:
         scalar: string
@@ -896,6 +1063,12 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         namedType: com.github.openshift.api.config.v1.Release
       default: {}
+    - name: riskNames
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
     - name: risks
       type:
         list:
@@ -907,6 +1080,14 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.openshift.api.config.v1.ConditionalUpdateRisk
   map:
     fields:
+    - name: conditions
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Condition
+          elementRelationship: associative
+          keys:
+          - type
     - name: matchingRules
       type:
         list:
@@ -983,6 +1164,17 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.Custom
+  map:
+    fields:
+    - name: configs
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.GathererConfig
+          elementRelationship: associative
+          keys:
+          - name
 - name: com.github.openshift.api.config.v1.CustomFeatureGates
   map:
     fields:
@@ -1007,6 +1199,12 @@ var schemaYAML = typed.YAMLObject(`types:
           elementType:
             scalar: string
           elementRelationship: atomic
+    - name: groups
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
     - name: minTLSVersion
       type:
         scalar: string
@@ -1115,6 +1313,37 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: ingressIP
       type:
         scalar: string
+- name: com.github.openshift.api.config.v1.ExternalClaimsSource
+  map:
+    fields:
+    - name: authentication
+      type:
+        namedType: com.github.openshift.api.config.v1.ExternalSourceAuthentication
+      default: {}
+    - name: mappings
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.SourcedClaimMapping
+          elementRelationship: associative
+          keys:
+          - name
+    - name: predicates
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.ExternalSourcePredicate
+          elementRelationship: associative
+          keys:
+          - expression
+    - name: tls
+      type:
+        namedType: com.github.openshift.api.config.v1.ExternalSourceTLS
+      default: {}
+    - name: url
+      type:
+        namedType: com.github.openshift.api.config.v1.SourceURL
+      default: {}
 - name: com.github.openshift.api.config.v1.ExternalIPConfig
   map:
     fields:
@@ -1156,6 +1385,46 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         namedType: com.github.openshift.api.config.v1.CloudControllerManagerStatus
       default: {}
+- name: com.github.openshift.api.config.v1.ExternalSourceAuthentication
+  map:
+    fields:
+    - name: clientCredential
+      type:
+        namedType: com.github.openshift.api.config.v1.ClientCredentialConfig
+      default: {}
+    - name: type
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.ExternalSourceCertificateAuthorityConfigMapReference
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.ExternalSourcePredicate
+  map:
+    fields:
+    - name: expression
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.ExternalSourceTLS
+  map:
+    fields:
+    - name: certificateAuthority
+      type:
+        namedType: com.github.openshift.api.config.v1.ExternalSourceCertificateAuthorityConfigMapReference
+      default: {}
+- name: com.github.openshift.api.config.v1.ExtraMapping
+  map:
+    fields:
+    - name: key
+      type:
+        scalar: string
+      default: ""
+    - name: valueExpression
+      type:
+        scalar: string
+      default: ""
 - name: com.github.openshift.api.config.v1.FeatureGate
   map:
     fields:
@@ -1280,6 +1549,9 @@ var schemaYAML = typed.YAMLObject(`types:
           elementRelationship: associative
           keys:
           - key
+    - name: universeDomain
+      type:
+        scalar: string
 - name: com.github.openshift.api.config.v1.GCPResourceLabel
   map:
     fields:
@@ -1306,6 +1578,47 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.GatherConfig
+  map:
+    fields:
+    - name: dataPolicy
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: atomic
+    - name: gatherers
+      type:
+        namedType: com.github.openshift.api.config.v1.Gatherers
+      default: {}
+    - name: storage
+      type:
+        namedType: com.github.openshift.api.config.v1.Storage
+      default: {}
+- name: com.github.openshift.api.config.v1.GathererConfig
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+    - name: state
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.Gatherers
+  map:
+    fields:
+    - name: custom
+      type:
+        namedType: com.github.openshift.api.config.v1.Custom
+      default: {}
+    - name: mode
+      type:
+        scalar: string
+    unions:
+    - discriminator: mode
+      fields:
+      - fieldName: custom
+        discriminatorValue: Custom
 - name: com.github.openshift.api.config.v1.GitHubIdentityProvider
   map:
     fields:
@@ -1392,24 +1705,31 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.openshift.api.config.v1.HubSourceStatus
   map:
     fields:
+    - name: disabled
+      type:
+        scalar: boolean
+      default: false
     - name: message
       type:
         scalar: string
+    - name: name
+      type:
+        scalar: string
+      default: ""
     - name: status
       type:
         scalar: string
 - name: com.github.openshift.api.config.v1.IBMCloudPlatformSpec
   map:
-    elementType:
-      scalar: untyped
-      list:
-        elementType:
-          namedType: __untyped_atomic_
-        elementRelationship: atomic
-      map:
-        elementType:
-          namedType: __untyped_deduced_
-        elementRelationship: separable
+    fields:
+    - name: serviceEndpoints
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.IBMCloudServiceEndpoint
+          elementRelationship: associative
+          keys:
+          - name
 - name: com.github.openshift.api.config.v1.IBMCloudPlatformStatus
   map:
     fields:
@@ -1605,6 +1925,96 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: value
       type:
         scalar: string
+- name: com.github.openshift.api.config.v1.ImagePolicy
+  map:
+    fields:
+    - name: apiVersion
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+    - name: metadata
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+      default: {}
+    - name: spec
+      type:
+        namedType: com.github.openshift.api.config.v1.ImagePolicySpec
+      default: {}
+    - name: status
+      type:
+        namedType: com.github.openshift.api.config.v1.ImagePolicyStatus
+      default: {}
+- name: com.github.openshift.api.config.v1.ImagePolicyFulcioCAWithRekorRootOfTrust
+  map:
+    fields:
+    - name: fulcioCAData
+      type:
+        scalar: string
+    - name: fulcioSubject
+      type:
+        namedType: com.github.openshift.api.config.v1.PolicyFulcioSubject
+      default: {}
+    - name: rekorKeyData
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.ImagePolicyPKIRootOfTrust
+  map:
+    fields:
+    - name: caIntermediatesData
+      type:
+        scalar: string
+    - name: caRootsData
+      type:
+        scalar: string
+    - name: pkiCertificateSubject
+      type:
+        namedType: com.github.openshift.api.config.v1.PKICertificateSubject
+      default: {}
+- name: com.github.openshift.api.config.v1.ImagePolicyPublicKeyRootOfTrust
+  map:
+    fields:
+    - name: keyData
+      type:
+        scalar: string
+    - name: rekorKeyData
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.ImagePolicySpec
+  map:
+    fields:
+    - name: policy
+      type:
+        namedType: com.github.openshift.api.config.v1.ImageSigstoreVerificationPolicy
+      default: {}
+    - name: scopes
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+- name: com.github.openshift.api.config.v1.ImagePolicyStatus
+  map:
+    fields:
+    - name: conditions
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Condition
+          elementRelationship: associative
+          keys:
+          - type
+- name: com.github.openshift.api.config.v1.ImageSigstoreVerificationPolicy
+  map:
+    fields:
+    - name: rootOfTrust
+      type:
+        namedType: com.github.openshift.api.config.v1.PolicyRootOfTrust
+      default: {}
+    - name: signedIdentity
+      type:
+        namedType: com.github.openshift.api.config.v1.PolicyIdentity
 - name: com.github.openshift.api.config.v1.ImageSpec
   map:
     fields:
@@ -1733,6 +2143,9 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         namedType: com.github.openshift.api.config.v1.ConfigMapFileReference
       default: {}
+    - name: controlPlaneTopology
+      type:
+        scalar: string
     - name: platformSpec
       type:
         namedType: com.github.openshift.api.config.v1.PlatformSpec
@@ -1767,7 +2180,6 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: infrastructureTopology
       type:
         scalar: string
-      default: ""
     - name: platform
       type:
         scalar: string
@@ -1855,6 +2267,30 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.InsightsDataGather
+  map:
+    fields:
+    - name: apiVersion
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+    - name: metadata
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+      default: {}
+    - name: spec
+      type:
+        namedType: com.github.openshift.api.config.v1.InsightsDataGatherSpec
+      default: {}
+- name: com.github.openshift.api.config.v1.InsightsDataGatherSpec
+  map:
+    fields:
+    - name: gatherConfig
+      type:
+        namedType: com.github.openshift.api.config.v1.GatherConfig
+      default: {}
 - name: com.github.openshift.api.config.v1.IntermediateTLSProfile
   map:
     elementType:
@@ -1867,6 +2303,22 @@ var schemaYAML = typed.YAMLObject(`types:
         elementType:
           namedType: __untyped_deduced_
         elementRelationship: separable
+- name: com.github.openshift.api.config.v1.KMSPluginConfig
+  map:
+    fields:
+    - name: type
+      type:
+        scalar: string
+      default: ""
+    - name: vault
+      type:
+        namedType: com.github.openshift.api.config.v1.VaultKMSPluginConfig
+      default: {}
+    unions:
+    - discriminator: type
+      fields:
+      - fieldName: vault
+        discriminatorValue: Vault
 - name: com.github.openshift.api.config.v1.KeystoneIdentityProvider
   map:
     fields:
@@ -2084,6 +2536,12 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: networkType
       type:
         scalar: string
+- name: com.github.openshift.api.config.v1.NetworkObservabilitySpec
+  map:
+    fields:
+    - name: installationPolicy
+      type:
+        scalar: string
 - name: com.github.openshift.api.config.v1.NetworkSpec
   map:
     fields:
@@ -2099,6 +2557,10 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: networkDiagnostics
       type:
         namedType: com.github.openshift.api.config.v1.NetworkDiagnostics
+      default: {}
+    - name: networkObservability
+      type:
+        namedType: com.github.openshift.api.config.v1.NetworkObservabilitySpec
       default: {}
     - name: networkType
       type:
@@ -2206,9 +2668,7 @@ var schemaYAML = typed.YAMLObject(`types:
         list:
           elementType:
             namedType: com.github.openshift.api.config.v1.NutanixResourceIdentifier
-          elementRelationship: associative
-          keys:
-          - type
+          elementRelationship: atomic
 - name: com.github.openshift.api.config.v1.NutanixPlatformLoadBalancer
   map:
     fields:
@@ -2253,6 +2713,9 @@ var schemaYAML = typed.YAMLObject(`types:
           elementType:
             scalar: string
           elementRelationship: associative
+    - name: dnsRecordsType
+      type:
+        scalar: string
     - name: ingressIP
       type:
         scalar: string
@@ -2461,6 +2924,12 @@ var schemaYAML = typed.YAMLObject(`types:
           elementType:
             namedType: com.github.openshift.api.config.v1.TokenClaimValidationRule
           elementRelationship: atomic
+    - name: externalClaimsSources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.ExternalClaimsSource
+          elementRelationship: atomic
     - name: issuer
       type:
         namedType: com.github.openshift.api.config.v1.TokenIssuer
@@ -2478,6 +2947,14 @@ var schemaYAML = typed.YAMLObject(`types:
           keys:
           - componentNamespace
           - componentName
+    - name: userValidationRules
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.TokenUserValidationRule
+          elementRelationship: associative
+          keys:
+          - expression
 - name: com.github.openshift.api.config.v1.ObjectReference
   map:
     fields:
@@ -2614,6 +3091,9 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: cloudName
       type:
         scalar: string
+    - name: dnsRecordsType
+      type:
+        scalar: string
     - name: ingressIP
       type:
         scalar: string
@@ -2723,6 +3203,9 @@ var schemaYAML = typed.YAMLObject(`types:
           elementType:
             scalar: string
           elementRelationship: associative
+    - name: dnsRecordsType
+      type:
+        scalar: string
     - name: ingressIP
       type:
         scalar: string
@@ -2738,6 +3221,31 @@ var schemaYAML = typed.YAMLObject(`types:
       default:
         type: OpenShiftManagedDefault
     - name: nodeDNSIP
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.PKICertificateSubject
+  map:
+    fields:
+    - name: email
+      type:
+        scalar: string
+    - name: hostname
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.PersistentVolumeClaimReference
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.PersistentVolumeConfig
+  map:
+    fields:
+    - name: claim
+      type:
+        namedType: com.github.openshift.api.config.v1.PersistentVolumeClaimReference
+      default: {}
+    - name: mountPath
       type:
         scalar: string
 - name: com.github.openshift.api.config.v1.PlatformSpec
@@ -2838,6 +3346,80 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: vsphere
       type:
         namedType: com.github.openshift.api.config.v1.VSpherePlatformStatus
+- name: com.github.openshift.api.config.v1.PolicyFulcioSubject
+  map:
+    fields:
+    - name: oidcIssuer
+      type:
+        scalar: string
+      default: ""
+    - name: signedEmail
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1.PolicyIdentity
+  map:
+    fields:
+    - name: exactRepository
+      type:
+        namedType: com.github.openshift.api.config.v1.PolicyMatchExactRepository
+    - name: matchPolicy
+      type:
+        scalar: string
+      default: ""
+    - name: remapIdentity
+      type:
+        namedType: com.github.openshift.api.config.v1.PolicyMatchRemapIdentity
+    unions:
+    - discriminator: matchPolicy
+      fields:
+      - fieldName: exactRepository
+        discriminatorValue: PolicyMatchExactRepository
+      - fieldName: remapIdentity
+        discriminatorValue: PolicyMatchRemapIdentity
+- name: com.github.openshift.api.config.v1.PolicyMatchExactRepository
+  map:
+    fields:
+    - name: repository
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1.PolicyMatchRemapIdentity
+  map:
+    fields:
+    - name: prefix
+      type:
+        scalar: string
+      default: ""
+    - name: signedPrefix
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1.PolicyRootOfTrust
+  map:
+    fields:
+    - name: fulcioCAWithRekor
+      type:
+        namedType: com.github.openshift.api.config.v1.ImagePolicyFulcioCAWithRekorRootOfTrust
+    - name: pki
+      type:
+        namedType: com.github.openshift.api.config.v1.ImagePolicyPKIRootOfTrust
+    - name: policyType
+      type:
+        scalar: string
+      default: ""
+    - name: publicKey
+      type:
+        namedType: com.github.openshift.api.config.v1.ImagePolicyPublicKeyRootOfTrust
+    unions:
+    - discriminator: policyType
+      fields:
+      - fieldName: fulcioCAWithRekor
+        discriminatorValue: FulcioCAWithRekor
+      - fieldName: pki
+        discriminatorValue: PKI
+      - fieldName: publicKey
+        discriminatorValue: PublicKey
 - name: com.github.openshift.api.config.v1.PowerVSPlatformSpec
   map:
     fields:
@@ -2896,6 +3478,9 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+    - name: expression
+      type:
+        scalar: string
     - name: prefix
       type:
         scalar: string
@@ -3053,6 +3638,9 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.openshift.api.config.v1.Release
   map:
     fields:
+    - name: architecture
+      type:
+        scalar: string
     - name: channels
       type:
         list:
@@ -3225,6 +3813,39 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.SourceURL
+  map:
+    fields:
+    - name: hostname
+      type:
+        scalar: string
+    - name: pathExpression
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.SourcedClaimMapping
+  map:
+    fields:
+    - name: expression
+      type:
+        scalar: string
+    - name: name
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.Storage
+  map:
+    fields:
+    - name: persistentVolume
+      type:
+        namedType: com.github.openshift.api.config.v1.PersistentVolumeConfig
+      default: {}
+    - name: type
+      type:
+        scalar: string
+    unions:
+    - discriminator: type
+      fields:
+      - fieldName: persistentVolume
+        discriminatorValue: PersistentVolume
 - name: com.github.openshift.api.config.v1.TLSSecurityProfile
   map:
     fields:
@@ -3265,17 +3886,50 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.openshift.api.config.v1.TokenClaimMappings
   map:
     fields:
+    - name: extra
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.ExtraMapping
+          elementRelationship: associative
+          keys:
+          - key
     - name: groups
       type:
         namedType: com.github.openshift.api.config.v1.PrefixedClaimMapping
       default: {}
+    - name: uid
+      type:
+        namedType: com.github.openshift.api.config.v1.TokenClaimOrExpressionMapping
     - name: username
       type:
         namedType: com.github.openshift.api.config.v1.UsernameClaimMapping
       default: {}
+- name: com.github.openshift.api.config.v1.TokenClaimOrExpressionMapping
+  map:
+    fields:
+    - name: claim
+      type:
+        scalar: string
+    - name: expression
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.TokenClaimValidationCELRule
+  map:
+    fields:
+    - name: expression
+      type:
+        scalar: string
+    - name: message
+      type:
+        scalar: string
 - name: com.github.openshift.api.config.v1.TokenClaimValidationRule
   map:
     fields:
+    - name: cel
+      type:
+        namedType: com.github.openshift.api.config.v1.TokenClaimValidationCELRule
+      default: {}
     - name: requiredClaim
       type:
         namedType: com.github.openshift.api.config.v1.TokenRequiredClaim
@@ -3304,6 +3958,9 @@ var schemaYAML = typed.YAMLObject(`types:
           elementType:
             scalar: string
           elementRelationship: associative
+    - name: discoveryURL
+      type:
+        scalar: string
     - name: issuerCertificateAuthority
       type:
         namedType: com.github.openshift.api.config.v1.ConfigMapNameReference
@@ -3323,9 +3980,26 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.TokenUserValidationRule
+  map:
+    fields:
+    - name: expression
+      type:
+        scalar: string
+    - name: message
+      type:
+        scalar: string
 - name: com.github.openshift.api.config.v1.Update
   map:
     fields:
+    - name: acceptRisks
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1.AcceptRisk
+          elementRelationship: associative
+          keys:
+          - name
     - name: architecture
       type:
         scalar: string
@@ -3338,6 +4012,9 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+    - name: mode
+      type:
+        scalar: string
     - name: version
       type:
         scalar: string
@@ -3376,7 +4053,9 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: claim
       type:
         scalar: string
-      default: ""
+    - name: expression
+      type:
+        scalar: string
     - name: prefix
       type:
         namedType: com.github.openshift.api.config.v1.UsernamePrefix
@@ -3384,6 +4063,15 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+    unions:
+    - discriminator: prefixPolicy
+      fields:
+      - fieldName: claim
+        discriminatorValue: Claim
+      - fieldName: expression
+        discriminatorValue: Expression
+      - fieldName: prefix
+        discriminatorValue: Prefix
 - name: com.github.openshift.api.config.v1.UsernamePrefix
   map:
     fields:
@@ -3391,6 +4079,45 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.VSphereFailureDomainHostGroup
+  map:
+    fields:
+    - name: hostGroup
+      type:
+        scalar: string
+      default: ""
+    - name: vmGroup
+      type:
+        scalar: string
+      default: ""
+    - name: vmHostRule
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1.VSphereFailureDomainRegionAffinity
+  map:
+    fields:
+    - name: type
+      type:
+        scalar: string
+      default: ""
+    unions:
+    - discriminator: type
+- name: com.github.openshift.api.config.v1.VSphereFailureDomainZoneAffinity
+  map:
+    fields:
+    - name: hostGroup
+      type:
+        namedType: com.github.openshift.api.config.v1.VSphereFailureDomainHostGroup
+    - name: type
+      type:
+        scalar: string
+      default: ""
+    unions:
+    - discriminator: type
+      fields:
+      - fieldName: hostGroup
+        discriminatorValue: HostGroup
 - name: com.github.openshift.api.config.v1.VSpherePlatformFailureDomainSpec
   map:
     fields:
@@ -3402,6 +4129,9 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+    - name: regionAffinity
+      type:
+        namedType: com.github.openshift.api.config.v1.VSphereFailureDomainRegionAffinity
     - name: server
       type:
         scalar: string
@@ -3414,6 +4144,9 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+    - name: zoneAffinity
+      type:
+        namedType: com.github.openshift.api.config.v1.VSphereFailureDomainZoneAffinity
 - name: com.github.openshift.api.config.v1.VSpherePlatformLoadBalancer
   map:
     fields:
@@ -3503,6 +4236,9 @@ var schemaYAML = typed.YAMLObject(`types:
           elementType:
             scalar: string
           elementRelationship: atomic
+    - name: dnsRecordsType
+      type:
+        scalar: string
     - name: ingressIP
       type:
         scalar: string
@@ -3572,6 +4308,76 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
+- name: com.github.openshift.api.config.v1.VaultAppRoleAuthentication
+  map:
+    fields:
+    - name: secret
+      type:
+        namedType: com.github.openshift.api.config.v1.VaultSecretReference
+      default: {}
+- name: com.github.openshift.api.config.v1.VaultAuthentication
+  map:
+    fields:
+    - name: appRole
+      type:
+        namedType: com.github.openshift.api.config.v1.VaultAppRoleAuthentication
+      default: {}
+    - name: type
+      type:
+        scalar: string
+    unions:
+    - discriminator: type
+      fields:
+      - fieldName: appRole
+        discriminatorValue: AppRole
+- name: com.github.openshift.api.config.v1.VaultConfigMapReference
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.VaultKMSPluginConfig
+  map:
+    fields:
+    - name: authentication
+      type:
+        namedType: com.github.openshift.api.config.v1.VaultAuthentication
+      default: {}
+    - name: kmsPluginImage
+      type:
+        scalar: string
+    - name: tls
+      type:
+        namedType: com.github.openshift.api.config.v1.VaultTLSConfig
+      default: {}
+    - name: vaultAddress
+      type:
+        scalar: string
+    - name: vaultAuthNamespace
+      type:
+        scalar: string
+    - name: vaultKeyPath
+      type:
+        scalar: string
+    - name: vaultNamespace
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.VaultSecretReference
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1.VaultTLSConfig
+  map:
+    fields:
+    - name: caBundle
+      type:
+        namedType: com.github.openshift.api.config.v1.VaultConfigMapReference
+      default: {}
+    - name: serverName
+      type:
+        scalar: string
 - name: com.github.openshift.api.config.v1.WebhookTokenAuthenticator
   map:
     fields:
@@ -3579,6 +4385,112 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         namedType: com.github.openshift.api.config.v1.SecretNameReference
       default: {}
+- name: com.github.openshift.api.config.v1alpha1.AdditionalAlertmanagerConfig
+  map:
+    fields:
+    - name: authorization
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.AuthorizationConfig
+      default: {}
+    - name: name
+      type:
+        scalar: string
+    - name: pathPrefix
+      type:
+        scalar: string
+    - name: scheme
+      type:
+        scalar: string
+    - name: staticConfigs
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+    - name: timeoutSeconds
+      type:
+        scalar: numeric
+    - name: tlsConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.TLSConfig
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.AlertmanagerConfig
+  map:
+    fields:
+    - name: customConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.AlertmanagerCustomConfig
+      default: {}
+    - name: deploymentMode
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.AlertmanagerCustomConfig
+  map:
+    fields:
+    - name: logLevel
+      type:
+        scalar: string
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: secrets
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+    - name: userAlertmanagerConfigSelection
+      type:
+        scalar: string
+    - name: volumeClaimTemplate
+      type:
+        namedType: io.k8s.api.core.v1.PersistentVolumeClaim
+- name: com.github.openshift.api.config.v1alpha1.Audit
+  map:
+    fields:
+    - name: profile
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.AuthorizationConfig
+  map:
+    fields:
+    - name: bearerToken
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: type
+      type:
+        scalar: string
+    unions:
+    - discriminator: type
+      fields:
+      - fieldName: bearerToken
+        discriminatorValue: BearerToken
 - name: com.github.openshift.api.config.v1alpha1.Backup
   map:
     fields:
@@ -3619,7 +4531,18 @@ var schemaYAML = typed.YAMLObject(`types:
         elementType:
           namedType: __untyped_deduced_
         elementRelationship: separable
-- name: com.github.openshift.api.config.v1alpha1.ClusterImagePolicy
+- name: com.github.openshift.api.config.v1alpha1.BasicAuth
+  map:
+    fields:
+    - name: password
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: username
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.CRIOCredentialProviderConfig
   map:
     fields:
     - name: apiVersion
@@ -3634,26 +4557,21 @@ var schemaYAML = typed.YAMLObject(`types:
       default: {}
     - name: spec
       type:
-        namedType: com.github.openshift.api.config.v1alpha1.ClusterImagePolicySpec
-      default: {}
+        namedType: com.github.openshift.api.config.v1alpha1.CRIOCredentialProviderConfigSpec
     - name: status
       type:
-        namedType: com.github.openshift.api.config.v1alpha1.ClusterImagePolicyStatus
+        namedType: com.github.openshift.api.config.v1alpha1.CRIOCredentialProviderConfigStatus
       default: {}
-- name: com.github.openshift.api.config.v1alpha1.ClusterImagePolicySpec
+- name: com.github.openshift.api.config.v1alpha1.CRIOCredentialProviderConfigSpec
   map:
     fields:
-    - name: policy
-      type:
-        namedType: com.github.openshift.api.config.v1alpha1.Policy
-      default: {}
-    - name: scopes
+    - name: matchImages
       type:
         list:
           elementType:
             scalar: string
           elementRelationship: associative
-- name: com.github.openshift.api.config.v1alpha1.ClusterImagePolicyStatus
+- name: com.github.openshift.api.config.v1alpha1.CRIOCredentialProviderConfigStatus
   map:
     fields:
     - name: conditions
@@ -3664,6 +4582,147 @@ var schemaYAML = typed.YAMLObject(`types:
           elementRelationship: associative
           keys:
           - type
+- name: com.github.openshift.api.config.v1alpha1.CertificateConfig
+  map:
+    fields:
+    - name: key
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.KeyConfig
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.ClusterMonitoring
+  map:
+    fields:
+    - name: apiVersion
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+    - name: metadata
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+      default: {}
+    - name: spec
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.ClusterMonitoringSpec
+      default: {}
+    - name: status
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.ClusterMonitoringStatus
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.ClusterMonitoringSpec
+  map:
+    fields:
+    - name: alertmanagerConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.AlertmanagerConfig
+      default: {}
+    - name: kubeStateMetricsConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.KubeStateMetricsConfig
+      default: {}
+    - name: metricsServerConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.MetricsServerConfig
+      default: {}
+    - name: monitoringPluginConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.MonitoringPluginConfig
+      default: {}
+    - name: nodeExporterConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterConfig
+      default: {}
+    - name: openShiftStateMetricsConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.OpenShiftStateMetricsConfig
+      default: {}
+    - name: prometheusConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.PrometheusConfig
+      default: {}
+    - name: prometheusOperatorAdmissionWebhookConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.PrometheusOperatorAdmissionWebhookConfig
+      default: {}
+    - name: prometheusOperatorConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.PrometheusOperatorConfig
+      default: {}
+    - name: telemeterClientConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.TelemeterClientConfig
+      default: {}
+    - name: thanosQuerierConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.ThanosQuerierConfig
+      default: {}
+    - name: userDefined
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.UserDefinedMonitoring
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.ClusterMonitoringStatus
+  map:
+    elementType:
+      scalar: untyped
+      list:
+        elementType:
+          namedType: __untyped_atomic_
+        elementRelationship: atomic
+      map:
+        elementType:
+          namedType: __untyped_deduced_
+        elementRelationship: separable
+- name: com.github.openshift.api.config.v1alpha1.ContainerResource
+  map:
+    fields:
+    - name: limit
+      type:
+        namedType: io.k8s.apimachinery.pkg.api.resource.Quantity
+    - name: name
+      type:
+        scalar: string
+    - name: request
+      type:
+        namedType: io.k8s.apimachinery.pkg.api.resource.Quantity
+- name: com.github.openshift.api.config.v1alpha1.CustomPKIPolicy
+  map:
+    fields:
+    - name: clientCertificates
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.CertificateConfig
+      default: {}
+    - name: defaults
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.DefaultCertificateConfig
+      default: {}
+    - name: servingCertificates
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.CertificateConfig
+      default: {}
+    - name: signerCertificates
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.CertificateConfig
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.DefaultCertificateConfig
+  map:
+    fields:
+    - name: key
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.KeyConfig
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.DropEqualActionConfig
+  map:
+    fields:
+    - name: targetLabel
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.ECDSAKeyConfig
+  map:
+    fields:
+    - name: curve
+      type:
+        scalar: string
 - name: com.github.openshift.api.config.v1alpha1.EtcdBackupSpec
   map:
     fields:
@@ -3683,19 +4742,6 @@ var schemaYAML = typed.YAMLObject(`types:
       type:
         scalar: string
       default: ""
-- name: com.github.openshift.api.config.v1alpha1.FulcioCAWithRekor
-  map:
-    fields:
-    - name: fulcioCAData
-      type:
-        scalar: string
-    - name: fulcioSubject
-      type:
-        namedType: com.github.openshift.api.config.v1alpha1.PolicyFulcioSubject
-      default: {}
-    - name: rekorKeyData
-      type:
-        scalar: string
 - name: com.github.openshift.api.config.v1alpha1.GatherConfig
   map:
     fields:
@@ -3708,51 +4754,18 @@ var schemaYAML = typed.YAMLObject(`types:
           elementType:
             scalar: string
           elementRelationship: atomic
-- name: com.github.openshift.api.config.v1alpha1.ImagePolicy
+    - name: storage
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.Storage
+- name: com.github.openshift.api.config.v1alpha1.HashModActionConfig
   map:
     fields:
-    - name: apiVersion
+    - name: modulus
+      type:
+        scalar: numeric
+    - name: targetLabel
       type:
         scalar: string
-    - name: kind
-      type:
-        scalar: string
-    - name: metadata
-      type:
-        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
-      default: {}
-    - name: spec
-      type:
-        namedType: com.github.openshift.api.config.v1alpha1.ImagePolicySpec
-      default: {}
-    - name: status
-      type:
-        namedType: com.github.openshift.api.config.v1alpha1.ImagePolicyStatus
-      default: {}
-- name: com.github.openshift.api.config.v1alpha1.ImagePolicySpec
-  map:
-    fields:
-    - name: policy
-      type:
-        namedType: com.github.openshift.api.config.v1alpha1.Policy
-      default: {}
-    - name: scopes
-      type:
-        list:
-          elementType:
-            scalar: string
-          elementRelationship: associative
-- name: com.github.openshift.api.config.v1alpha1.ImagePolicyStatus
-  map:
-    fields:
-    - name: conditions
-      type:
-        list:
-          elementType:
-            namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Condition
-          elementRelationship: associative
-          keys:
-          - type
 - name: com.github.openshift.api.config.v1alpha1.InsightsDataGather
   map:
     fields:
@@ -3793,93 +4806,887 @@ var schemaYAML = typed.YAMLObject(`types:
         elementType:
           namedType: __untyped_deduced_
         elementRelationship: separable
-- name: com.github.openshift.api.config.v1alpha1.Policy
+- name: com.github.openshift.api.config.v1alpha1.KeepEqualActionConfig
   map:
     fields:
-    - name: rootOfTrust
+    - name: targetLabel
       type:
-        namedType: com.github.openshift.api.config.v1alpha1.PolicyRootOfTrust
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.KeyConfig
+  map:
+    fields:
+    - name: algorithm
+      type:
+        scalar: string
+    - name: ecdsa
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.ECDSAKeyConfig
       default: {}
-    - name: signedIdentity
+    - name: rsa
       type:
-        namedType: com.github.openshift.api.config.v1alpha1.PolicyIdentity
+        namedType: com.github.openshift.api.config.v1alpha1.RSAKeyConfig
       default: {}
-- name: com.github.openshift.api.config.v1alpha1.PolicyFulcioSubject
-  map:
-    fields:
-    - name: oidcIssuer
-      type:
-        scalar: string
-      default: ""
-    - name: signedEmail
-      type:
-        scalar: string
-      default: ""
-- name: com.github.openshift.api.config.v1alpha1.PolicyIdentity
-  map:
-    fields:
-    - name: exactRepository
-      type:
-        namedType: com.github.openshift.api.config.v1alpha1.PolicyMatchExactRepository
-    - name: matchPolicy
-      type:
-        scalar: string
-      default: ""
-    - name: remapIdentity
-      type:
-        namedType: com.github.openshift.api.config.v1alpha1.PolicyMatchRemapIdentity
     unions:
-    - discriminator: matchPolicy
+    - discriminator: algorithm
       fields:
-      - fieldName: exactRepository
-        discriminatorValue: PolicyMatchExactRepository
-      - fieldName: remapIdentity
-        discriminatorValue: PolicyMatchRemapIdentity
-- name: com.github.openshift.api.config.v1alpha1.PolicyMatchExactRepository
+      - fieldName: ecdsa
+        discriminatorValue: ECDSA
+      - fieldName: rsa
+        discriminatorValue: RSA
+- name: com.github.openshift.api.config.v1alpha1.KubeStateMetricsConfig
   map:
     fields:
-    - name: repository
+    - name: additionalResourceLabels
       type:
-        scalar: string
-      default: ""
-- name: com.github.openshift.api.config.v1alpha1.PolicyMatchRemapIdentity
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.KubeStateMetricsResourceLabels
+          elementRelationship: associative
+          keys:
+          - resource
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+- name: com.github.openshift.api.config.v1alpha1.KubeStateMetricsResourceLabels
   map:
     fields:
-    - name: prefix
+    - name: labels
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+    - name: resource
       type:
         scalar: string
-      default: ""
-    - name: signedPrefix
-      type:
-        scalar: string
-      default: ""
-- name: com.github.openshift.api.config.v1alpha1.PolicyRootOfTrust
+- name: com.github.openshift.api.config.v1alpha1.Label
   map:
     fields:
-    - name: fulcioCAWithRekor
-      type:
-        namedType: com.github.openshift.api.config.v1alpha1.FulcioCAWithRekor
-    - name: policyType
+    - name: key
       type:
         scalar: string
-      default: ""
-    - name: publicKey
+    - name: value
       type:
-        namedType: com.github.openshift.api.config.v1alpha1.PublicKey
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.LabelMapActionConfig
+  map:
+    fields:
+    - name: replacement
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.LowercaseActionConfig
+  map:
+    fields:
+    - name: targetLabel
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.MetadataConfig
+  map:
+    fields:
+    - name: custom
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.MetadataConfigCustom
+      default: {}
+    - name: sendPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.MetadataConfigCustom
+  map:
+    fields:
+    - name: sendIntervalSeconds
+      type:
+        scalar: numeric
+- name: com.github.openshift.api.config.v1alpha1.MetricsServerConfig
+  map:
+    fields:
+    - name: audit
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.Audit
+      default: {}
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+    - name: verbosity
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.MonitoringPluginConfig
+  map:
+    fields:
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorBuddyInfoConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorConfig
+  map:
+    fields:
+    - name: buddyInfo
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorBuddyInfoConfig
+      default: {}
+    - name: cpuFreq
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorCpufreqConfig
+      default: {}
+    - name: deviceMapperMultipath
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorDeviceMapperMultipathConfig
+      default: {}
+    - name: ethtool
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorEthtoolConfig
+      default: {}
+    - name: interrupts
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorInterruptsConfig
+      default: {}
+    - name: ksmd
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorKSMDConfig
+      default: {}
+    - name: mountStats
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorMountStatsConfig
+      default: {}
+    - name: netClass
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorNetClassConfig
+      default: {}
+    - name: netDev
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorNetDevConfig
+      default: {}
+    - name: nvmExpressSubsystem
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorNVMExpressSubsystemConfig
+      default: {}
+    - name: processes
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorProcessesConfig
+      default: {}
+    - name: softirqs
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorSoftirqsConfig
+      default: {}
+    - name: systemd
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorSystemdConfig
+      default: {}
+    - name: tcpStat
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorTcpStatConfig
+      default: {}
+    - name: zoneinfo
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorZoneinfoConfig
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorCpufreqConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorDeviceMapperMultipathConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorEthtoolConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorInterruptsCollectConfig
+  map:
+    fields:
+    - name: include
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorInterruptsConfig
+  map:
+    fields:
+    - name: collect
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorInterruptsCollectConfig
+      default: {}
+    - name: collectionPolicy
+      type:
+        scalar: string
     unions:
-    - discriminator: policyType
+    - discriminator: collectionPolicy
       fields:
-      - fieldName: fulcioCAWithRekor
-        discriminatorValue: FulcioCAWithRekor
-      - fieldName: publicKey
-        discriminatorValue: PublicKey
-- name: com.github.openshift.api.config.v1alpha1.PublicKey
+      - fieldName: collect
+        discriminatorValue: Collect
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorKSMDConfig
   map:
     fields:
-    - name: keyData
+    - name: collectionPolicy
       type:
         scalar: string
-    - name: rekorKeyData
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorMountStatsConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorNVMExpressSubsystemConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorNetClassCollectConfig
+  map:
+    fields:
+    - name: statsGatherer
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorNetClassConfig
+  map:
+    fields:
+    - name: collect
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorNetClassCollectConfig
+      default: {}
+    - name: collectionPolicy
+      type:
+        scalar: string
+    unions:
+    - discriminator: collectionPolicy
+      fields:
+      - fieldName: collect
+        discriminatorValue: Collect
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorNetDevConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorProcessesConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorSoftirqsConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorSystemdCollectConfig
+  map:
+    fields:
+    - name: units
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorSystemdConfig
+  map:
+    fields:
+    - name: collect
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorSystemdCollectConfig
+      default: {}
+    - name: collectionPolicy
+      type:
+        scalar: string
+    unions:
+    - discriminator: collectionPolicy
+      fields:
+      - fieldName: collect
+        discriminatorValue: Collect
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorTcpStatConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorZoneinfoConfig
+  map:
+    fields:
+    - name: collectionPolicy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.NodeExporterConfig
+  map:
+    fields:
+    - name: collectors
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.NodeExporterCollectorConfig
+      default: {}
+    - name: ignoredNetworkDevices
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+    - name: maxProcs
+      type:
+        scalar: numeric
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+- name: com.github.openshift.api.config.v1alpha1.OAuth2
+  map:
+    fields:
+    - name: clientId
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: clientSecret
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: endpointParams
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.OAuth2EndpointParam
+          elementRelationship: associative
+          keys:
+          - name
+    - name: scopes
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: atomic
+    - name: tokenUrl
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.OAuth2EndpointParam
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+    - name: value
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.OpenShiftStateMetricsConfig
+  map:
+    fields:
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+- name: com.github.openshift.api.config.v1alpha1.PKI
+  map:
+    fields:
+    - name: apiVersion
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+    - name: metadata
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+      default: {}
+    - name: spec
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.PKISpec
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.PKICertificateManagement
+  map:
+    fields:
+    - name: custom
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.CustomPKIPolicy
+      default: {}
+    - name: mode
+      type:
+        scalar: string
+    unions:
+    - discriminator: mode
+      fields:
+      - fieldName: custom
+        discriminatorValue: Custom
+- name: com.github.openshift.api.config.v1alpha1.PKISpec
+  map:
+    fields:
+    - name: certificateManagement
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.PKICertificateManagement
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.PersistentVolumeClaimReference
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1alpha1.PersistentVolumeConfig
+  map:
+    fields:
+    - name: claim
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.PersistentVolumeClaimReference
+      default: {}
+    - name: mountPath
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.PrometheusConfig
+  map:
+    fields:
+    - name: additionalAlertmanagerConfigs
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.AdditionalAlertmanagerConfig
+          elementRelationship: associative
+          keys:
+          - name
+    - name: collectionProfile
+      type:
+        scalar: string
+    - name: enforcedBodySizeLimitBytes
+      type:
+        scalar: numeric
+    - name: externalLabels
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.Label
+          elementRelationship: associative
+          keys:
+          - key
+    - name: logLevel
+      type:
+        scalar: string
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: queryLogFile
+      type:
+        scalar: string
+    - name: remoteWrite
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.RemoteWriteSpec
+          elementRelationship: associative
+          keys:
+          - name
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: retention
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.Retention
+      default: {}
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+    - name: volumeClaimTemplate
+      type:
+        namedType: io.k8s.api.core.v1.PersistentVolumeClaim
+- name: com.github.openshift.api.config.v1alpha1.PrometheusOperatorAdmissionWebhookConfig
+  map:
+    fields:
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+- name: com.github.openshift.api.config.v1alpha1.PrometheusOperatorConfig
+  map:
+    fields:
+    - name: logLevel
+      type:
+        scalar: string
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+- name: com.github.openshift.api.config.v1alpha1.PrometheusRemoteWriteHeader
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+    - name: value
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.QueueConfig
+  map:
+    fields:
+    - name: batchSendDeadlineSeconds
+      type:
+        scalar: numeric
+    - name: capacity
+      type:
+        scalar: numeric
+    - name: maxBackoffMilliseconds
+      type:
+        scalar: numeric
+    - name: maxSamplesPerSend
+      type:
+        scalar: numeric
+    - name: maxShards
+      type:
+        scalar: numeric
+    - name: minBackoffMilliseconds
+      type:
+        scalar: numeric
+    - name: minShards
+      type:
+        scalar: numeric
+    - name: rateLimitedAction
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.RSAKeyConfig
+  map:
+    fields:
+    - name: keySize
+      type:
+        scalar: numeric
+- name: com.github.openshift.api.config.v1alpha1.RelabelActionConfig
+  map:
+    fields:
+    - name: dropEqual
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.DropEqualActionConfig
+      default: {}
+    - name: hashMod
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.HashModActionConfig
+      default: {}
+    - name: keepEqual
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.KeepEqualActionConfig
+      default: {}
+    - name: labelMap
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.LabelMapActionConfig
+      default: {}
+    - name: lowercase
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.LowercaseActionConfig
+      default: {}
+    - name: replace
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.ReplaceActionConfig
+      default: {}
+    - name: type
+      type:
+        scalar: string
+    - name: uppercase
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.UppercaseActionConfig
+      default: {}
+    unions:
+    - discriminator: type
+      fields:
+      - fieldName: dropEqual
+        discriminatorValue: DropEqual
+      - fieldName: hashMod
+        discriminatorValue: HashMod
+      - fieldName: keepEqual
+        discriminatorValue: KeepEqual
+      - fieldName: labelMap
+        discriminatorValue: LabelMap
+      - fieldName: lowercase
+        discriminatorValue: Lowercase
+      - fieldName: replace
+        discriminatorValue: Replace
+      - fieldName: uppercase
+        discriminatorValue: Uppercase
+- name: com.github.openshift.api.config.v1alpha1.RelabelConfig
+  map:
+    fields:
+    - name: action
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.RelabelActionConfig
+      default: {}
+    - name: name
+      type:
+        scalar: string
+    - name: regex
+      type:
+        scalar: string
+    - name: separator
+      type:
+        scalar: string
+    - name: sourceLabels
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: associative
+- name: com.github.openshift.api.config.v1alpha1.RemoteWriteAuthorization
+  map:
+    fields:
+    - name: authorization
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: basicAuth
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.BasicAuth
+      default: {}
+    - name: oauth2
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.OAuth2
+      default: {}
+    - name: sigv4
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.Sigv4
+      default: {}
+    - name: type
+      type:
+        scalar: string
+    unions:
+    - discriminator: type
+      fields:
+      - fieldName: authorization
+        discriminatorValue: Authorization
+      - fieldName: basicAuth
+        discriminatorValue: BasicAuth
+      - fieldName: oauth2
+        discriminatorValue: OAuth2
+      - fieldName: sigv4
+        discriminatorValue: Sigv4
+- name: com.github.openshift.api.config.v1alpha1.RemoteWriteSpec
+  map:
+    fields:
+    - name: authorization
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.RemoteWriteAuthorization
+      default: {}
+    - name: exemplarsMode
+      type:
+        scalar: string
+    - name: headers
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.PrometheusRemoteWriteHeader
+          elementRelationship: associative
+          keys:
+          - name
+    - name: messageVersion
+      type:
+        scalar: string
+    - name: metadataConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.MetadataConfig
+      default: {}
+    - name: name
+      type:
+        scalar: string
+    - name: proxyUrl
+      type:
+        scalar: string
+    - name: queueConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.QueueConfig
+      default: {}
+    - name: remoteTimeoutSeconds
+      type:
+        scalar: numeric
+    - name: tlsConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.TLSConfig
+      default: {}
+    - name: url
+      type:
+        scalar: string
+    - name: writeRelabelConfigs
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.RelabelConfig
+          elementRelationship: associative
+          keys:
+          - name
+- name: com.github.openshift.api.config.v1alpha1.ReplaceActionConfig
+  map:
+    fields:
+    - name: replacement
+      type:
+        scalar: string
+    - name: targetLabel
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.Retention
+  map:
+    fields:
+    - name: duration
+      type:
+        scalar: string
+    - name: size
       type:
         scalar: string
 - name: com.github.openshift.api.config.v1alpha1.RetentionNumberConfig
@@ -3888,6 +5695,7 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: maxNumberOfBackups
       type:
         scalar: numeric
+      default: 0
 - name: com.github.openshift.api.config.v1alpha1.RetentionPolicy
   map:
     fields:
@@ -3914,6 +5722,274 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: maxSizeOfBackupsGb
       type:
         scalar: numeric
+      default: 0
+- name: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+  map:
+    fields:
+    - name: key
+      type:
+        scalar: string
+    - name: name
+      type:
+        scalar: string
+    elementRelationship: atomic
+- name: com.github.openshift.api.config.v1alpha1.Sigv4
+  map:
+    fields:
+    - name: accessKey
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: profile
+      type:
+        scalar: string
+    - name: region
+      type:
+        scalar: string
+    - name: roleArn
+      type:
+        scalar: string
+    - name: secretKey
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+- name: com.github.openshift.api.config.v1alpha1.Storage
+  map:
+    fields:
+    - name: persistentVolume
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.PersistentVolumeConfig
+    - name: type
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1alpha1.TLSConfig
+  map:
+    fields:
+    - name: ca
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: cert
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: certificateVerification
+      type:
+        scalar: string
+    - name: key
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.SecretKeySelector
+      default: {}
+    - name: serverName
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.TelemeterClientConfig
+  map:
+    fields:
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+- name: com.github.openshift.api.config.v1alpha1.ThanosQuerierConfig
+  map:
+    fields:
+    - name: crossOriginRequestPolicy
+      type:
+        scalar: string
+    - name: logLevel
+      type:
+        scalar: string
+    - name: nodeSelector
+      type:
+        map:
+          elementType:
+            scalar: string
+    - name: requestLogging
+      type:
+        namedType: com.github.openshift.api.config.v1alpha1.ThanosQuerierRequestLoggingConfig
+      default: {}
+    - name: resources
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha1.ContainerResource
+          elementRelationship: associative
+          keys:
+          - name
+    - name: tolerations
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.Toleration
+          elementRelationship: atomic
+    - name: topologySpreadConstraints
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.TopologySpreadConstraint
+          elementRelationship: associative
+          keys:
+          - topologyKey
+          - whenUnsatisfiable
+- name: com.github.openshift.api.config.v1alpha1.ThanosQuerierRequestLoggingConfig
+  map:
+    fields:
+    - name: policy
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.UppercaseActionConfig
+  map:
+    fields:
+    - name: targetLabel
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha1.UserDefinedMonitoring
+  map:
+    fields:
+    - name: mode
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1alpha2.Custom
+  map:
+    fields:
+    - name: configs
+      type:
+        list:
+          elementType:
+            namedType: com.github.openshift.api.config.v1alpha2.GathererConfig
+          elementRelationship: associative
+          keys:
+          - name
+- name: com.github.openshift.api.config.v1alpha2.GatherConfig
+  map:
+    fields:
+    - name: dataPolicy
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: atomic
+    - name: gatherers
+      type:
+        namedType: com.github.openshift.api.config.v1alpha2.Gatherers
+      default: {}
+    - name: storage
+      type:
+        namedType: com.github.openshift.api.config.v1alpha2.Storage
+- name: com.github.openshift.api.config.v1alpha2.GathererConfig
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+      default: ""
+    - name: state
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1alpha2.Gatherers
+  map:
+    fields:
+    - name: custom
+      type:
+        namedType: com.github.openshift.api.config.v1alpha2.Custom
+    - name: mode
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1alpha2.InsightsDataGather
+  map:
+    fields:
+    - name: apiVersion
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+    - name: metadata
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+      default: {}
+    - name: spec
+      type:
+        namedType: com.github.openshift.api.config.v1alpha2.InsightsDataGatherSpec
+      default: {}
+    - name: status
+      type:
+        namedType: com.github.openshift.api.config.v1alpha2.InsightsDataGatherStatus
+      default: {}
+- name: com.github.openshift.api.config.v1alpha2.InsightsDataGatherSpec
+  map:
+    fields:
+    - name: gatherConfig
+      type:
+        namedType: com.github.openshift.api.config.v1alpha2.GatherConfig
+      default: {}
+- name: com.github.openshift.api.config.v1alpha2.InsightsDataGatherStatus
+  map:
+    elementType:
+      scalar: untyped
+      list:
+        elementType:
+          namedType: __untyped_atomic_
+        elementRelationship: atomic
+      map:
+        elementType:
+          namedType: __untyped_deduced_
+        elementRelationship: separable
+- name: com.github.openshift.api.config.v1alpha2.PersistentVolumeClaimReference
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+      default: ""
+- name: com.github.openshift.api.config.v1alpha2.PersistentVolumeConfig
+  map:
+    fields:
+    - name: claim
+      type:
+        namedType: com.github.openshift.api.config.v1alpha2.PersistentVolumeClaimReference
+      default: {}
+    - name: mountPath
+      type:
+        scalar: string
+- name: com.github.openshift.api.config.v1alpha2.Storage
+  map:
+    fields:
+    - name: persistentVolume
+      type:
+        namedType: com.github.openshift.api.config.v1alpha2.PersistentVolumeConfig
+    - name: type
+      type:
+        scalar: string
+      default: ""
 - name: io.k8s.api.core.v1.ConfigMapKeySelector
   map:
     fields:
@@ -3951,12 +6027,45 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: fieldRef
       type:
         namedType: io.k8s.api.core.v1.ObjectFieldSelector
+    - name: fileKeyRef
+      type:
+        namedType: io.k8s.api.core.v1.FileKeySelector
     - name: resourceFieldRef
       type:
         namedType: io.k8s.api.core.v1.ResourceFieldSelector
     - name: secretKeyRef
       type:
         namedType: io.k8s.api.core.v1.SecretKeySelector
+- name: io.k8s.api.core.v1.FileKeySelector
+  map:
+    fields:
+    - name: key
+      type:
+        scalar: string
+      default: ""
+    - name: optional
+      type:
+        scalar: boolean
+      default: false
+    - name: path
+      type:
+        scalar: string
+      default: ""
+    - name: volumeName
+      type:
+        scalar: string
+      default: ""
+    elementRelationship: atomic
+- name: io.k8s.api.core.v1.ModifyVolumeStatus
+  map:
+    fields:
+    - name: status
+      type:
+        scalar: string
+      default: ""
+    - name: targetVolumeAttributesClassName
+      type:
+        scalar: string
 - name: io.k8s.api.core.v1.ObjectFieldSelector
   map:
     fields:
@@ -3968,6 +6077,126 @@ var schemaYAML = typed.YAMLObject(`types:
         scalar: string
       default: ""
     elementRelationship: atomic
+- name: io.k8s.api.core.v1.PersistentVolumeClaim
+  map:
+    fields:
+    - name: apiVersion
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+    - name: metadata
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+      default: {}
+    - name: spec
+      type:
+        namedType: io.k8s.api.core.v1.PersistentVolumeClaimSpec
+      default: {}
+    - name: status
+      type:
+        namedType: io.k8s.api.core.v1.PersistentVolumeClaimStatus
+      default: {}
+- name: io.k8s.api.core.v1.PersistentVolumeClaimCondition
+  map:
+    fields:
+    - name: lastProbeTime
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
+    - name: lastTransitionTime
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
+    - name: message
+      type:
+        scalar: string
+    - name: reason
+      type:
+        scalar: string
+    - name: status
+      type:
+        scalar: string
+      default: ""
+    - name: type
+      type:
+        scalar: string
+      default: ""
+- name: io.k8s.api.core.v1.PersistentVolumeClaimSpec
+  map:
+    fields:
+    - name: accessModes
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: atomic
+    - name: dataSource
+      type:
+        namedType: io.k8s.api.core.v1.TypedLocalObjectReference
+    - name: dataSourceRef
+      type:
+        namedType: io.k8s.api.core.v1.TypedObjectReference
+    - name: resources
+      type:
+        namedType: io.k8s.api.core.v1.VolumeResourceRequirements
+      default: {}
+    - name: selector
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector
+    - name: storageClassName
+      type:
+        scalar: string
+    - name: volumeAttributesClassName
+      type:
+        scalar: string
+    - name: volumeMode
+      type:
+        scalar: string
+    - name: volumeName
+      type:
+        scalar: string
+- name: io.k8s.api.core.v1.PersistentVolumeClaimStatus
+  map:
+    fields:
+    - name: accessModes
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: atomic
+    - name: allocatedResourceStatuses
+      type:
+        map:
+          elementType:
+            scalar: string
+          elementRelationship: separable
+    - name: allocatedResources
+      type:
+        map:
+          elementType:
+            namedType: io.k8s.apimachinery.pkg.api.resource.Quantity
+    - name: capacity
+      type:
+        map:
+          elementType:
+            namedType: io.k8s.apimachinery.pkg.api.resource.Quantity
+    - name: conditions
+      type:
+        list:
+          elementType:
+            namedType: io.k8s.api.core.v1.PersistentVolumeClaimCondition
+          elementRelationship: associative
+          keys:
+          - type
+    - name: currentVolumeAttributesClassName
+      type:
+        scalar: string
+    - name: modifyVolumeStatus
+      type:
+        namedType: io.k8s.api.core.v1.ModifyVolumeStatus
+    - name: phase
+      type:
+        scalar: string
 - name: io.k8s.api.core.v1.ResourceClaim
   map:
     fields:
@@ -4046,6 +6275,84 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: value
       type:
         scalar: string
+- name: io.k8s.api.core.v1.TopologySpreadConstraint
+  map:
+    fields:
+    - name: labelSelector
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector
+    - name: matchLabelKeys
+      type:
+        list:
+          elementType:
+            scalar: string
+          elementRelationship: atomic
+    - name: maxSkew
+      type:
+        scalar: numeric
+      default: 0
+    - name: minDomains
+      type:
+        scalar: numeric
+    - name: nodeAffinityPolicy
+      type:
+        scalar: string
+    - name: nodeTaintsPolicy
+      type:
+        scalar: string
+    - name: topologyKey
+      type:
+        scalar: string
+      default: ""
+    - name: whenUnsatisfiable
+      type:
+        scalar: string
+      default: ""
+- name: io.k8s.api.core.v1.TypedLocalObjectReference
+  map:
+    fields:
+    - name: apiGroup
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+      default: ""
+    - name: name
+      type:
+        scalar: string
+      default: ""
+    elementRelationship: atomic
+- name: io.k8s.api.core.v1.TypedObjectReference
+  map:
+    fields:
+    - name: apiGroup
+      type:
+        scalar: string
+    - name: kind
+      type:
+        scalar: string
+      default: ""
+    - name: name
+      type:
+        scalar: string
+      default: ""
+    - name: namespace
+      type:
+        scalar: string
+- name: io.k8s.api.core.v1.VolumeResourceRequirements
+  map:
+    fields:
+    - name: limits
+      type:
+        map:
+          elementType:
+            namedType: io.k8s.apimachinery.pkg.api.resource.Quantity
+    - name: requests
+      type:
+        map:
+          elementType:
+            namedType: io.k8s.apimachinery.pkg.api.resource.Quantity
 - name: io.k8s.apimachinery.pkg.api.resource.Quantity
   scalar: untyped
 - name: io.k8s.apimachinery.pkg.apis.meta.v1.Condition
