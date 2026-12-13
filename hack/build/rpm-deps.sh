@@ -272,3 +272,57 @@ bazel run \
 bazel run \
     --config=s390x ${BAZEL_CS_CONFIG} \
     //:bazeldnf -- prune
+
+# ppc64le CS10 only; skipped for CS9 #####
+if [[ "${CDI_CENTOS_STREAM_VERSION}" = "10" ]]; then
+    # XXX: passing --nobest otherwise we fail to solve the dependencies
+    bazel run \
+        --config=ppc64le \
+        //:bazeldnf -- rpmtree \
+        --public \
+        --name testimage_ppc64le --arch ppc64le \
+        --nobest \
+        --basesystem centos-stream-release \
+        ${bazeldnf_repos} \
+        $centos_base \
+        $centos_extra \
+        $testimage
+
+    bazel run \
+        --config=ppc64le \
+        //:bazeldnf -- rpmtree \
+        --public --nobest \
+        --name centos_base_ppc64le --arch ppc64le \
+        --basesystem centos-stream-release \
+        ${bazeldnf_repos} \
+        $centos_base \
+        $centos_extra
+
+    bazel run \
+        --config=ppc64le \
+        //:bazeldnf -- rpmtree \
+        --public --nobest \
+        --name cdi_importer_base_ppc64le --arch ppc64le \
+        --basesystem centos-stream-release \
+        ${bazeldnf_repos} \
+        $centos_base \
+        $centos_extra \
+        $cdi_importer \
+        $cdi_importer_extra_ppc64le
+
+    bazel run \
+        --config=ppc64le \
+        //:bazeldnf -- rpmtree \
+        --public --nobest \
+        --name cdi_uploadserver_base_ppc64le --arch ppc64le \
+        --basesystem centos-stream-release \
+        ${bazeldnf_repos} \
+        $centos_base \
+        $centos_extra \
+        $cdi_uploadserver
+
+    # remove all RPMs which are no longer referenced by a rpmtree
+    bazel run \
+        --config=ppc64le \
+        //:bazeldnf -- prune
+fi
