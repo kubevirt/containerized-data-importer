@@ -25,7 +25,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.RootPaths"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.RootPaths"
        }
       },
       "401": {
@@ -51,7 +51,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.APIGroupList"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.APIGroupList"
        }
       },
       "401": {
@@ -77,7 +77,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.APIGroup"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.APIGroup"
        }
       },
       "401": {
@@ -103,7 +103,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.APIResourceList"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.APIResourceList"
        }
       },
       "401": {
@@ -514,7 +514,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -613,12 +613,7 @@
      "operationId": "deleteNamespacedCDIConfig",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.DeleteOptions"
-       }
+       "$ref": "#/parameters/body-Gh-7VEKz"
       },
       {
        "$ref": "#/parameters/gracePeriodSeconds--K5HaBOS"
@@ -634,7 +629,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -657,12 +652,7 @@
      "operationId": "patchNamespacedCDIConfig",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.Patch"
-       }
+       "$ref": "#/parameters/body-78PwaGsr"
       }
      ],
      "responses": {
@@ -835,7 +825,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -934,12 +924,7 @@
      "operationId": "deleteNamespacedCDI",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.DeleteOptions"
-       }
+       "$ref": "#/parameters/body-Gh-7VEKz"
       },
       {
        "$ref": "#/parameters/gracePeriodSeconds--K5HaBOS"
@@ -955,7 +940,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -978,12 +963,7 @@
      "operationId": "patchNamespacedCDI",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.Patch"
-       }
+       "$ref": "#/parameters/body-78PwaGsr"
       }
      ],
      "responses": {
@@ -1156,7 +1136,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -1255,12 +1235,7 @@
      "operationId": "deleteNamespacedDataImportCron",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.DeleteOptions"
-       }
+       "$ref": "#/parameters/body-Gh-7VEKz"
       },
       {
        "$ref": "#/parameters/gracePeriodSeconds--K5HaBOS"
@@ -1276,7 +1251,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -1299,12 +1274,7 @@
      "operationId": "patchNamespacedDataImportCron",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.Patch"
-       }
+       "$ref": "#/parameters/body-78PwaGsr"
       }
      ],
      "responses": {
@@ -1477,7 +1447,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -1576,12 +1546,7 @@
      "operationId": "deleteNamespacedDataSource",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.DeleteOptions"
-       }
+       "$ref": "#/parameters/body-Gh-7VEKz"
       },
       {
        "$ref": "#/parameters/gracePeriodSeconds--K5HaBOS"
@@ -1597,7 +1562,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -1620,12 +1585,7 @@
      "operationId": "patchNamespacedDataSource",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.Patch"
-       }
+       "$ref": "#/parameters/body-78PwaGsr"
       }
      ],
      "responses": {
@@ -1798,7 +1758,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -1897,12 +1857,7 @@
      "operationId": "deleteNamespacedDataVolume",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.DeleteOptions"
-       }
+       "$ref": "#/parameters/body-Gh-7VEKz"
       },
       {
        "$ref": "#/parameters/gracePeriodSeconds--K5HaBOS"
@@ -1918,7 +1873,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.Status"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
        }
       },
       "401": {
@@ -1941,12 +1896,7 @@
      "operationId": "patchNamespacedDataVolume",
      "parameters": [
       {
-       "name": "body",
-       "in": "body",
-       "required": true,
-       "schema": {
-        "$ref": "#/definitions/v1.Patch"
-       }
+       "$ref": "#/parameters/body-78PwaGsr"
       }
      ],
      "responses": {
@@ -1989,7 +1939,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2038,7 +1988,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2087,7 +2037,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2136,7 +2086,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2185,7 +2135,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2234,7 +2184,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2286,7 +2236,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2338,7 +2288,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2390,7 +2340,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2442,7 +2392,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.WatchEvent"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent"
        }
       },
       "401": {
@@ -2494,7 +2444,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.APIGroup"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.APIGroup"
        }
       },
       "401": {
@@ -2520,7 +2470,7 @@
       "200": {
        "description": "OK",
        "schema": {
-        "$ref": "#/definitions/v1.APIResourceList"
+        "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.APIResourceList"
        }
       },
       "401": {
@@ -2622,402 +2572,43 @@
     "properties": {
      "affinity": {
       "description": "affinity enables pod affinity/anti-affinity placement expanding the types of constraints that can be expressed with nodeSelector. affinity is going to be applied to the relevant kind of pods in parallel with nodeSelector See https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity",
-      "$ref": "#/definitions/v1.Affinity"
+      "$ref": "#/definitions/io.k8s.api.core.v1.Affinity"
      },
      "nodeSelector": {
       "description": "nodeSelector is the node selector applied to the relevant kind of pods It specifies a map of key-value pairs: for the pod to be eligible to run on a node, the node must have each of the indicated key-value pairs as labels (it can have additional labels as well). See https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#nodeselector",
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "tolerations": {
       "description": "tolerations is a list of tolerations applied to the relevant kind of pods See https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/ for more info. These are additional tolerations other than default ones.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.Toleration"
+       "$ref": "#/definitions/io.k8s.api.core.v1.Toleration"
       }
      }
     }
    },
-   "resource.Quantity": {
-    "description": "Quantity is a fixed-point representation of a number. It provides convenient marshaling/unmarshaling in JSON and YAML, in addition to String() and AsInt64() accessors.\n\nThe serialization format is:\n\n``` \u003cquantity\u003e        ::= \u003csignedNumber\u003e\u003csuffix\u003e\n\n\t(Note that \u003csuffix\u003e may be empty, from the \"\" case in \u003cdecimalSI\u003e.)\n\n\u003cdigit\u003e           ::= 0 | 1 | ... | 9 \u003cdigits\u003e          ::= \u003cdigit\u003e | \u003cdigit\u003e\u003cdigits\u003e \u003cnumber\u003e          ::= \u003cdigits\u003e | \u003cdigits\u003e.\u003cdigits\u003e | \u003cdigits\u003e. | .\u003cdigits\u003e \u003csign\u003e            ::= \"+\" | \"-\" \u003csignedNumber\u003e    ::= \u003cnumber\u003e | \u003csign\u003e\u003cnumber\u003e \u003csuffix\u003e          ::= \u003cbinarySI\u003e | \u003cdecimalExponent\u003e | \u003cdecimalSI\u003e \u003cbinarySI\u003e        ::= Ki | Mi | Gi | Ti | Pi | Ei\n\n\t(International System of units; See: http://physics.nist.gov/cuu/Units/binary.html)\n\n\u003cdecimalSI\u003e       ::= m | \"\" | k | M | G | T | P | E\n\n\t(Note that 1024 = 1Ki but 1000 = 1k; I didn't choose the capitalization.)\n\n\u003cdecimalExponent\u003e ::= \"e\" \u003csignedNumber\u003e | \"E\" \u003csignedNumber\u003e ```\n\nNo matter which of the three exponent forms is used, no quantity may represent a number greater than 2^63-1 in magnitude, nor may it have more than 3 decimal places. Numbers larger or more precise will be capped or rounded up. (E.g.: 0.1m will rounded up to 1m.) This may be extended in the future if we require larger or smaller quantities.\n\nWhen a Quantity is parsed from a string, it will remember the type of suffix it had, and will use the same type again when it is serialized.\n\nBefore serializing, Quantity will be put in \"canonical form\". This means that Exponent/suffix will be adjusted up or down (with a corresponding increase or decrease in Mantissa) such that:\n\n- No precision is lost - No fractional digits will be emitted - The exponent (or suffix) is as large as possible.\n\nThe sign will be omitted unless the number is negative.\n\nExamples:\n\n- 1.5 will be serialized as \"1500m\" - 1.5Gi will be serialized as \"1536Mi\"\n\nNote that the quantity will NEVER be internally represented by a floating point number. That is the whole point of this exercise.\n\nNon-canonical values will still parse as long as they are well formed, but will be re-emitted in their canonical form. (So always use canonical form, or don't diff.)\n\nThis format is intended to make it difficult to use these numbers without writing some sort of special handling code in the hopes that that will cause implementors to also use a fixed point implementation.",
-    "type": "string"
-   },
-   "runtime.RawExtension": {
-    "description": "RawExtension is used to hold extensions in external versions.\n\nTo use this, make a field which has RawExtension as its type in your external, versioned struct, and Object in your internal struct. You also need to register your various plugin types.\n\n// Internal package:\n\n\ttype MyAPIObject struct {\n\t\truntime.TypeMeta `json:\",inline\"`\n\t\tMyPlugin runtime.Object `json:\"myPlugin\"`\n\t}\n\n\ttype PluginA struct {\n\t\tAOption string `json:\"aOption\"`\n\t}\n\n// External package:\n\n\ttype MyAPIObject struct {\n\t\truntime.TypeMeta `json:\",inline\"`\n\t\tMyPlugin runtime.RawExtension `json:\"myPlugin\"`\n\t}\n\n\ttype PluginA struct {\n\t\tAOption string `json:\"aOption\"`\n\t}\n\n// On the wire, the JSON will look something like this:\n\n\t{\n\t\t\"kind\":\"MyAPIObject\",\n\t\t\"apiVersion\":\"v1\",\n\t\t\"myPlugin\": {\n\t\t\t\"kind\":\"PluginA\",\n\t\t\t\"aOption\":\"foo\",\n\t\t},\n\t}\n\nSo what happens? Decode first uses json or yaml to unmarshal the serialized data into your external MyAPIObject. That causes the raw JSON to be stored, but not unpacked. The next step is to copy (using pkg/conversion) into the internal struct. The runtime package's DefaultScheme has conversion functions installed which will unpack the JSON stored in RawExtension, turning it into the correct object type, and storing it in the Object. (TODO: In the case where the object is of an unknown type, a runtime.Unknown object will be created and stored.)",
-    "type": "object"
-   },
-   "v1.APIGroup": {
-    "description": "APIGroup contains the name, the supported versions, and the preferred version of a group.",
-    "type": "object",
-    "required": [
-     "name",
-     "versions"
-    ],
-    "properties": {
-     "apiVersion": {
-      "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
-      "type": "string"
-     },
-     "kind": {
-      "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
-      "type": "string"
-     },
-     "name": {
-      "description": "name is the name of the group.",
-      "type": "string",
-      "default": ""
-     },
-     "preferredVersion": {
-      "description": "preferredVersion is the version preferred by the API server, which probably is the storage version.",
-      "default": {},
-      "$ref": "#/definitions/v1.GroupVersionForDiscovery"
-     },
-     "serverAddressByClientCIDRs": {
-      "description": "a map of client CIDR to server address that is serving this group. This is to help clients reach servers in the most network-efficient way possible. Clients can use the appropriate server address as per the CIDR that they match. In case of multiple matches, clients should use the longest matching CIDR. The server returns only those CIDRs that it thinks that the client can match. For example: the master will return an internal IP CIDR only, if the client reaches the server using an internal IP. Server looks at X-Forwarded-For header or X-Real-Ip header or request.RemoteAddr (in that order) to get the client IP.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.ServerAddressByClientCIDR"
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "versions": {
-      "description": "versions are the versions supported in this group.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.GroupVersionForDiscovery"
-      },
-      "x-kubernetes-list-type": "atomic"
-     }
-    }
-   },
-   "v1.APIGroupList": {
-    "description": "APIGroupList is a list of APIGroup, to allow clients to discover the API at /apis.",
-    "type": "object",
-    "required": [
-     "groups"
-    ],
-    "properties": {
-     "apiVersion": {
-      "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
-      "type": "string"
-     },
-     "groups": {
-      "description": "groups is a list of APIGroup.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.APIGroup"
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "kind": {
-      "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
-      "type": "string"
-     }
-    }
-   },
-   "v1.APIResource": {
-    "description": "APIResource specifies the name of a resource and whether it is namespaced.",
-    "type": "object",
-    "required": [
-     "name",
-     "singularName",
-     "namespaced",
-     "kind",
-     "verbs"
-    ],
-    "properties": {
-     "categories": {
-      "description": "categories is a list of the grouped resources this resource belongs to (e.g. 'all')",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": ""
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "group": {
-      "description": "group is the preferred group of the resource.  Empty implies the group of the containing resource list. For subresources, this may have a different value, for example: Scale\".",
-      "type": "string"
-     },
-     "kind": {
-      "description": "kind is the kind for the resource (e.g. 'Foo' is the kind for a resource 'foo')",
-      "type": "string",
-      "default": ""
-     },
-     "name": {
-      "description": "name is the plural name of the resource.",
-      "type": "string",
-      "default": ""
-     },
-     "namespaced": {
-      "description": "namespaced indicates if a resource is namespaced or not.",
-      "type": "boolean",
-      "default": false
-     },
-     "shortNames": {
-      "description": "shortNames is a list of suggested short names of the resource.",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": ""
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "singularName": {
-      "description": "singularName is the singular name of the resource.  This allows clients to handle plural and singular opaquely. The singularName is more correct for reporting status on a single item and both singular and plural are allowed from the kubectl CLI interface.",
-      "type": "string",
-      "default": ""
-     },
-     "storageVersionHash": {
-      "description": "The hash value of the storage version, the version this resource is converted to when written to the data store. Value must be treated as opaque by clients. Only equality comparison on the value is valid. This is an alpha feature and may change or be removed in the future. The field is populated by the apiserver only if the StorageVersionHash feature gate is enabled. This field will remain optional even if it graduates.",
-      "type": "string"
-     },
-     "verbs": {
-      "description": "verbs is a list of supported kube verbs (this includes get, list, watch, create, update, patch, delete, deletecollection, and proxy)",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": ""
-      }
-     },
-     "version": {
-      "description": "version is the preferred version of the resource.  Empty implies the version of the containing resource list For subresources, this may have a different value, for example: v1 (while inside a v1beta1 version of the core resource's group)\".",
-      "type": "string"
-     }
-    }
-   },
-   "v1.APIResourceList": {
-    "description": "APIResourceList is a list of APIResource, it is used to expose the name of the resources supported in a specific group and version, and if the resource is namespaced.",
-    "type": "object",
-    "required": [
-     "groupVersion",
-     "resources"
-    ],
-    "properties": {
-     "apiVersion": {
-      "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
-      "type": "string"
-     },
-     "groupVersion": {
-      "description": "groupVersion is the group and version this APIResourceList is for.",
-      "type": "string",
-      "default": ""
-     },
-     "kind": {
-      "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
-      "type": "string"
-     },
-     "resources": {
-      "description": "resources contains the name of the resources and if they are namespaced.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.APIResource"
-      },
-      "x-kubernetes-list-type": "atomic"
-     }
-    }
-   },
-   "v1.Affinity": {
+   "io.k8s.api.core.v1.Affinity": {
     "description": "Affinity is a group of affinity scheduling rules.",
     "type": "object",
     "properties": {
      "nodeAffinity": {
       "description": "Describes node affinity scheduling rules for the pod.",
-      "$ref": "#/definitions/v1.NodeAffinity"
+      "$ref": "#/definitions/io.k8s.api.core.v1.NodeAffinity"
      },
      "podAffinity": {
       "description": "Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).",
-      "$ref": "#/definitions/v1.PodAffinity"
+      "$ref": "#/definitions/io.k8s.api.core.v1.PodAffinity"
      },
      "podAntiAffinity": {
       "description": "Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).",
-      "$ref": "#/definitions/v1.PodAntiAffinity"
+      "$ref": "#/definitions/io.k8s.api.core.v1.PodAntiAffinity"
      }
     }
    },
-   "v1.Condition": {
-    "description": "Condition represents the state of the operator's reconciliation functionality.",
-    "type": "object",
-    "required": [
-     "type",
-     "status"
-    ],
-    "properties": {
-     "lastHeartbeatTime": {
-      "$ref": "#/definitions/v1.Time"
-     },
-     "lastTransitionTime": {
-      "$ref": "#/definitions/v1.Time"
-     },
-     "message": {
-      "type": "string"
-     },
-     "reason": {
-      "type": "string"
-     },
-     "status": {
-      "type": "string",
-      "default": ""
-     },
-     "type": {
-      "type": "string",
-      "default": ""
-     }
-    }
-   },
-   "v1.DeleteOptions": {
-    "description": "DeleteOptions may be provided when deleting an API object.",
-    "type": "object",
-    "properties": {
-     "apiVersion": {
-      "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
-      "type": "string"
-     },
-     "dryRun": {
-      "description": "When present, indicates that modifications should not be persisted. An invalid or unrecognized dryRun directive will result in an error response and no further processing of the request. Valid values are: - All: all dry run stages will be processed",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": ""
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "gracePeriodSeconds": {
-      "description": "The duration in seconds before the object should be deleted. Value must be non-negative integer. The value zero indicates delete immediately. If this value is nil, the default grace period for the specified type will be used. Defaults to a per object value if not specified. zero means delete immediately.",
-      "type": "integer",
-      "format": "int64"
-     },
-     "kind": {
-      "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
-      "type": "string"
-     },
-     "orphanDependents": {
-      "description": "Deprecated: please use the PropagationPolicy, this field will be deprecated in 1.7. Should the dependent objects be orphaned. If true/false, the \"orphan\" finalizer will be added to/removed from the object's finalizers list. Either this field or PropagationPolicy may be set, but not both.",
-      "type": "boolean"
-     },
-     "preconditions": {
-      "description": "Must be fulfilled before a deletion is carried out. If not possible, a 409 Conflict status will be returned.",
-      "$ref": "#/definitions/v1.Preconditions"
-     },
-     "propagationPolicy": {
-      "description": "Whether and how garbage collection will be performed. Either this field or OrphanDependents may be set, but not both. The default policy is decided by the existing finalizer set in the metadata.finalizers and the resource-specific default policy. Acceptable values are: 'Orphan' - orphan the dependents; 'Background' - allow the garbage collector to delete the dependents in the background; 'Foreground' - a cascading policy that deletes all dependents in the foreground.",
-      "type": "string"
-     }
-    }
-   },
-   "v1.Duration": {
-    "description": "Duration is a wrapper around time.Duration which supports correct marshaling to YAML and JSON. In particular, it marshals into strings, which can be used as map keys in json.",
-    "type": "string"
-   },
-   "v1.FieldsV1": {
-    "description": "FieldsV1 stores a set of fields in a data structure like a Trie, in JSON format.\n\nEach key is either a '.' representing the field itself, and will always map to an empty set, or a string representing a sub-field or item. The string will follow one of these four formats: 'f:\u003cname\u003e', where \u003cname\u003e is the name of a field in a struct, or key in a map 'v:\u003cvalue\u003e', where \u003cvalue\u003e is the exact json formatted value of a list item 'i:\u003cindex\u003e', where \u003cindex\u003e is position of a item in a list 'k:\u003ckeys\u003e', where \u003ckeys\u003e is a map of  a list item's key fields to their unique values If a key maps to an empty Fields value, the field that key represents is part of the set.\n\nThe exact format is defined in sigs.k8s.io/structured-merge-diff",
-    "type": "object"
-   },
-   "v1.GroupVersionForDiscovery": {
-    "description": "GroupVersion contains the \"group/version\" and \"version\" string of a version. It is made a struct to keep extensibility.",
-    "type": "object",
-    "required": [
-     "groupVersion",
-     "version"
-    ],
-    "properties": {
-     "groupVersion": {
-      "description": "groupVersion specifies the API group and version in the form \"group/version\"",
-      "type": "string",
-      "default": ""
-     },
-     "version": {
-      "description": "version specifies the version in the form of \"version\". This is to save the clients the trouble of splitting the GroupVersion.",
-      "type": "string",
-      "default": ""
-     }
-    }
-   },
-   "v1.LabelSelector": {
-    "description": "A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all objects. A null label selector matches no objects.",
-    "type": "object",
-    "properties": {
-     "matchExpressions": {
-      "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.LabelSelectorRequirement"
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "matchLabels": {
-      "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is \"key\", the operator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
-      "type": "object",
-      "additionalProperties": {
-       "type": "string",
-       "default": ""
-      }
-     }
-    },
-    "x-kubernetes-map-type": "atomic"
-   },
-   "v1.LabelSelectorRequirement": {
-    "description": "A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.",
-    "type": "object",
-    "required": [
-     "key",
-     "operator"
-    ],
-    "properties": {
-     "key": {
-      "description": "key is the label key that the selector applies to.",
-      "type": "string",
-      "default": ""
-     },
-     "operator": {
-      "description": "operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.",
-      "type": "string",
-      "default": ""
-     },
-     "values": {
-      "description": "values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": ""
-      },
-      "x-kubernetes-list-type": "atomic"
-     }
-    }
-   },
-   "v1.ListMeta": {
-    "description": "ListMeta describes metadata that synthetic resources must have, including lists and various status objects. A resource may have only one of {ObjectMeta, ListMeta}.",
-    "type": "object",
-    "properties": {
-     "continue": {
-      "description": "continue may be set if the user set a limit on the number of items returned, and indicates that the server has more data available. The value is opaque and may be used to issue another request to the endpoint that served this list to retrieve the next set of available objects. Continuing a consistent list may not be possible if the server configuration has changed or more than a few minutes have passed. The resourceVersion field returned when using this continue value will be identical to the value in the first response, unless you have received this token from an error message.",
-      "type": "string"
-     },
-     "remainingItemCount": {
-      "description": "remainingItemCount is the number of subsequent items in the list which are not included in this list response. If the list request contained label or field selectors, then the number of remaining items is unknown and the field will be left unset and omitted during serialization. If the list is complete (either because it is not chunking or because this is the last chunk), then there are no more remaining items and this field will be left unset and omitted during serialization. Servers older than v1.15 do not set this field. The intended use of the remainingItemCount is *estimating* the size of a collection. Clients should not rely on the remainingItemCount to be set or to be exact.",
-      "type": "integer",
-      "format": "int64"
-     },
-     "resourceVersion": {
-      "description": "String that identifies the server's internal version of this object that can be used by clients to determine when objects have changed. Value must be treated as opaque by clients and passed unmodified back to the server. Populated by the system. Read-only. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency",
-      "type": "string"
-     },
-     "selfLink": {
-      "description": "Deprecated: selfLink is a legacy read-only field that is no longer populated by the system.",
-      "type": "string"
-     }
-    }
-   },
-   "v1.LocalObjectReference": {
+   "io.k8s.api.core.v1.LocalObjectReference": {
     "description": "LocalObjectReference contains enough information to let you locate the referenced object inside the same namespace.",
     "type": "object",
     "properties": {
@@ -3029,41 +2620,7 @@
     },
     "x-kubernetes-map-type": "atomic"
    },
-   "v1.ManagedFieldsEntry": {
-    "description": "ManagedFieldsEntry is a workflow-id, a FieldSet and the group version of the resource that the fieldset applies to.",
-    "type": "object",
-    "properties": {
-     "apiVersion": {
-      "description": "APIVersion defines the version of this resource that this field set applies to. The format is \"group/version\" just like the top-level APIVersion field. It is necessary to track the version of a field set because it cannot be automatically converted.",
-      "type": "string"
-     },
-     "fieldsType": {
-      "description": "FieldsType is the discriminator for the different fields format and version. There is currently only one possible value: \"FieldsV1\"",
-      "type": "string"
-     },
-     "fieldsV1": {
-      "description": "FieldsV1 holds the first JSON version format as described in the \"FieldsV1\" type.",
-      "$ref": "#/definitions/v1.FieldsV1"
-     },
-     "manager": {
-      "description": "Manager is an identifier of the workflow managing these fields.",
-      "type": "string"
-     },
-     "operation": {
-      "description": "Operation is the type of operation which lead to this ManagedFieldsEntry being created. The only valid values for this field are 'Apply' and 'Update'.",
-      "type": "string"
-     },
-     "subresource": {
-      "description": "Subresource is the name of the subresource used to update that object, or empty string if the object was updated through the main resource. The value of this field is used to distinguish between managers, even if they share the same name. For example, a status update will be distinct from a regular update using the same manager name. Note that the APIVersion field is not related to the Subresource field and it always corresponds to the version of the main resource.",
-      "type": "string"
-     },
-     "time": {
-      "description": "Time is the timestamp of when the ManagedFields entry was added. The timestamp will also be updated if a field is added, the manager changes any of the owned fields value or removes a field. The timestamp does not update when a field is removed from the entry because another manager took it over.",
-      "$ref": "#/definitions/v1.Time"
-     }
-    }
-   },
-   "v1.NodeAffinity": {
+   "io.k8s.api.core.v1.NodeAffinity": {
     "description": "Node affinity is a group of node affinity scheduling rules.",
     "type": "object",
     "properties": {
@@ -3071,18 +2628,17 @@
       "description": "The scheduler will prefer to schedule pods to nodes that satisfy the affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling affinity expressions, etc.), compute a sum by iterating through the elements of this field and adding \"weight\" to the sum if the node matches the corresponding matchExpressions; the node(s) with the highest sum are the most preferred.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.PreferredSchedulingTerm"
+       "$ref": "#/definitions/io.k8s.api.core.v1.PreferredSchedulingTerm"
       },
       "x-kubernetes-list-type": "atomic"
      },
      "requiredDuringSchedulingIgnoredDuringExecution": {
       "description": "If the affinity requirements specified by this field are not met at scheduling time, the pod will not be scheduled onto the node. If the affinity requirements specified by this field cease to be met at some point during pod execution (e.g. due to an update), the system may or may not try to eventually evict the pod from its node.",
-      "$ref": "#/definitions/v1.NodeSelector"
+      "$ref": "#/definitions/io.k8s.api.core.v1.NodeSelector"
      }
     }
    },
-   "v1.NodeSelector": {
+   "io.k8s.api.core.v1.NodeSelector": {
     "description": "A node selector represents the union of the results of one or more label queries over a set of nodes; that is, it represents the OR of the selectors represented by the node selector terms.",
     "type": "object",
     "required": [
@@ -3093,15 +2649,14 @@
       "description": "Required. A list of node selector terms. The terms are ORed.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.NodeSelectorTerm"
+       "$ref": "#/definitions/io.k8s.api.core.v1.NodeSelectorTerm"
       },
       "x-kubernetes-list-type": "atomic"
      }
     },
     "x-kubernetes-map-type": "atomic"
    },
-   "v1.NodeSelectorRequirement": {
+   "io.k8s.api.core.v1.NodeSelectorRequirement": {
     "description": "A node selector requirement is a selector that contains values, a key, and an operator that relates the key and values.",
     "type": "object",
     "required": [
@@ -3131,14 +2686,13 @@
       "description": "An array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. If the operator is Gt or Lt, the values array must have a single element, which will be interpreted as an integer. This array is replaced during a strategic merge patch.",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       },
       "x-kubernetes-list-type": "atomic"
      }
     }
    },
-   "v1.NodeSelectorTerm": {
+   "io.k8s.api.core.v1.NodeSelectorTerm": {
     "description": "A null or empty node selector term matches no objects. The requirements of them are ANDed. The TopologySelectorTerm type implements a subset of the NodeSelectorTerm.",
     "type": "object",
     "properties": {
@@ -3146,8 +2700,7 @@
       "description": "A list of node selector requirements by node's labels.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.NodeSelectorRequirement"
+       "$ref": "#/definitions/io.k8s.api.core.v1.NodeSelectorRequirement"
       },
       "x-kubernetes-list-type": "atomic"
      },
@@ -3155,15 +2708,718 @@
       "description": "A list of node selector requirements by node's fields.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.NodeSelectorRequirement"
+       "$ref": "#/definitions/io.k8s.api.core.v1.NodeSelectorRequirement"
       },
       "x-kubernetes-list-type": "atomic"
      }
     },
     "x-kubernetes-map-type": "atomic"
    },
-   "v1.ObjectMeta": {
+   "io.k8s.api.core.v1.PersistentVolumeClaimSpec": {
+    "description": "PersistentVolumeClaimSpec describes the common attributes of storage devices and allows a Source for provider-specific attributes",
+    "type": "object",
+    "properties": {
+     "accessModes": {
+      "description": "accessModes contains the desired access modes the volume should have. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1",
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "ReadOnlyMany",
+        "ReadWriteMany",
+        "ReadWriteOnce",
+        "ReadWriteOncePod"
+       ]
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "dataSource": {
+      "description": "dataSource field can be used to specify either: * An existing VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot) * An existing PVC (PersistentVolumeClaim) If the provisioner or an external controller can support the specified data source, it will create a new volume based on the contents of the specified data source. When the AnyVolumeDataSource feature gate is enabled, dataSource contents will be copied to dataSourceRef, and dataSourceRef contents will be copied to dataSource when dataSourceRef.namespace is not specified. If the namespace is specified, then dataSourceRef will not be copied to dataSource.",
+      "$ref": "#/definitions/io.k8s.api.core.v1.TypedLocalObjectReference"
+     },
+     "dataSourceRef": {
+      "description": "dataSourceRef specifies the object from which to populate the volume with data, if a non-empty volume is desired. This may be any object from a non-empty API group (non core object) or a PersistentVolumeClaim object. When this field is specified, volume binding will only succeed if the type of the specified object matches some installed volume populator or dynamic provisioner. This field will replace the functionality of the dataSource field and as such if both fields are non-empty, they must have the same value. For backwards compatibility, when namespace isn't specified in dataSourceRef, both fields (dataSource and dataSourceRef) will be set to the same value automatically if one of them is empty and the other is non-empty. When namespace is specified in dataSourceRef, dataSource isn't set to the same value and must be empty. There are three important differences between dataSource and dataSourceRef: * While dataSource only allows two specific types of objects, dataSourceRef\n  allows any non-core object, as well as PersistentVolumeClaim objects.\n* While dataSource ignores disallowed values (dropping them), dataSourceRef\n  preserves all values, and generates an error if a disallowed value is\n  specified.\n* While dataSource only allows local objects, dataSourceRef allows objects\n  in any namespaces.\n(Beta) Using this field requires the AnyVolumeDataSource feature gate to be enabled. (Alpha) Using the namespace field of dataSourceRef requires the CrossNamespaceVolumeDataSource feature gate to be enabled.",
+      "$ref": "#/definitions/io.k8s.api.core.v1.TypedObjectReference"
+     },
+     "resources": {
+      "description": "resources represents the minimum resources the volume should have. Users are allowed to specify resource requirements that are lower than previous value but must still be higher than capacity recorded in the status field of the claim. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
+      "default": {},
+      "$ref": "#/definitions/io.k8s.api.core.v1.VolumeResourceRequirements"
+     },
+     "selector": {
+      "description": "selector is a label query over volumes to consider for binding.",
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector"
+     },
+     "storageClassName": {
+      "description": "storageClassName is the name of the StorageClass required by the claim. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1",
+      "type": "string"
+     },
+     "volumeAttributesClassName": {
+      "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim. If specified, the CSI driver will create or update the volume with the attributes defined in the corresponding VolumeAttributesClass. This has a different purpose than storageClassName, it can be changed after the claim is created. An empty string or nil value indicates that no VolumeAttributesClass will be applied to the claim. If the claim enters an Infeasible error state, this field can be reset to its previous value (including nil) to cancel the modification. If the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be set to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource exists. More info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/",
+      "type": "string"
+     },
+     "volumeMode": {
+      "description": "volumeMode defines what type of volume is required by the claim. Value of Filesystem is implied when not included in claim spec.\n\nPossible enum values:\n - `\"Block\"` means the volume will not be formatted with a filesystem and will remain a raw block device.\n - `\"Filesystem\"` means the volume will be or is formatted with a filesystem.\n - `\"FromStorageProfile\"` means the volume mode will be auto selected by CDI according to a matching StorageProfile",
+      "type": "string",
+      "enum": [
+       "Block",
+       "Filesystem",
+       "FromStorageProfile"
+      ]
+     },
+     "volumeName": {
+      "description": "volumeName is the binding reference to the PersistentVolume backing this claim.",
+      "type": "string"
+     }
+    }
+   },
+   "io.k8s.api.core.v1.PodAffinity": {
+    "description": "Pod affinity is a group of inter pod affinity scheduling rules.",
+    "type": "object",
+    "properties": {
+     "preferredDuringSchedulingIgnoredDuringExecution": {
+      "description": "The scheduler will prefer to schedule pods to nodes that satisfy the affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling affinity expressions, etc.), compute a sum by iterating through the elements of this field and adding \"weight\" to the sum if the node has pods which matches the corresponding podAffinityTerm; the node(s) with the highest sum are the most preferred.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.api.core.v1.WeightedPodAffinityTerm"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "requiredDuringSchedulingIgnoredDuringExecution": {
+      "description": "If the affinity requirements specified by this field are not met at scheduling time, the pod will not be scheduled onto the node. If the affinity requirements specified by this field cease to be met at some point during pod execution (e.g. due to a pod label update), the system may or may not try to eventually evict the pod from its node. When there are multiple elements, the lists of nodes corresponding to each podAffinityTerm are intersected, i.e. all terms must be satisfied.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.api.core.v1.PodAffinityTerm"
+      },
+      "x-kubernetes-list-type": "atomic"
+     }
+    }
+   },
+   "io.k8s.api.core.v1.PodAffinityTerm": {
+    "description": "Defines a set of pods (namely those matching the labelSelector relative to the given namespace(s)) that this pod should be co-located (affinity) or not co-located (anti-affinity) with, where co-located is defined as running on a node whose value of the label with key \u003ctopologyKey\u003e matches that of any node on which a pod of the set of pods is running",
+    "type": "object",
+    "required": [
+     "topologyKey"
+    ],
+    "properties": {
+     "labelSelector": {
+      "description": "A label query over a set of resources, in this case pods. If it's null, this PodAffinityTerm matches with no Pods.",
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector"
+     },
+     "matchLabelKeys": {
+      "description": "MatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both matchLabelKeys and labelSelector. Also, matchLabelKeys cannot be set when labelSelector isn't set.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "mismatchLabelKeys": {
+      "description": "MismatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set when labelSelector isn't set.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "namespaceSelector": {
+      "description": "A label query over the set of namespaces that the term applies to. The term is applied to the union of the namespaces selected by this field and the ones listed in the namespaces field. null selector and null or empty namespaces list means \"this pod's namespace\". An empty selector ({}) matches all namespaces.",
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector"
+     },
+     "namespaces": {
+      "description": "namespaces specifies a static list of namespace names that the term applies to. The term is applied to the union of the namespaces listed in this field and the ones selected by namespaceSelector. null or empty namespaces list and null namespaceSelector means \"this pod's namespace\".",
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "topologyKey": {
+      "description": "This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching the labelSelector in the specified namespaces, where co-located is defined as running on a node whose value of the label with key topologyKey matches that of any node on which any of the selected pods is running. Empty topologyKey is not allowed.",
+      "type": "string",
+      "default": ""
+     }
+    }
+   },
+   "io.k8s.api.core.v1.PodAntiAffinity": {
+    "description": "Pod anti affinity is a group of inter pod anti affinity scheduling rules.",
+    "type": "object",
+    "properties": {
+     "preferredDuringSchedulingIgnoredDuringExecution": {
+      "description": "The scheduler will prefer to schedule pods to nodes that satisfy the anti-affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling anti-affinity expressions, etc.), compute a sum by iterating through the elements of this field and subtracting \"weight\" from the sum if the node has pods which matches the corresponding podAffinityTerm; the node(s) with the highest sum are the most preferred.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.api.core.v1.WeightedPodAffinityTerm"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "requiredDuringSchedulingIgnoredDuringExecution": {
+      "description": "If the anti-affinity requirements specified by this field are not met at scheduling time, the pod will not be scheduled onto the node. If the anti-affinity requirements specified by this field cease to be met at some point during pod execution (e.g. due to a pod label update), the system may or may not try to eventually evict the pod from its node. When there are multiple elements, the lists of nodes corresponding to each podAffinityTerm are intersected, i.e. all terms must be satisfied.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.api.core.v1.PodAffinityTerm"
+      },
+      "x-kubernetes-list-type": "atomic"
+     }
+    }
+   },
+   "io.k8s.api.core.v1.PreferredSchedulingTerm": {
+    "description": "An empty preferred scheduling term matches all objects with implicit weight 0 (i.e. it's a no-op). A null preferred scheduling term matches no objects (i.e. is also a no-op).",
+    "type": "object",
+    "required": [
+     "weight",
+     "preference"
+    ],
+    "properties": {
+     "preference": {
+      "description": "A node selector term, associated with the corresponding weight.",
+      "default": {},
+      "$ref": "#/definitions/io.k8s.api.core.v1.NodeSelectorTerm"
+     },
+     "weight": {
+      "description": "Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.",
+      "type": "integer",
+      "format": "int32",
+      "default": 0
+     }
+    }
+   },
+   "io.k8s.api.core.v1.ResourceClaim": {
+    "description": "ResourceClaim references one entry in PodSpec.ResourceClaims.",
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "description": "Name must match the name of one entry in pod.spec.resourceClaims of the Pod where this field is used. It makes that resource available inside a container.",
+      "type": "string",
+      "default": ""
+     },
+     "request": {
+      "description": "Request is the name chosen for a request in the referenced claim. If empty, everything from the claim is made available, otherwise only the result of this request.",
+      "type": "string"
+     }
+    }
+   },
+   "io.k8s.api.core.v1.ResourceRequirements": {
+    "description": "ResourceRequirements describes the compute resource requirements.",
+    "type": "object",
+    "properties": {
+     "claims": {
+      "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis field depends on the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.api.core.v1.ResourceClaim"
+      },
+      "x-kubernetes-list-map-keys": [
+       "name"
+      ],
+      "x-kubernetes-list-type": "map"
+     },
+     "limits": {
+      "description": "Limits describes the maximum amount of compute resources allowed. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity"
+      }
+     },
+     "requests": {
+      "description": "Requests describes the minimum amount of compute resources required. If Requests is omitted for a container, it defaults to Limits if that is explicitly specified, otherwise to an implementation-defined value. Requests cannot exceed Limits. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity"
+      }
+     }
+    }
+   },
+   "io.k8s.api.core.v1.Toleration": {
+    "description": "The pod this Toleration is attached to tolerates any taint that matches the triple \u003ckey,value,effect\u003e using the matching operator \u003coperator\u003e.",
+    "type": "object",
+    "properties": {
+     "effect": {
+      "description": "Effect indicates the taint effect to match. Empty means match all taint effects. When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.\n\nPossible enum values:\n - `\"NoExecute\"` Evict any already-running pods that do not tolerate the taint. Currently enforced by NodeController.\n - `\"NoSchedule\"` Do not allow new pods to schedule onto the node unless they tolerate the taint, but allow all pods submitted to Kubelet without going through the scheduler to start, and allow all already-running pods to continue running. Enforced by the scheduler.\n - `\"PreferNoSchedule\"` Like TaintEffectNoSchedule, but the scheduler tries not to schedule new pods onto the node, rather than prohibiting new pods from scheduling onto the node entirely. Enforced by the scheduler.",
+      "type": "string",
+      "enum": [
+       "NoExecute",
+       "NoSchedule",
+       "PreferNoSchedule"
+      ]
+     },
+     "key": {
+      "description": "Key is the taint key that the toleration applies to. Empty means match all taint keys. If the key is empty, operator must be Exists; this combination means to match all values and all keys.",
+      "type": "string"
+     },
+     "operator": {
+      "description": "Operator represents a key's relationship to the value. Valid operators are Exists, Equal, Lt, and Gt. Defaults to Equal. Exists is equivalent to wildcard for value, so that a pod can tolerate all taints of a particular category. Lt and Gt perform numeric comparisons (requires feature gate TaintTolerationComparisonOperators).\n\nPossible enum values:\n - `\"Equal\"`\n - `\"Exists\"`\n - `\"Gt\"`\n - `\"Lt\"`",
+      "type": "string",
+      "enum": [
+       "Equal",
+       "Exists",
+       "Gt",
+       "Lt"
+      ]
+     },
+     "tolerationSeconds": {
+      "description": "TolerationSeconds represents the period of time the toleration (which must be of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default, it is not set, which means tolerate the taint forever (do not evict). Zero and negative values will be treated as 0 (evict immediately) by the system.",
+      "type": "integer",
+      "format": "int64"
+     },
+     "value": {
+      "description": "Value is the taint value the toleration matches to. If the operator is Exists, the value should be empty, otherwise just a regular string.",
+      "type": "string"
+     }
+    }
+   },
+   "io.k8s.api.core.v1.TypedLocalObjectReference": {
+    "description": "TypedLocalObjectReference contains enough information to let you locate the typed referenced object inside the same namespace.",
+    "type": "object",
+    "required": [
+     "kind",
+     "name"
+    ],
+    "properties": {
+     "apiGroup": {
+      "description": "APIGroup is the group for the resource being referenced. If APIGroup is not specified, the specified Kind must be in the core API group. For any other third-party types, APIGroup is required.",
+      "type": "string"
+     },
+     "kind": {
+      "description": "Kind is the type of resource being referenced",
+      "type": "string",
+      "default": ""
+     },
+     "name": {
+      "description": "Name is the name of resource being referenced",
+      "type": "string",
+      "default": ""
+     }
+    },
+    "x-kubernetes-map-type": "atomic"
+   },
+   "io.k8s.api.core.v1.TypedObjectReference": {
+    "description": "TypedObjectReference contains enough information to let you locate the typed referenced object",
+    "type": "object",
+    "required": [
+     "kind",
+     "name"
+    ],
+    "properties": {
+     "apiGroup": {
+      "description": "APIGroup is the group for the resource being referenced. If APIGroup is not specified, the specified Kind must be in the core API group. For any other third-party types, APIGroup is required.",
+      "type": "string"
+     },
+     "kind": {
+      "description": "Kind is the type of resource being referenced",
+      "type": "string",
+      "default": ""
+     },
+     "name": {
+      "description": "Name is the name of resource being referenced",
+      "type": "string",
+      "default": ""
+     },
+     "namespace": {
+      "description": "Namespace is the namespace of resource being referenced Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details. (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.",
+      "type": "string"
+     }
+    }
+   },
+   "io.k8s.api.core.v1.VolumeResourceRequirements": {
+    "description": "VolumeResourceRequirements describes the storage resource requirements for a volume.",
+    "type": "object",
+    "properties": {
+     "limits": {
+      "description": "Limits describes the maximum amount of compute resources allowed. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity"
+      }
+     },
+     "requests": {
+      "description": "Requests describes the minimum amount of compute resources required. If Requests is omitted for a container, it defaults to Limits if that is explicitly specified, otherwise to an implementation-defined value. Requests cannot exceed Limits. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity"
+      }
+     }
+    }
+   },
+   "io.k8s.api.core.v1.WeightedPodAffinityTerm": {
+    "description": "The weights of all of the matched WeightedPodAffinityTerm fields are added per-node to find the most preferred node(s)",
+    "type": "object",
+    "required": [
+     "weight",
+     "podAffinityTerm"
+    ],
+    "properties": {
+     "podAffinityTerm": {
+      "description": "Required. A pod affinity term, associated with the corresponding weight.",
+      "default": {},
+      "$ref": "#/definitions/io.k8s.api.core.v1.PodAffinityTerm"
+     },
+     "weight": {
+      "description": "weight associated with matching the corresponding podAffinityTerm, in the range 1-100.",
+      "type": "integer",
+      "format": "int32",
+      "default": 0
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.api.resource.Quantity": {
+    "description": "Quantity is a fixed-point representation of a number. It provides convenient marshaling/unmarshaling in JSON and YAML, in addition to String() and AsInt64() accessors.\n\nThe serialization format is:\n\n``` \u003cquantity\u003e        ::= \u003csignedNumber\u003e\u003csuffix\u003e\n\n\t(Note that \u003csuffix\u003e may be empty, from the \"\" case in \u003cdecimalSI\u003e.)\n\n\u003cdigit\u003e           ::= 0 | 1 | ... | 9 \u003cdigits\u003e          ::= \u003cdigit\u003e | \u003cdigit\u003e\u003cdigits\u003e \u003cnumber\u003e          ::= \u003cdigits\u003e | \u003cdigits\u003e.\u003cdigits\u003e | \u003cdigits\u003e. | .\u003cdigits\u003e \u003csign\u003e            ::= \"+\" | \"-\" \u003csignedNumber\u003e    ::= \u003cnumber\u003e | \u003csign\u003e\u003cnumber\u003e \u003csuffix\u003e          ::= \u003cbinarySI\u003e | \u003cdecimalExponent\u003e | \u003cdecimalSI\u003e \u003cbinarySI\u003e        ::= Ki | Mi | Gi | Ti | Pi | Ei\n\n\t(International System of units; See: http://physics.nist.gov/cuu/Units/binary.html)\n\n\u003cdecimalSI\u003e       ::= m | \"\" | k | M | G | T | P | E\n\n\t(Note that 1024 = 1Ki but 1000 = 1k; I didn't choose the capitalization.)\n\n\u003cdecimalExponent\u003e ::= \"e\" \u003csignedNumber\u003e | \"E\" \u003csignedNumber\u003e ```\n\nNo matter which of the three exponent forms is used, no quantity may represent a number greater than 2^63-1 in magnitude, nor may it have more than 3 decimal places. Numbers larger or more precise will be capped or rounded up. (E.g.: 0.1m will rounded up to 1m.) This may be extended in the future if we require larger or smaller quantities.\n\nWhen a Quantity is parsed from a string, it will remember the type of suffix it had, and will use the same type again when it is serialized.\n\nBefore serializing, Quantity will be put in \"canonical form\". This means that Exponent/suffix will be adjusted up or down (with a corresponding increase or decrease in Mantissa) such that:\n\n- No precision is lost - No fractional digits will be emitted - The exponent (or suffix) is as large as possible.\n\nThe sign will be omitted unless the number is negative.\n\nExamples:\n\n- 1.5 will be serialized as \"1500m\" - 1.5Gi will be serialized as \"1536Mi\"\n\nNote that the quantity will NEVER be internally represented by a floating point number. That is the whole point of this exercise.\n\nNon-canonical values will still parse as long as they are well formed, but will be re-emitted in their canonical form. (So always use canonical form, or don't diff.)\n\nThis format is intended to make it difficult to use these numbers without writing some sort of special handling code in the hopes that that will cause implementors to also use a fixed point implementation.",
+    "type": "string"
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.APIGroup": {
+    "description": "APIGroup contains the name, the supported versions, and the preferred version of a group.",
+    "type": "object",
+    "required": [
+     "name",
+     "versions"
+    ],
+    "properties": {
+     "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+     },
+     "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+     },
+     "name": {
+      "description": "name is the name of the group.",
+      "type": "string",
+      "default": ""
+     },
+     "preferredVersion": {
+      "description": "preferredVersion is the version preferred by the API server, which probably is the storage version.",
+      "default": {},
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.GroupVersionForDiscovery"
+     },
+     "serverAddressByClientCIDRs": {
+      "description": "a map of client CIDR to server address that is serving this group. This is to help clients reach servers in the most network-efficient way possible. Clients can use the appropriate server address as per the CIDR that they match. In case of multiple matches, clients should use the longest matching CIDR. The server returns only those CIDRs that it thinks that the client can match. For example: the master will return an internal IP CIDR only, if the client reaches the server using an internal IP. Server looks at X-Forwarded-For header or X-Real-Ip header or request.RemoteAddr (in that order) to get the client IP.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ServerAddressByClientCIDR"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "versions": {
+      "description": "versions are the versions supported in this group.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.GroupVersionForDiscovery"
+      },
+      "x-kubernetes-list-type": "atomic"
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.APIGroupList": {
+    "description": "APIGroupList is a list of APIGroup, to allow clients to discover the API at /apis.",
+    "type": "object",
+    "required": [
+     "groups"
+    ],
+    "properties": {
+     "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+     },
+     "groups": {
+      "description": "groups is a list of APIGroup.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.APIGroup"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.APIResource": {
+    "description": "APIResource specifies the name of a resource and whether it is namespaced.",
+    "type": "object",
+    "required": [
+     "name",
+     "singularName",
+     "namespaced",
+     "kind",
+     "verbs"
+    ],
+    "properties": {
+     "categories": {
+      "description": "categories is a list of the grouped resources this resource belongs to (e.g. 'all')",
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "group": {
+      "description": "group is the preferred group of the resource.  Empty implies the group of the containing resource list. For subresources, this may have a different value, for example: Scale\".",
+      "type": "string"
+     },
+     "kind": {
+      "description": "kind is the kind for the resource (e.g. 'Foo' is the kind for a resource 'foo')",
+      "type": "string",
+      "default": ""
+     },
+     "name": {
+      "description": "name is the plural name of the resource.",
+      "type": "string",
+      "default": ""
+     },
+     "namespaced": {
+      "description": "namespaced indicates if a resource is namespaced or not.",
+      "type": "boolean",
+      "default": false
+     },
+     "shortNames": {
+      "description": "shortNames is a list of suggested short names of the resource.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "singularName": {
+      "description": "singularName is the singular name of the resource.  This allows clients to handle plural and singular opaquely. The singularName is more correct for reporting status on a single item and both singular and plural are allowed from the kubectl CLI interface.",
+      "type": "string",
+      "default": ""
+     },
+     "storageVersionHash": {
+      "description": "The hash value of the storage version, the version this resource is converted to when written to the data store. Value must be treated as opaque by clients. Only equality comparison on the value is valid. This is an alpha feature and may change or be removed in the future. The field is populated by the apiserver only if the StorageVersionHash feature gate is enabled. This field will remain optional even if it graduates.",
+      "type": "string"
+     },
+     "verbs": {
+      "description": "verbs is a list of supported kube verbs (this includes get, list, watch, create, update, patch, delete, deletecollection, and proxy)",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "version": {
+      "description": "version is the preferred version of the resource.  Empty implies the version of the containing resource list For subresources, this may have a different value, for example: v1 (while inside a v1beta1 version of the core resource's group)\".",
+      "type": "string"
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.APIResourceList": {
+    "description": "APIResourceList is a list of APIResource, it is used to expose the name of the resources supported in a specific group and version, and if the resource is namespaced.",
+    "type": "object",
+    "required": [
+     "groupVersion",
+     "resources"
+    ],
+    "properties": {
+     "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+     },
+     "groupVersion": {
+      "description": "groupVersion is the group and version this APIResourceList is for.",
+      "type": "string",
+      "default": ""
+     },
+     "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+     },
+     "resources": {
+      "description": "resources contains the name of the resources and if they are namespaced.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.APIResource"
+      },
+      "x-kubernetes-list-type": "atomic"
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.DeleteOptions": {
+    "description": "DeleteOptions may be provided when deleting an API object.",
+    "type": "object",
+    "properties": {
+     "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+     },
+     "dryRun": {
+      "description": "When present, indicates that modifications should not be persisted. An invalid or unrecognized dryRun directive will result in an error response and no further processing of the request. Valid values are: - All: all dry run stages will be processed",
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "gracePeriodSeconds": {
+      "description": "The duration in seconds before the object should be deleted. Value must be non-negative integer. The value zero indicates delete immediately. If this value is nil, the default grace period for the specified type will be used. Defaults to a per object value if not specified. zero means delete immediately.",
+      "type": "integer",
+      "format": "int64"
+     },
+     "ignoreStoreReadErrorWithClusterBreakingPotential": {
+      "description": "if set to true, it will trigger an unsafe deletion of the resource in case the normal deletion flow fails with a corrupt object error. A resource is considered corrupt if it can not be retrieved from the underlying storage successfully because of a) its data can not be transformed e.g. decryption failure, or b) it fails to decode into an object. NOTE: unsafe deletion ignores finalizer constraints, skips precondition checks, and removes the object from the storage. WARNING: This may potentially break the cluster if the workload associated with the resource being unsafe-deleted relies on normal deletion flow. Use only if you REALLY know what you are doing. The default value is false, and the user must opt in to enable it",
+      "type": "boolean"
+     },
+     "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+     },
+     "orphanDependents": {
+      "description": "Deprecated: please use the PropagationPolicy, this field will be deprecated in 1.7. Should the dependent objects be orphaned. If true/false, the \"orphan\" finalizer will be added to/removed from the object's finalizers list. Either this field or PropagationPolicy may be set, but not both.",
+      "type": "boolean"
+     },
+     "preconditions": {
+      "description": "Must be fulfilled before a deletion is carried out. If not possible, a 409 Conflict status will be returned.",
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Preconditions"
+     },
+     "propagationPolicy": {
+      "description": "Whether and how garbage collection will be performed. Either this field or OrphanDependents may be set, but not both. The default policy is decided by the existing finalizer set in the metadata.finalizers and the resource-specific default policy. Acceptable values are: 'Orphan' - orphan the dependents; 'Background' - allow the garbage collector to delete the dependents in the background; 'Foreground' - a cascading policy that deletes all dependents in the foreground.",
+      "type": "string"
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.Duration": {
+    "description": "Duration is a wrapper around time.Duration which supports correct marshaling to YAML and JSON. In particular, it marshals into strings, which can be used as map keys in json.",
+    "type": "string"
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.FieldsV1": {
+    "description": "FieldsV1 stores a set of fields in a data structure like a Trie, in JSON format.\n\nEach key is either a '.' representing the field itself, and will always map to an empty set, or a string representing a sub-field or item. The string will follow one of these four formats: 'f:\u003cname\u003e', where \u003cname\u003e is the name of a field in a struct, or key in a map 'v:\u003cvalue\u003e', where \u003cvalue\u003e is the exact json formatted value of a list item 'i:\u003cindex\u003e', where \u003cindex\u003e is position of a item in a list 'k:\u003ckeys\u003e', where \u003ckeys\u003e is a map of  a list item's key fields to their unique values If a key maps to an empty Fields value, the field that key represents is part of the set.\n\nThe exact format is defined in sigs.k8s.io/structured-merge-diff",
+    "type": "object"
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.GroupVersionForDiscovery": {
+    "description": "GroupVersion contains the \"group/version\" and \"version\" string of a version. It is made a struct to keep extensibility.",
+    "type": "object",
+    "required": [
+     "groupVersion",
+     "version"
+    ],
+    "properties": {
+     "groupVersion": {
+      "description": "groupVersion specifies the API group and version in the form \"group/version\"",
+      "type": "string",
+      "default": ""
+     },
+     "version": {
+      "description": "version specifies the version in the form of \"version\". This is to save the clients the trouble of splitting the GroupVersion.",
+      "type": "string",
+      "default": ""
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector": {
+    "description": "A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all objects. A null label selector matches no objects.",
+    "type": "object",
+    "properties": {
+     "matchExpressions": {
+      "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+      "type": "array",
+      "items": {
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelectorRequirement"
+      },
+      "x-kubernetes-list-type": "atomic"
+     },
+     "matchLabels": {
+      "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is \"key\", the operator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     }
+    },
+    "x-kubernetes-map-type": "atomic"
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelectorRequirement": {
+    "description": "A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.",
+    "type": "object",
+    "required": [
+     "key",
+     "operator"
+    ],
+    "properties": {
+     "key": {
+      "description": "key is the label key that the selector applies to.",
+      "type": "string",
+      "default": ""
+     },
+     "operator": {
+      "description": "operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.",
+      "type": "string",
+      "default": ""
+     },
+     "values": {
+      "description": "values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "x-kubernetes-list-type": "atomic"
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta": {
+    "description": "ListMeta describes metadata that synthetic resources must have, including lists and various status objects. A resource may have only one of {ObjectMeta, ListMeta}.",
+    "type": "object",
+    "properties": {
+     "continue": {
+      "description": "continue may be set if the user set a limit on the number of items returned, and indicates that the server has more data available. The value is opaque and may be used to issue another request to the endpoint that served this list to retrieve the next set of available objects. Continuing a consistent list may not be possible if the server configuration has changed or more than a few minutes have passed. The resourceVersion field returned when using this continue value will be identical to the value in the first response, unless you have received this token from an error message.",
+      "type": "string"
+     },
+     "remainingItemCount": {
+      "description": "remainingItemCount is the number of subsequent items in the list which are not included in this list response. If the list request contained label or field selectors, then the number of remaining items is unknown and the field will be left unset and omitted during serialization. If the list is complete (either because it is not chunking or because this is the last chunk), then there are no more remaining items and this field will be left unset and omitted during serialization. Servers older than v1.15 do not set this field. The intended use of the remainingItemCount is *estimating* the size of a collection. Clients should not rely on the remainingItemCount to be set or to be exact.",
+      "type": "integer",
+      "format": "int64"
+     },
+     "resourceVersion": {
+      "description": "String that identifies the server's internal version of this object that can be used by clients to determine when objects have changed. Value must be treated as opaque by clients and passed unmodified back to the server. Populated by the system. Read-only. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency",
+      "type": "string"
+     },
+     "selfLink": {
+      "description": "Deprecated: selfLink is a legacy read-only field that is no longer populated by the system.",
+      "type": "string"
+     },
+     "shardInfo": {
+      "description": "shardInfo is set when the list is a filtered subset of the full collection, as selected by a shard selector on the request. It echoes back the selector so clients can verify which shard they received and merge sharded responses. Clients should not cache sharded list responses as a full representation of the collection.\n\nThis is an alpha field and requires enabling the ShardedListAndWatch feature gate.",
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ShardInfo"
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.ManagedFieldsEntry": {
+    "description": "ManagedFieldsEntry is a workflow-id, a FieldSet and the group version of the resource that the fieldset applies to.",
+    "type": "object",
+    "properties": {
+     "apiVersion": {
+      "description": "APIVersion defines the version of this resource that this field set applies to. The format is \"group/version\" just like the top-level APIVersion field. It is necessary to track the version of a field set because it cannot be automatically converted.",
+      "type": "string"
+     },
+     "fieldsType": {
+      "description": "FieldsType is the discriminator for the different fields format and version. There is currently only one possible value: \"FieldsV1\"",
+      "type": "string"
+     },
+     "fieldsV1": {
+      "description": "FieldsV1 holds the first JSON version format as described in the \"FieldsV1\" type.",
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.FieldsV1"
+     },
+     "manager": {
+      "description": "Manager is an identifier of the workflow managing these fields.",
+      "type": "string"
+     },
+     "operation": {
+      "description": "Operation is the type of operation which lead to this ManagedFieldsEntry being created. The only valid values for this field are 'Apply' and 'Update'.",
+      "type": "string"
+     },
+     "subresource": {
+      "description": "Subresource is the name of the subresource used to update that object, or empty string if the object was updated through the main resource. The value of this field is used to distinguish between managers, even if they share the same name. For example, a status update will be distinct from a regular update using the same manager name. Note that the APIVersion field is not related to the Subresource field and it always corresponds to the version of the main resource.",
+      "type": "string"
+     },
+     "time": {
+      "description": "Time is the timestamp of when the ManagedFields entry was added. The timestamp will also be updated if a field is added, the manager changes any of the owned fields value or removes a field. The timestamp does not update when a field is removed from the entry because another manager took it over.",
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta": {
     "description": "ObjectMeta is metadata that all persisted resources must have, which includes all objects users must create.",
     "type": "object",
     "properties": {
@@ -3171,13 +3427,12 @@
       "description": "Annotations is an unstructured key value map stored with a resource that may be set by external tools to store and retrieve arbitrary metadata. They are not queryable and should be preserved when modifying objects. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations",
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "creationTimestamp": {
       "description": "CreationTimestamp is a timestamp representing the server time when this object was created. It is not guaranteed to be set in happens-before order across separate operations. Clients may not set this value. It is represented in RFC3339 form and is in UTC.\n\nPopulated by the system. Read-only. Null for lists. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "deletionGracePeriodSeconds": {
       "description": "Number of seconds allowed for this object to gracefully terminate before it will be removed from the system. Only set when deletionTimestamp is also set. May only be shortened. Read-only.",
@@ -3186,14 +3441,13 @@
      },
      "deletionTimestamp": {
       "description": "DeletionTimestamp is RFC 3339 date and time at which this resource will be deleted. This field is set by the server when a graceful deletion is requested by the user, and is not directly settable by a client. The resource is expected to be deleted (no longer visible from resource lists, and not reachable by name) after the time in this field, once the finalizers list is empty. As long as the finalizers list contains items, deletion is blocked. Once the deletionTimestamp is set, this value may not be unset or be set further into the future, although it may be shortened or the resource may be deleted prior to this time. For example, a user may request that a pod is deleted in 30 seconds. The Kubelet will react by sending a graceful termination signal to the containers in the pod. After that 30 seconds, the Kubelet will send a hard termination signal (SIGKILL) to the container and after cleanup, remove the pod from the API. In the presence of network partitions, this object may still exist after this timestamp, until an administrator or automated process can determine the resource is fully terminated. If not set, graceful deletion of the object has not been requested.\n\nPopulated by the system when a graceful deletion is requested. Read-only. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "finalizers": {
       "description": "Must be empty before the object is deleted from the registry. Each entry is an identifier for the responsible component that will remove the entry from the list. If the deletionTimestamp of the object is non-nil, entries in this list can only be removed. Finalizers may be processed and removed in any order.  Order is NOT enforced because it introduces significant risk of stuck finalizers. finalizers is a shared field, any actor with permission can reorder it. If the finalizer list is processed in order, then this can lead to a situation in which the component responsible for the first finalizer in the list is waiting for a signal (field value, external system, or other) produced by a component responsible for a finalizer later in the list, resulting in a deadlock. Without enforced ordering finalizers are free to order amongst themselves and are not vulnerable to ordering changes in the list.",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       },
       "x-kubernetes-list-type": "set",
       "x-kubernetes-patch-strategy": "merge"
@@ -3211,16 +3465,14 @@
       "description": "Map of string keys and values that can be used to organize and categorize (scope and select) objects. May match selectors of replication controllers and services. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels",
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "managedFields": {
       "description": "ManagedFields maps workflow-id and version to the set of fields that are managed by that workflow. This is mostly for internal housekeeping, and users typically shouldn't need to set or understand this field. A workflow can be the user's name, a controller's name, or the name of a specific apply path like \"ci-cd\". The set of fields is always in the version that the workflow used when modifying the object.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.ManagedFieldsEntry"
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ManagedFieldsEntry"
       },
       "x-kubernetes-list-type": "atomic"
      },
@@ -3236,8 +3488,7 @@
       "description": "List of objects depended by this object. If ALL objects in the list have been deleted, this object will be garbage collected. If this object is managed by a controller, then an entry in this list will point to this controller, with the controller field set to true. There cannot be more than one managing controller.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.OwnerReference"
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.OwnerReference"
       },
       "x-kubernetes-list-map-keys": [
        "uid"
@@ -3260,7 +3511,7 @@
      }
     }
    },
-   "v1.OwnerReference": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.OwnerReference": {
     "description": "OwnerReference contains enough information to let you identify an owning object. An owning object must be in the same namespace as the dependent, or be cluster-scoped, so there is no namespace field.",
     "type": "object",
     "required": [
@@ -3301,167 +3552,11 @@
     },
     "x-kubernetes-map-type": "atomic"
    },
-   "v1.Patch": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.Patch": {
     "description": "Patch is provided to give a concrete name and type to the Kubernetes PATCH request body.",
     "type": "object"
    },
-   "v1.PersistentVolumeClaimSpec": {
-    "description": "PersistentVolumeClaimSpec describes the common attributes of storage devices and allows a Source for provider-specific attributes",
-    "type": "object",
-    "properties": {
-     "accessModes": {
-      "description": "accessModes contains the desired access modes the volume should have. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": "",
-       "enum": [
-        "ReadOnlyMany",
-        "ReadWriteMany",
-        "ReadWriteOnce",
-        "ReadWriteOncePod"
-       ]
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "dataSource": {
-      "description": "dataSource field can be used to specify either: * An existing VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot) * An existing PVC (PersistentVolumeClaim) If the provisioner or an external controller can support the specified data source, it will create a new volume based on the contents of the specified data source. When the AnyVolumeDataSource feature gate is enabled, dataSource contents will be copied to dataSourceRef, and dataSourceRef contents will be copied to dataSource when dataSourceRef.namespace is not specified. If the namespace is specified, then dataSourceRef will not be copied to dataSource.",
-      "$ref": "#/definitions/v1.TypedLocalObjectReference"
-     },
-     "dataSourceRef": {
-      "description": "dataSourceRef specifies the object from which to populate the volume with data, if a non-empty volume is desired. This may be any object from a non-empty API group (non core object) or a PersistentVolumeClaim object. When this field is specified, volume binding will only succeed if the type of the specified object matches some installed volume populator or dynamic provisioner. This field will replace the functionality of the dataSource field and as such if both fields are non-empty, they must have the same value. For backwards compatibility, when namespace isn't specified in dataSourceRef, both fields (dataSource and dataSourceRef) will be set to the same value automatically if one of them is empty and the other is non-empty. When namespace is specified in dataSourceRef, dataSource isn't set to the same value and must be empty. There are three important differences between dataSource and dataSourceRef: * While dataSource only allows two specific types of objects, dataSourceRef\n  allows any non-core object, as well as PersistentVolumeClaim objects.\n* While dataSource ignores disallowed values (dropping them), dataSourceRef\n  preserves all values, and generates an error if a disallowed value is\n  specified.\n* While dataSource only allows local objects, dataSourceRef allows objects\n  in any namespaces.\n(Beta) Using this field requires the AnyVolumeDataSource feature gate to be enabled. (Alpha) Using the namespace field of dataSourceRef requires the CrossNamespaceVolumeDataSource feature gate to be enabled.",
-      "$ref": "#/definitions/v1.TypedObjectReference"
-     },
-     "resources": {
-      "description": "resources represents the minimum resources the volume should have. If RecoverVolumeExpansionFailure feature is enabled users are allowed to specify resource requirements that are lower than previous value but must still be higher than capacity recorded in the status field of the claim. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
-      "default": {},
-      "$ref": "#/definitions/v1.VolumeResourceRequirements"
-     },
-     "selector": {
-      "description": "selector is a label query over volumes to consider for binding.",
-      "$ref": "#/definitions/v1.LabelSelector"
-     },
-     "storageClassName": {
-      "description": "storageClassName is the name of the StorageClass required by the claim. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1",
-      "type": "string"
-     },
-     "volumeAttributesClassName": {
-      "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim. If specified, the CSI driver will create or update the volume with the attributes defined in the corresponding VolumeAttributesClass. This has a different purpose than storageClassName, it can be changed after the claim is created. An empty string value means that no VolumeAttributesClass will be applied to the claim but it's not allowed to reset this field to empty string once it is set. If unspecified and the PersistentVolumeClaim is unbound, the default VolumeAttributesClass will be set by the persistentvolume controller if it exists. If the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be set to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource exists. More info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/ (Beta) Using this field requires the VolumeAttributesClass feature gate to be enabled (off by default).",
-      "type": "string"
-     },
-     "volumeMode": {
-      "description": "volumeMode defines what type of volume is required by the claim. Value of Filesystem is implied when not included in claim spec.\n\nPossible enum values:\n - `\"Block\"` means the volume will not be formatted with a filesystem and will remain a raw block device.\n - `\"Filesystem\"` means the volume will be or is formatted with a filesystem.\n - `\"FromStorageProfile\"` means the volume mode will be auto selected by CDI according to a matching StorageProfile",
-      "type": "string",
-      "enum": [
-       "Block",
-       "Filesystem",
-       "FromStorageProfile"
-      ]
-     },
-     "volumeName": {
-      "description": "volumeName is the binding reference to the PersistentVolume backing this claim.",
-      "type": "string"
-     }
-    }
-   },
-   "v1.PodAffinity": {
-    "description": "Pod affinity is a group of inter pod affinity scheduling rules.",
-    "type": "object",
-    "properties": {
-     "preferredDuringSchedulingIgnoredDuringExecution": {
-      "description": "The scheduler will prefer to schedule pods to nodes that satisfy the affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling affinity expressions, etc.), compute a sum by iterating through the elements of this field and adding \"weight\" to the sum if the node has pods which matches the corresponding podAffinityTerm; the node(s) with the highest sum are the most preferred.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.WeightedPodAffinityTerm"
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "requiredDuringSchedulingIgnoredDuringExecution": {
-      "description": "If the affinity requirements specified by this field are not met at scheduling time, the pod will not be scheduled onto the node. If the affinity requirements specified by this field cease to be met at some point during pod execution (e.g. due to a pod label update), the system may or may not try to eventually evict the pod from its node. When there are multiple elements, the lists of nodes corresponding to each podAffinityTerm are intersected, i.e. all terms must be satisfied.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.PodAffinityTerm"
-      },
-      "x-kubernetes-list-type": "atomic"
-     }
-    }
-   },
-   "v1.PodAffinityTerm": {
-    "description": "Defines a set of pods (namely those matching the labelSelector relative to the given namespace(s)) that this pod should be co-located (affinity) or not co-located (anti-affinity) with, where co-located is defined as running on a node whose value of the label with key \u003ctopologyKey\u003e matches that of any node on which a pod of the set of pods is running",
-    "type": "object",
-    "required": [
-     "topologyKey"
-    ],
-    "properties": {
-     "labelSelector": {
-      "description": "A label query over a set of resources, in this case pods. If it's null, this PodAffinityTerm matches with no Pods.",
-      "$ref": "#/definitions/v1.LabelSelector"
-     },
-     "matchLabelKeys": {
-      "description": "MatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both matchLabelKeys and labelSelector. Also, matchLabelKeys cannot be set when labelSelector isn't set. This is a beta field and requires enabling MatchLabelKeysInPodAffinity feature gate (enabled by default).",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": ""
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "mismatchLabelKeys": {
-      "description": "MismatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set when labelSelector isn't set. This is a beta field and requires enabling MatchLabelKeysInPodAffinity feature gate (enabled by default).",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": ""
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "namespaceSelector": {
-      "description": "A label query over the set of namespaces that the term applies to. The term is applied to the union of the namespaces selected by this field and the ones listed in the namespaces field. null selector and null or empty namespaces list means \"this pod's namespace\". An empty selector ({}) matches all namespaces.",
-      "$ref": "#/definitions/v1.LabelSelector"
-     },
-     "namespaces": {
-      "description": "namespaces specifies a static list of namespace names that the term applies to. The term is applied to the union of the namespaces listed in this field and the ones selected by namespaceSelector. null or empty namespaces list and null namespaceSelector means \"this pod's namespace\".",
-      "type": "array",
-      "items": {
-       "type": "string",
-       "default": ""
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "topologyKey": {
-      "description": "This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching the labelSelector in the specified namespaces, where co-located is defined as running on a node whose value of the label with key topologyKey matches that of any node on which any of the selected pods is running. Empty topologyKey is not allowed.",
-      "type": "string",
-      "default": ""
-     }
-    }
-   },
-   "v1.PodAntiAffinity": {
-    "description": "Pod anti affinity is a group of inter pod anti affinity scheduling rules.",
-    "type": "object",
-    "properties": {
-     "preferredDuringSchedulingIgnoredDuringExecution": {
-      "description": "The scheduler will prefer to schedule pods to nodes that satisfy the anti-affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling anti-affinity expressions, etc.), compute a sum by iterating through the elements of this field and adding \"weight\" to the sum if the node has pods which matches the corresponding podAffinityTerm; the node(s) with the highest sum are the most preferred.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.WeightedPodAffinityTerm"
-      },
-      "x-kubernetes-list-type": "atomic"
-     },
-     "requiredDuringSchedulingIgnoredDuringExecution": {
-      "description": "If the anti-affinity requirements specified by this field are not met at scheduling time, the pod will not be scheduled onto the node. If the anti-affinity requirements specified by this field cease to be met at some point during pod execution (e.g. due to a pod label update), the system may or may not try to eventually evict the pod from its node. When there are multiple elements, the lists of nodes corresponding to each podAffinityTerm are intersected, i.e. all terms must be satisfied.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.PodAffinityTerm"
-      },
-      "x-kubernetes-list-type": "atomic"
-     }
-    }
-   },
-   "v1.Preconditions": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.Preconditions": {
     "description": "Preconditions must be fulfilled before an operation (update, delete, etc.) is carried out.",
     "type": "object",
     "properties": {
@@ -3475,78 +3570,7 @@
      }
     }
    },
-   "v1.PreferredSchedulingTerm": {
-    "description": "An empty preferred scheduling term matches all objects with implicit weight 0 (i.e. it's a no-op). A null preferred scheduling term matches no objects (i.e. is also a no-op).",
-    "type": "object",
-    "required": [
-     "weight",
-     "preference"
-    ],
-    "properties": {
-     "preference": {
-      "description": "A node selector term, associated with the corresponding weight.",
-      "default": {},
-      "$ref": "#/definitions/v1.NodeSelectorTerm"
-     },
-     "weight": {
-      "description": "Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.",
-      "type": "integer",
-      "format": "int32",
-      "default": 0
-     }
-    }
-   },
-   "v1.ResourceClaim": {
-    "description": "ResourceClaim references one entry in PodSpec.ResourceClaims.",
-    "type": "object",
-    "required": [
-     "name"
-    ],
-    "properties": {
-     "name": {
-      "description": "Name must match the name of one entry in pod.spec.resourceClaims of the Pod where this field is used. It makes that resource available inside a container.",
-      "type": "string",
-      "default": ""
-     },
-     "request": {
-      "description": "Request is the name chosen for a request in the referenced claim. If empty, everything from the claim is made available, otherwise only the result of this request.",
-      "type": "string"
-     }
-    }
-   },
-   "v1.ResourceRequirements": {
-    "description": "ResourceRequirements describes the compute resource requirements.",
-    "type": "object",
-    "properties": {
-     "claims": {
-      "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis is an alpha field and requires enabling the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
-      "type": "array",
-      "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.ResourceClaim"
-      },
-      "x-kubernetes-list-map-keys": [
-       "name"
-      ],
-      "x-kubernetes-list-type": "map"
-     },
-     "limits": {
-      "description": "Limits describes the maximum amount of compute resources allowed. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
-      "type": "object",
-      "additionalProperties": {
-       "$ref": "#/definitions/resource.Quantity"
-      }
-     },
-     "requests": {
-      "description": "Requests describes the minimum amount of compute resources required. If Requests is omitted for a container, it defaults to Limits if that is explicitly specified, otherwise to an implementation-defined value. Requests cannot exceed Limits. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
-      "type": "object",
-      "additionalProperties": {
-       "$ref": "#/definitions/resource.Quantity"
-      }
-     }
-    }
-   },
-   "v1.RootPaths": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.RootPaths": {
     "description": "RootPaths lists the paths available at root. For example: \"/healthz\", \"/apis\".",
     "type": "object",
     "required": [
@@ -3557,14 +3581,13 @@
       "description": "paths are the paths available at root.",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       },
       "x-kubernetes-list-type": "atomic"
      }
     }
    },
-   "v1.ServerAddressByClientCIDR": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.ServerAddressByClientCIDR": {
     "description": "ServerAddressByClientCIDR helps the client to determine the server address that they should use, depending on the clientCIDR that they match.",
     "type": "object",
     "required": [
@@ -3584,7 +3607,21 @@
      }
     }
    },
-   "v1.Status": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.ShardInfo": {
+    "description": "ShardInfo describes the shard selector that was applied to produce a list response. Its presence on a list response indicates the list is a filtered subset.",
+    "type": "object",
+    "required": [
+     "selector"
+    ],
+    "properties": {
+     "selector": {
+      "description": "selector is the shard selector string from the request, echoed back so clients can verify which shard they received and merge responses from multiple shards.",
+      "type": "string",
+      "default": ""
+     }
+    }
+   },
+   "io.k8s.apimachinery.pkg.apis.meta.v1.Status": {
     "description": "Status is a return value for calls that don't return other objects.",
     "type": "object",
     "properties": {
@@ -3599,8 +3636,7 @@
      },
      "details": {
       "description": "Extended data associated with the reason.  Each reason may define its own extended details. This field is optional and the data returned is not guaranteed to conform to any schema except that defined by the reason type.",
-      "$ref": "#/definitions/v1.StatusDetails",
-      "x-kubernetes-list-type": "atomic"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.StatusDetails"
      },
      "kind": {
       "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
@@ -3613,7 +3649,7 @@
      "metadata": {
       "description": "Standard list metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
       "default": {},
-      "$ref": "#/definitions/v1.ListMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
      },
      "reason": {
       "description": "A machine-readable description of why this operation is in the \"Failure\" status. If this value is empty there is no information available. A Reason clarifies an HTTP status code but does not override it.",
@@ -3625,7 +3661,7 @@
      }
     }
    },
-   "v1.StatusCause": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.StatusCause": {
     "description": "StatusCause provides more information about an api.Status failure, including cases when multiple errors are encountered.",
     "type": "object",
     "properties": {
@@ -3643,7 +3679,7 @@
      }
     }
    },
-   "v1.StatusDetails": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.StatusDetails": {
     "description": "StatusDetails is a set of additional properties that MAY be set by the server to provide additional information about a response. The Reason field of a Status object defines what attributes will be set. Clients must ignore fields that do not match the defined type of each attribute, and should assume that any attribute may be empty, invalid, or under defined.",
     "type": "object",
     "properties": {
@@ -3651,8 +3687,7 @@
       "description": "The Causes array includes more details associated with the StatusReason failure. Not all StatusReasons may provide detailed causes.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.StatusCause"
+       "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.StatusCause"
       },
       "x-kubernetes-list-type": "atomic"
      },
@@ -3679,120 +3714,12 @@
      }
     }
    },
-   "v1.Time": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.Time": {
     "description": "Time is a wrapper around time.Time which supports correct marshaling to YAML and JSON.  Wrappers are provided for many of the factory methods that the time package offers.",
     "type": "string",
     "format": "date-time"
    },
-   "v1.Toleration": {
-    "description": "The pod this Toleration is attached to tolerates any taint that matches the triple \u003ckey,value,effect\u003e using the matching operator \u003coperator\u003e.",
-    "type": "object",
-    "properties": {
-     "effect": {
-      "description": "Effect indicates the taint effect to match. Empty means match all taint effects. When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.\n\nPossible enum values:\n - `\"NoExecute\"` Evict any already-running pods that do not tolerate the taint. Currently enforced by NodeController.\n - `\"NoSchedule\"` Do not allow new pods to schedule onto the node unless they tolerate the taint, but allow all pods submitted to Kubelet without going through the scheduler to start, and allow all already-running pods to continue running. Enforced by the scheduler.\n - `\"PreferNoSchedule\"` Like TaintEffectNoSchedule, but the scheduler tries not to schedule new pods onto the node, rather than prohibiting new pods from scheduling onto the node entirely. Enforced by the scheduler.",
-      "type": "string",
-      "enum": [
-       "NoExecute",
-       "NoSchedule",
-       "PreferNoSchedule"
-      ]
-     },
-     "key": {
-      "description": "Key is the taint key that the toleration applies to. Empty means match all taint keys. If the key is empty, operator must be Exists; this combination means to match all values and all keys.",
-      "type": "string"
-     },
-     "operator": {
-      "description": "Operator represents a key's relationship to the value. Valid operators are Exists and Equal. Defaults to Equal. Exists is equivalent to wildcard for value, so that a pod can tolerate all taints of a particular category.\n\nPossible enum values:\n - `\"Equal\"`\n - `\"Exists\"`",
-      "type": "string",
-      "enum": [
-       "Equal",
-       "Exists"
-      ]
-     },
-     "tolerationSeconds": {
-      "description": "TolerationSeconds represents the period of time the toleration (which must be of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default, it is not set, which means tolerate the taint forever (do not evict). Zero and negative values will be treated as 0 (evict immediately) by the system.",
-      "type": "integer",
-      "format": "int64"
-     },
-     "value": {
-      "description": "Value is the taint value the toleration matches to. If the operator is Exists, the value should be empty, otherwise just a regular string.",
-      "type": "string"
-     }
-    }
-   },
-   "v1.TypedLocalObjectReference": {
-    "description": "TypedLocalObjectReference contains enough information to let you locate the typed referenced object inside the same namespace.",
-    "type": "object",
-    "required": [
-     "kind",
-     "name"
-    ],
-    "properties": {
-     "apiGroup": {
-      "description": "APIGroup is the group for the resource being referenced. If APIGroup is not specified, the specified Kind must be in the core API group. For any other third-party types, APIGroup is required.",
-      "type": "string"
-     },
-     "kind": {
-      "description": "Kind is the type of resource being referenced",
-      "type": "string",
-      "default": ""
-     },
-     "name": {
-      "description": "Name is the name of resource being referenced",
-      "type": "string",
-      "default": ""
-     }
-    },
-    "x-kubernetes-map-type": "atomic"
-   },
-   "v1.TypedObjectReference": {
-    "type": "object",
-    "required": [
-     "kind",
-     "name"
-    ],
-    "properties": {
-     "apiGroup": {
-      "description": "APIGroup is the group for the resource being referenced. If APIGroup is not specified, the specified Kind must be in the core API group. For any other third-party types, APIGroup is required.",
-      "type": "string"
-     },
-     "kind": {
-      "description": "Kind is the type of resource being referenced",
-      "type": "string",
-      "default": ""
-     },
-     "name": {
-      "description": "Name is the name of resource being referenced",
-      "type": "string",
-      "default": ""
-     },
-     "namespace": {
-      "description": "Namespace is the namespace of resource being referenced Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details. (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.",
-      "type": "string"
-     }
-    }
-   },
-   "v1.VolumeResourceRequirements": {
-    "description": "VolumeResourceRequirements describes the storage resource requirements for a volume.",
-    "type": "object",
-    "properties": {
-     "limits": {
-      "description": "Limits describes the maximum amount of compute resources allowed. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
-      "type": "object",
-      "additionalProperties": {
-       "$ref": "#/definitions/resource.Quantity"
-      }
-     },
-     "requests": {
-      "description": "Requests describes the minimum amount of compute resources required. If Requests is omitted for a container, it defaults to Limits if that is explicitly specified, otherwise to an implementation-defined value. Requests cannot exceed Limits. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
-      "type": "object",
-      "additionalProperties": {
-       "$ref": "#/definitions/resource.Quantity"
-      }
-     }
-    }
-   },
-   "v1.WatchEvent": {
+   "io.k8s.apimachinery.pkg.apis.meta.v1.WatchEvent": {
     "description": "Event represents a single event to a watched resource.",
     "type": "object",
     "required": [
@@ -3802,7 +3729,7 @@
     "properties": {
      "object": {
       "description": "Object is:\n * If Type is Added or Modified: the new state of the object.\n * If Type is Deleted: the state of the object immediately before deletion.\n * If Type is Error: *Status is recommended; other types may make sense\n   depending on context.",
-      "$ref": "#/definitions/runtime.RawExtension"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension"
      },
      "type": {
       "type": "string",
@@ -3810,24 +3737,37 @@
      }
     }
    },
-   "v1.WeightedPodAffinityTerm": {
-    "description": "The weights of all of the matched WeightedPodAffinityTerm fields are added per-node to find the most preferred node(s)",
+   "io.k8s.apimachinery.pkg.runtime.RawExtension": {
+    "description": "RawExtension is used to hold extensions in external versions.\n\nTo use this, make a field which has RawExtension as its type in your external, versioned struct, and Object in your internal struct. You also need to register your various plugin types.\n\n// Internal package:\n\n\ttype MyAPIObject struct {\n\t\truntime.TypeMeta `json:\",inline\"`\n\t\tMyPlugin runtime.Object `json:\"myPlugin\"`\n\t}\n\n\ttype PluginA struct {\n\t\tAOption string `json:\"aOption\"`\n\t}\n\n// External package:\n\n\ttype MyAPIObject struct {\n\t\truntime.TypeMeta `json:\",inline\"`\n\t\tMyPlugin runtime.RawExtension `json:\"myPlugin\"`\n\t}\n\n\ttype PluginA struct {\n\t\tAOption string `json:\"aOption\"`\n\t}\n\n// On the wire, the JSON will look something like this:\n\n\t{\n\t\t\"kind\":\"MyAPIObject\",\n\t\t\"apiVersion\":\"v1\",\n\t\t\"myPlugin\": {\n\t\t\t\"kind\":\"PluginA\",\n\t\t\t\"aOption\":\"foo\",\n\t\t},\n\t}\n\nSo what happens? Decode first uses json or yaml to unmarshal the serialized data into your external MyAPIObject. That causes the raw JSON to be stored, but not unpacked. The next step is to copy (using pkg/conversion) into the internal struct. The runtime package's DefaultScheme has conversion functions installed which will unpack the JSON stored in RawExtension, turning it into the correct object type, and storing it in the Object. (TODO: In the case where the object is of an unknown type, a runtime.Unknown object will be created and stored.)",
+    "type": "object"
+   },
+   "v1.Condition": {
+    "description": "Condition represents the state of the operator's reconciliation functionality.",
     "type": "object",
     "required": [
-     "weight",
-     "podAffinityTerm"
+     "type",
+     "status"
     ],
     "properties": {
-     "podAffinityTerm": {
-      "description": "Required. A pod affinity term, associated with the corresponding weight.",
-      "default": {},
-      "$ref": "#/definitions/v1.PodAffinityTerm"
+     "lastHeartbeatTime": {
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
-     "weight": {
-      "description": "weight associated with matching the corresponding podAffinityTerm, in the range 1-100.",
-      "type": "integer",
-      "format": "int32",
-      "default": 0
+     "lastTransitionTime": {
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
+     },
+     "message": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "default": ""
+     },
+     "type": {
+      "type": "string",
+      "default": ""
      }
     }
    },
@@ -3848,7 +3788,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ObjectMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
      },
      "spec": {
       "default": {},
@@ -3895,7 +3835,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ObjectMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
      },
      "spec": {
       "default": {},
@@ -3923,7 +3863,6 @@
       "description": "Items provides a list of CDIConfigs",
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.CDIConfig"
       }
      },
@@ -3933,7 +3872,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ListMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
      }
     }
    },
@@ -3945,8 +3884,7 @@
       "description": "FeatureGates are a list of specific enabled feature gates",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "filesystemOverhead": {
@@ -3957,8 +3895,7 @@
       "description": "The imagePullSecrets used to pull the container images",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.LocalObjectReference"
+       "$ref": "#/definitions/io.k8s.api.core.v1.LocalObjectReference"
       }
      },
      "importProxy": {
@@ -3969,8 +3906,7 @@
       "description": "InsecureRegistries is a list of TLS disabled registries",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "logVerbosity": {
@@ -3980,7 +3916,7 @@
      },
      "podResourceRequirements": {
       "description": "ResourceRequirements describes the compute resource requirements.",
-      "$ref": "#/definitions/v1.ResourceRequirements"
+      "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements"
      },
      "preallocation": {
       "description": "Preallocation controls whether storage for DataVolumes should be allocated in advance.",
@@ -4010,7 +3946,7 @@
     "properties": {
      "defaultPodResourceRequirements": {
       "description": "ResourceRequirements describes the compute resource requirements.",
-      "$ref": "#/definitions/v1.ResourceRequirements"
+      "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements"
      },
      "filesystemOverhead": {
       "description": "FilesystemOverhead describes the space reserved for overhead when using Filesystem volumes. A percentage value is between 0 and 1",
@@ -4020,8 +3956,7 @@
       "description": "The imagePullSecrets used to pull the container images",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.LocalObjectReference"
+       "$ref": "#/definitions/io.k8s.api.core.v1.LocalObjectReference"
       }
      },
      "importProxy": {
@@ -4062,7 +3997,6 @@
       "description": "Items provides a list of CDIs",
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.CDI"
       }
      },
@@ -4072,7 +4006,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ListMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
      }
     }
    },
@@ -4133,7 +4067,6 @@
       "description": "A list of current conditions of the resource",
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1.Condition"
       }
      },
@@ -4160,11 +4093,11 @@
     "properties": {
      "duration": {
       "description": "The requested 'duration' (i.e. lifetime) of the Certificate.",
-      "$ref": "#/definitions/v1.Duration"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Duration"
      },
      "renewBefore": {
       "description": "The amount of time before the currently issued certificate's `notAfter` time that we will begin to attempt to renew the certificate.",
-      "$ref": "#/definitions/v1.Duration"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Duration"
      }
     }
    },
@@ -4174,7 +4107,7 @@
     "properties": {
      "affinity": {
       "description": "affinity enables pod affinity/anti-affinity placement expanding the types of constraints that can be expressed with nodeSelector. affinity is going to be applied to the relevant kind of pods in parallel with nodeSelector See https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity",
-      "$ref": "#/definitions/v1.Affinity"
+      "$ref": "#/definitions/io.k8s.api.core.v1.Affinity"
      },
      "apiServerReplicas": {
       "description": "ApiserverReplicas set Replicas for cdi-apiserver",
@@ -4190,16 +4123,14 @@
       "description": "nodeSelector is the node selector applied to the relevant kind of pods It specifies a map of key-value pairs: for the pod to be eligible to run on a node, the node must have each of the indicated key-value pairs as labels (it can have additional labels as well). See https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#nodeselector",
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "tolerations": {
       "description": "tolerations is a list of tolerations applied to the relevant kind of pods See https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/ for more info. These are additional tolerations other than default ones.",
       "type": "array",
       "items": {
-       "default": {},
-       "$ref": "#/definitions/v1.Toleration"
+       "$ref": "#/definitions/io.k8s.api.core.v1.Toleration"
       }
      },
      "uploadProxyReplicas": {
@@ -4221,8 +4152,7 @@
       "description": "ciphers is used to specify the cipher algorithms that are negotiated during the TLS handshake. Operators may remove entries that their operands do not support. For example, to use only ECDHE-RSA-AES128-GCM-SHA256 (yaml):\n\n  ciphers:\n    - ECDHE-RSA-AES128-GCM-SHA256\n\nTLS 1.3 cipher suites (e.g. TLS_AES_128_GCM_SHA256) are not configurable and are always enabled when TLS 1.3 is negotiated.",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       },
       "x-kubernetes-list-type": "atomic"
      },
@@ -4230,8 +4160,7 @@
       "description": "groups is an optional, ordered field used to specify the supported groups (formerly known as elliptic curves) that are used during the TLS handshake.  The order of the groups represents a suggested preference, with the most preferred group first. Note that not all platform components honor the ordering: Go-based components use Go's internal preference order and treat this list as a filter of allowed groups rather than an ordered preference. Operators may remove entries their operands do not support.\n\nWhen omitted, this means no opinion and the platform is left to choose reasonable defaults which are subject to change over time and may be different per platform component depending on the underlying TLS libraries they use. If specified each group must be unique.\n\nFor example, to use X25519 and secp256r1 (yaml):\n\n  groups:\n    - X25519\n    - secp256r1",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       },
       "x-kubernetes-list-type": "set"
      },
@@ -4253,7 +4182,6 @@
      "patches": {
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.CustomizeComponentsPatch"
       },
       "x-kubernetes-list-type": "atomic"
@@ -4305,7 +4233,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ObjectMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
      },
      "spec": {
       "default": {},
@@ -4326,10 +4254,10 @@
     ],
     "properties": {
      "lastHeartbeatTime": {
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "lastTransitionTime": {
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "message": {
       "type": "string"
@@ -4363,7 +4291,6 @@
       "description": "Items provides a list of DataImportCrons",
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.DataImportCron"
       }
      },
@@ -4373,7 +4300,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ListMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
      }
     }
    },
@@ -4427,7 +4354,6 @@
      "conditions": {
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.DataImportCronCondition"
       }
      },
@@ -4435,17 +4361,16 @@
       "description": "CurrentImports are the imports in progress. Currently only a single import is supported.",
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.ImportStatus"
       }
      },
      "lastExecutionTimestamp": {
       "description": "LastExecutionTimestamp is the time of the last polling",
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "lastImportTimestamp": {
       "description": "LastImportTimestamp is the time of the last import",
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "lastImportedPVC": {
       "description": "LastImportedPVC is the last imported PVC",
@@ -4474,7 +4399,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ObjectMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
      },
      "spec": {
       "default": {},
@@ -4495,10 +4420,10 @@
     ],
     "properties": {
      "lastHeartbeatTime": {
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "lastTransitionTime": {
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "message": {
       "type": "string"
@@ -4532,7 +4457,6 @@
       "description": "Items provides a list of DataSources",
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.DataSource"
       }
      },
@@ -4542,7 +4466,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ListMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
      }
     }
    },
@@ -4602,7 +4526,6 @@
      "conditions": {
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.DataSourceCondition"
       }
      },
@@ -4630,7 +4553,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ObjectMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
      },
      "spec": {
       "default": {},
@@ -4675,10 +4598,10 @@
     ],
     "properties": {
      "lastHeartbeatTime": {
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "lastTransitionTime": {
-      "$ref": "#/definitions/v1.Time"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time"
      },
      "message": {
       "type": "string"
@@ -4712,7 +4635,6 @@
       "description": "Items provides a list of DataVolumes",
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.DataVolume"
       }
      },
@@ -4722,7 +4644,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ListMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ListMeta"
      }
     }
    },
@@ -4799,8 +4721,7 @@
       "description": "ExtraHeaders is a list of strings containing extra headers to include with HTTP transfer requests",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "insecureSkipVerify": {
@@ -4811,8 +4732,7 @@
       "description": "SecretExtraHeaders is a list of Secret references, each containing an extra HTTP header that may include sensitive information",
       "type": "array",
       "items": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "secretRef": {
@@ -5028,7 +4948,6 @@
       "description": "Checkpoints is a list of DataVolumeCheckpoints, representing stages in a multistage import.",
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.DataVolumeCheckpoint"
       }
      },
@@ -5050,7 +4969,7 @@
      },
      "pvc": {
       "description": "PVC is the PVC specification",
-      "$ref": "#/definitions/v1.PersistentVolumeClaimSpec"
+      "$ref": "#/definitions/io.k8s.api.core.v1.PersistentVolumeClaimSpec"
      },
      "serviceAccountName": {
       "description": "ServiceAccountName for Importer and Uploader pod",
@@ -5081,7 +5000,6 @@
      "conditions": {
       "type": "array",
       "items": {
-       "default": {},
        "$ref": "#/definitions/v1beta1.DataVolumeCondition"
       }
      },
@@ -5111,8 +5029,7 @@
       "description": "StorageClass specifies how much space of a Filesystem volume should be reserved for safety. The keys are the storageClass and the values are the overhead. This value overrides the global value",
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      }
     }
@@ -5124,22 +5041,19 @@
      "api": {
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "controller": {
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      },
      "uploadProxy": {
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      }
     }
@@ -5198,8 +5112,7 @@
       "description": "MatchAnnotations the layer has to carry",
       "type": "object",
       "additionalProperties": {
-       "type": "string",
-       "default": ""
+       "type": "string"
       }
      }
     }
@@ -5230,7 +5143,6 @@
       "type": "array",
       "items": {
        "type": "string",
-       "default": "",
        "enum": [
         "ReadOnlyMany",
         "ReadWriteMany",
@@ -5241,20 +5153,20 @@
      },
      "dataSource": {
       "description": "This field can be used to specify either: * An existing VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot) * An existing PVC (PersistentVolumeClaim) * An existing custom resource that implements data population (Alpha) In order to use custom resource types that implement data population, the AnyVolumeDataSource feature gate must be enabled. If the provisioner or an external controller can support the specified data source, it will create a new volume based on the contents of the specified data source. If the AnyVolumeDataSource feature gate is enabled, this field will always have the same contents as the DataSourceRef field.",
-      "$ref": "#/definitions/v1.TypedLocalObjectReference"
+      "$ref": "#/definitions/io.k8s.api.core.v1.TypedLocalObjectReference"
      },
      "dataSourceRef": {
       "description": "Specifies the object from which to populate the volume with data, if a non-empty volume is desired. This may be any local object from a non-empty API group (non core object) or a PersistentVolumeClaim object. When this field is specified, volume binding will only succeed if the type of the specified object matches some installed volume populator or dynamic provisioner. This field will replace the functionality of the DataSource field and as such if both fields are non-empty, they must have the same value. For backwards compatibility, both fields (DataSource and DataSourceRef) will be set to the same value automatically if one of them is empty and the other is non-empty. There are two important differences between DataSource and DataSourceRef: * While DataSource only allows two specific types of objects, DataSourceRef allows any non-core object, as well as PersistentVolumeClaim objects. * While DataSource ignores disallowed values (dropping them), DataSourceRef preserves all values, and generates an error if a disallowed value is specified. (Beta) Using this field requires the AnyVolumeDataSource feature gate to be enabled.",
-      "$ref": "#/definitions/v1.TypedObjectReference"
+      "$ref": "#/definitions/io.k8s.api.core.v1.TypedObjectReference"
      },
      "resources": {
       "description": "Resources represents the minimum resources the volume should have. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
       "default": {},
-      "$ref": "#/definitions/v1.VolumeResourceRequirements"
+      "$ref": "#/definitions/io.k8s.api.core.v1.VolumeResourceRequirements"
      },
      "selector": {
       "description": "A label query over volumes to consider for binding.",
-      "$ref": "#/definitions/v1.LabelSelector"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector"
      },
      "storageClassName": {
       "description": "Name of the StorageClass required by the claim. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1",
@@ -5332,7 +5244,7 @@
      },
      "metadata": {
       "default": {},
-      "$ref": "#/definitions/v1.ObjectMeta"
+      "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
      },
      "spec": {
       "description": "Spec contains the parameters of the request",
@@ -5372,6 +5284,22 @@
    }
   },
   "parameters": {
+   "body-78PwaGsr": {
+    "name": "body",
+    "in": "body",
+    "required": true,
+    "schema": {
+     "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Patch"
+    }
+   },
+   "body-Gh-7VEKz": {
+    "name": "body",
+    "in": "body",
+    "required": true,
+    "schema": {
+     "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.DeleteOptions"
+    }
+   },
    "continue-tuthsW5V": {
     "uniqueItems": true,
     "type": "string",
