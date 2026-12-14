@@ -18,6 +18,7 @@ package clone
 
 import (
 	"context"
+	"errors"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -36,6 +37,7 @@ import (
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	cdiv1 "kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1beta1"
@@ -204,13 +206,45 @@ var _ = Describe("SnapshotClonePhase test", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse(expected)))
 		},
-			Entry("target sizing", ptr.To(cdiv1.CloneSizingTarget), "10Gi", "20Gi", "20Gi"),
-			Entry("source sizing", ptr.To(cdiv1.CloneSizingSource), "10Gi", "20Gi", "10Gi"),
+			Entry("target sizing", ptr.To(cdiv1.CDICloneSizing("target")), "10Gi", "20Gi", "20Gi"),
+			Entry("source sizing", ptr.To(cdiv1.CDICloneSizing("source")), "10Gi", "20Gi", "10Gi"),
 			Entry("profile without sizing", nil, "10Gi", "20Gi", "10Gi"),
 			Entry("equal sizes", ptr.To(cdiv1.CloneSizingTarget), "10Gi", "10Gi", "10Gi"),
 			Entry("smaller target", ptr.To(cdiv1.CloneSizingTarget), "10Gi", "5Gi", "10Gi"),
 			Entry("zero restore size retains the target request", ptr.To(cdiv1.CloneSizingSource), "0", "20Gi", "20Gi"),
 		)
+
+		It("should propagate storage profile lookup errors without creating a claim", func() {
+			snapshot := getSnapshot()
+			snapshot.Status.ReadyToUse = ptr.To(true)
+			storageProfile := &cdiv1.StorageProfile{
+				ObjectMeta: metav1.ObjectMeta{Name: storageClassName},
+				Status:     cdiv1.StorageProfileStatus{CloneSizing: ptr.To(cdiv1.CDICloneSizing("target"))},
+			}
+			p := createSnapshotClonePhase(snapshot, getStorageClass(), storageProfile)
+			baseClient := p.Client
+			lookupErr := errors.New("storage profile lookup failed")
+			p.Client = interceptor.NewClient(baseClient.(client.WithWatch), interceptor.Funcs{
+				Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+					if _, ok := obj.(*cdiv1.StorageProfile); ok {
+						return lookupErr
+					}
+					return c.Get(ctx, key, obj, opts...)
+				},
+			})
+
+			_, err := p.Reconcile(context.Background())
+			Expect(err).To(MatchError(lookupErr))
+			_, err = getDesiredClaim(p)
+			assertNotFound(err)
+
+			p.Client = baseClient
+			_, err = p.Reconcile(context.Background())
+			Expect(err).ToNot(HaveOccurred())
+			pvc, err := getDesiredClaim(p)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse("20Gi")))
+		})
 
 		Context("with desired claim created", func() {
 			getDesiredClaim := func() *corev1.PersistentVolumeClaim {

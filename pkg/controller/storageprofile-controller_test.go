@@ -48,6 +48,7 @@ import (
 	"kubevirt.io/containerized-data-importer/pkg/common"
 	. "kubevirt.io/containerized-data-importer/pkg/controller/common"
 	metrics "kubevirt.io/containerized-data-importer/pkg/monitoring/metrics/cdi-controller"
+	"kubevirt.io/containerized-data-importer/pkg/operator/resources/cluster"
 	"kubevirt.io/containerized-data-importer/pkg/storagecapabilities"
 )
 
@@ -618,16 +619,38 @@ var _ = Describe("Storage profile controller reconcile loop", func() {
 		Expect(err).ToNot(HaveOccurred())
 		err = reconciler.client.Get(context.TODO(), types.NamespacedName{Name: storageClassName}, sp)
 		Expect(err).ToNot(HaveOccurred())
-		defaultSizing := cdiv1.CloneSizingSource
+		defaultSizing := cdiv1.CDICloneSizing("source")
 		if provisioner == "linstor.csi.linbit.com" {
-			defaultSizing = cdiv1.CloneSizingTarget
+			defaultSizing = cdiv1.CDICloneSizing("target")
 		}
 		Expect(sp.Status.CloneSizing).To(Equal(&defaultSizing))
 	},
-		Entry("provisioner with no known advised sizing", "sizing.unknown.provisioner.csi.com", nil, cdiv1.CloneSizingSource),
-		Entry("provisioner that is known to prefer target sizing", "linstor.csi.linbit.com", nil, cdiv1.CloneSizingTarget),
-		Entry("spec overrides the default", "sizing.unknown.provisioner.csi.com", ptr.To(cdiv1.CloneSizingTarget), cdiv1.CloneSizingTarget),
-		Entry("spec overrides the advised sizing", "linstor.csi.linbit.com", ptr.To(cdiv1.CloneSizingSource), cdiv1.CloneSizingSource),
+		Entry("provisioner with no known advised sizing", "sizing.unknown.provisioner.csi.com", nil, cdiv1.CDICloneSizing("source")),
+		Entry("provisioner that is known to prefer target sizing", "linstor.csi.linbit.com", nil, cdiv1.CDICloneSizing("target")),
+		Entry("spec overrides the default", "sizing.unknown.provisioner.csi.com", ptr.To(cdiv1.CDICloneSizing("target")), cdiv1.CDICloneSizing("target")),
+		Entry("spec overrides the advised sizing", "linstor.csi.linbit.com", ptr.To(cdiv1.CDICloneSizing("source")), cdiv1.CDICloneSizing("source")),
+	)
+
+	DescribeTable("should constrain cloneSizing in the installed CRD", func(section string) {
+		crd := cluster.NewStorageProfileCrd()
+		Expect(crd.Spec.Versions).ToNot(BeEmpty())
+		for _, version := range crd.Spec.Versions {
+			By("checking " + version.Name + "." + section)
+			fields := version.Schema.OpenAPIV3Schema.Properties[section]
+			Expect(fields.Properties).To(HaveKey("cloneSizing"))
+			sizing := fields.Properties["cloneSizing"]
+			Expect(sizing.Type).To(Equal("string"))
+			// The API server must reject every other string, including "".
+			Expect(sizing.Enum).To(ConsistOf(
+				extv1.JSON{Raw: []byte(`"source"`)},
+				extv1.JSON{Raw: []byte(`"target"`)},
+			))
+			Expect(fields.Required).ToNot(ContainElement("cloneSizing"))
+			Expect(sizing.Default).To(BeNil())
+		}
+	},
+		Entry("spec", "spec"),
+		Entry("status", "status"),
 	)
 
 	DescribeTable("should set cloneStrategy for pxd.portworx.com according to backend parameter", func(scParameters map[string]string, expectedCloneStrategy cdiv1.CDICloneStrategy) {
