@@ -48,6 +48,7 @@ status:
       - Block is preferred over Filesystem for performance reasons (fewer layers)  
       - ReadWriteMany over ReadWriteOnce (live migration support)
 - `dataImportCronSourceFormat` DataImportCron (recurring polling of golden registry sources) was originally designed to only maintain PVC sources, However, for certain storage types, we know that snapshots sources scale better. Some details and examples can be found in [clone-from-volumesnapshot-source](./clone-from-volumesnapshot-source.md).
+- `cloneSizing` - defines the size requested for a `snapshot` or `csi-clone` clone when the target is larger than the source, see [below](#clone-sizing)
 
 Values for accessModes and volumeMode are exactly the same as for PVC: `accessModes` is a list of `[ReadWriteMany|ReadWriteOnce|ReadOnlyMany]`.  
 We are aware of `ReadWriteOncePod` but [currently](https://github.com/kubevirt/containerized-data-importer/issues/2365) are not testing it.  
@@ -66,6 +67,19 @@ If the storage class (and its provider) is capable of doing CSI Volume Clone the
 StorageClass can be annotated with `cdi.kubevirt.io/clone-strategy`. The annotation value can be one of: `copy`,`snapshot`,`csi-clone`.
 CDI is using this annotation value when configuring the clone strategy on storage profile. 
 This is helpful for known provisioners that want different behavior for certain configurations in the storage class 
+
+### Clone sizing
+The value for `cloneSizing` can be one of:
+- `source` - the clone is created with the source size (the snapshot `restoreSize` or the source PVC capacity) and expanded to the target size afterwards
+- `target` - the clone is created with the target size directly, with no separate expansion
+
+When the value is not specified CDI uses `target` for provisioners known to support it (currently `linstor.csi.linbit.com`) and `source` otherwise.
+Set `spec.cloneSizing: source` to disable this recommendation, or remove `spec.cloneSizing` to return to the provisioner's default. The effective value is reported in `status.cloneSizing`.
+`target` requires a provisioner that can restore a snapshot or clone a volume into a larger volume and, for `Filesystem` volumes, grows the filesystem when the volume is staged or mounted
+(the `should provision correct filesystem size when restoring snapshot to larger size pvc` case of the Kubernetes storage e2e suite).
+It helps with replicated storage that expands a volume only after every replica is in sync, so a clone into a larger target does not wait for that sync.
+Host-assisted copies and already-created temporary claims are unaffected. Snapshots advertising a zero `restoreSize` retain the existing behavior of requesting the target size.
+See also [smart-clone](./smart-clone.md).
 
 
 ## Handling the DV with defaults from Storage Profiles 

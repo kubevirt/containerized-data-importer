@@ -587,6 +587,49 @@ var _ = Describe("Storage profile controller reconcile loop", func() {
 		Entry("provisioner that is known to prefer csi clone", "csi-powermax.dellemc.com", cdiv1.CloneStrategyCsiClone, false),
 	)
 
+	DescribeTable("should set cloneSizing", func(provisioner string, specSizing *cdiv1.CDICloneSizing, expectedSizing cdiv1.CDICloneSizing) {
+		storageClass := CreateStorageClassWithProvisioner(storageClassName, nil, nil, provisioner)
+		reconciler = createStorageProfileReconciler(storageClass)
+		_, err := reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: storageClassName}})
+		Expect(err).ToNot(HaveOccurred())
+
+		sp := &cdiv1.StorageProfile{}
+		err = reconciler.client.Get(context.TODO(), types.NamespacedName{Name: storageClassName}, sp, &client.GetOptions{})
+		Expect(err).ToNot(HaveOccurred())
+
+		if specSizing != nil {
+			sp.Spec.CloneSizing = specSizing
+			err = reconciler.client.Update(context.TODO(), sp, &client.UpdateOptions{})
+			Expect(err).ToNot(HaveOccurred())
+			_, err = reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: storageClassName}})
+			Expect(err).ToNot(HaveOccurred())
+			err = reconciler.client.Get(context.TODO(), types.NamespacedName{Name: storageClassName}, sp, &client.GetOptions{})
+			Expect(err).ToNot(HaveOccurred())
+		}
+
+		Expect(sp.Status.CloneSizing).ToNot(BeNil())
+		Expect(*sp.Status.CloneSizing).To(Equal(expectedSizing))
+
+		// Removing an override must restore the provisioner's recommendation.
+		sp.Spec.CloneSizing = nil
+		err = reconciler.client.Update(context.TODO(), sp)
+		Expect(err).ToNot(HaveOccurred())
+		_, err = reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: storageClassName}})
+		Expect(err).ToNot(HaveOccurred())
+		err = reconciler.client.Get(context.TODO(), types.NamespacedName{Name: storageClassName}, sp)
+		Expect(err).ToNot(HaveOccurred())
+		defaultSizing := cdiv1.CloneSizingSource
+		if provisioner == "linstor.csi.linbit.com" {
+			defaultSizing = cdiv1.CloneSizingTarget
+		}
+		Expect(sp.Status.CloneSizing).To(Equal(&defaultSizing))
+	},
+		Entry("provisioner with no known advised sizing", "sizing.unknown.provisioner.csi.com", nil, cdiv1.CloneSizingSource),
+		Entry("provisioner that is known to prefer target sizing", "linstor.csi.linbit.com", nil, cdiv1.CloneSizingTarget),
+		Entry("spec overrides the default", "sizing.unknown.provisioner.csi.com", ptr.To(cdiv1.CloneSizingTarget), cdiv1.CloneSizingTarget),
+		Entry("spec overrides the advised sizing", "linstor.csi.linbit.com", ptr.To(cdiv1.CloneSizingSource), cdiv1.CloneSizingSource),
+	)
+
 	DescribeTable("should set cloneStrategy for pxd.portworx.com according to backend parameter", func(scParameters map[string]string, expectedCloneStrategy cdiv1.CDICloneStrategy) {
 		provisioner := "pxd.portworx.com"
 		storageClass := CreateStorageClassWithProvisioner(storageClassName, map[string]string{AnnDefaultStorageClass: "true"}, map[string]string{}, provisioner)

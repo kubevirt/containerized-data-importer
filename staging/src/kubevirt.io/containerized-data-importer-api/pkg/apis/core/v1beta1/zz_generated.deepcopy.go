@@ -1797,6 +1797,11 @@ func (in *StorageProfileSpec) DeepCopyInto(out *StorageProfileSpec) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.CloneSizing != nil {
+		in, out := &in.CloneSizing, &out.CloneSizing
+		*out = new(CDICloneSizing)
+		**out = **in
+	}
 	return
 }
 
@@ -1843,6 +1848,11 @@ func (in *StorageProfileStatus) DeepCopyInto(out *StorageProfileStatus) {
 	if in.SnapshotClass != nil {
 		in, out := &in.SnapshotClass, &out.SnapshotClass
 		*out = new(string)
+		**out = **in
+	}
+	if in.CloneSizing != nil {
+		in, out := &in.CloneSizing, &out.CloneSizing
+		*out = new(CDICloneSizing)
 		**out = **in
 	}
 	if in.Conditions != nil {

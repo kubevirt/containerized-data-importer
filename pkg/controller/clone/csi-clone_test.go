@@ -29,6 +29,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/tools/record"
+	"k8s.io/utils/ptr"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -162,31 +163,30 @@ var _ = Describe("CSIClonePhase test", func() {
 			Expect(pvc.Labels[cc.LabelExcludeFromVeleroBackup]).To(Equal("true"))
 		})
 
-		It("should request the target size when the storage class opts in", func() {
-			storageClass := getStorageClass()
-			storageClass.Annotations = map[string]string{AnnCloneRequestTargetSize: "true"}
-			p := createCSIClonePhase(sourceClaim, storageClass)
+		DescribeTable("should size the clone according to the storage profile", func(sizing *cdiv1.CDICloneSizing, target, expected string) {
+			storageProfile := &cdiv1.StorageProfile{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: storageClassName,
+				},
+				Status: cdiv1.StorageProfileStatus{
+					CloneSizing: sizing,
+				},
+			}
+			p := createCSIClonePhase(sourceClaim, getStorageClass(), storageProfile)
+			p.DesiredClaim.Spec.Resources.Requests[corev1.ResourceStorage] = resource.MustParse(target)
 
 			_, err := p.Reconcile(context.Background())
 			Expect(err).ToNot(HaveOccurred())
 
 			pvc := getDesiredClaim(p)
-			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse("20Gi")))
-		})
-
-		It("should request the source size when the target is not larger", func() {
-			storageClass := getStorageClass()
-			storageClass.Annotations = map[string]string{AnnCloneRequestTargetSize: "true"}
-			p := createCSIClonePhase(sourceClaim, storageClass)
-			p.DesiredClaim.Spec.Resources.Requests[corev1.ResourceStorage] = resource.MustParse("5Gi")
-
-			_, err := p.Reconcile(context.Background())
-			Expect(err).ToNot(HaveOccurred())
-
-			pvc := getDesiredClaim(p)
-			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).
-				To(Equal(sourceClaim.Status.Capacity[corev1.ResourceStorage]))
-		})
+			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse(expected)))
+		},
+			Entry("target sizing", ptr.To(cdiv1.CloneSizingTarget), "20Gi", "20Gi"),
+			Entry("source sizing", ptr.To(cdiv1.CloneSizingSource), "20Gi", "10Gi"),
+			Entry("profile without sizing", nil, "20Gi", "10Gi"),
+			Entry("equal sizes", ptr.To(cdiv1.CloneSizingTarget), "10Gi", "10Gi"),
+			Entry("smaller target", ptr.To(cdiv1.CloneSizingTarget), "5Gi", "10Gi"),
+		)
 
 		Context("with desired claim created", func() {
 			getDesiredClaim := func() *corev1.PersistentVolumeClaim {

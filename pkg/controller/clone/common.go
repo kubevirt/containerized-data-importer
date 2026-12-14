@@ -129,32 +129,32 @@ func GetGlobalCloneStrategyOverride(ctx context.Context, c client.Client) (*cdiv
 	return cr.Spec.CloneStrategyOverride, nil
 }
 
-// GetStorageClassForClaim returns the storageclass for a PVC
-// AnnCloneRequestTargetSize, set to "true" on a StorageClass, makes a smart or CSI clone into that class
-// request the target size from the provisioner directly instead of the source size followed by an expansion.
-// Only for provisioners that create a clone (or a restore) larger than its source.
-const AnnCloneRequestTargetSize = "cdi.kubevirt.io/clone.requestTargetSize"
-
 // cloneRequestSize is the size a clone claim asks the provisioner for: the source size, or the claim's own
-// request when its StorageClass opts in with AnnCloneRequestTargetSize and the request is larger.
+// request when it is larger and the StorageProfile of its StorageClass has CloneSizingTarget.
 func cloneRequestSize(ctx context.Context, c client.Client, claim *corev1.PersistentVolumeClaim, sourceSize resource.Quantity) (resource.Quantity, error) {
 	targetSize, hasTarget := claim.Spec.Resources.Requests[corev1.ResourceStorage]
 	if !hasTarget || targetSize.Cmp(sourceSize) <= 0 {
 		return sourceSize, nil
 	}
 
-	sc, err := GetStorageClassForClaim(ctx, c, claim)
+	if claim.Spec.StorageClassName == nil || *claim.Spec.StorageClassName == "" {
+		return sourceSize, nil
+	}
+
+	sp := &cdiv1.StorageProfile{}
+	exists, err := getResource(ctx, c, "", *claim.Spec.StorageClassName, sp)
 	if err != nil {
 		return sourceSize, err
 	}
 
-	if sc == nil || sc.Annotations[AnnCloneRequestTargetSize] != "true" {
+	if !exists || sp.Status.CloneSizing == nil || *sp.Status.CloneSizing != cdiv1.CloneSizingTarget {
 		return sourceSize, nil
 	}
 
 	return targetSize, nil
 }
 
+// GetStorageClassForClaim returns the storageclass for a PVC
 func GetStorageClassForClaim(ctx context.Context, c client.Client, pvc *corev1.PersistentVolumeClaim) (*storagev1.StorageClass, error) {
 	if pvc.Spec.StorageClassName == nil || *pvc.Spec.StorageClassName == "" {
 		return nil, nil

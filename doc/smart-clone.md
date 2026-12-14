@@ -39,14 +39,18 @@ Here is a description of the flow of the Smart-Cloning:
 
 ### Requesting the target size directly
 By default the temporary clone (snapshot restore or CSI clone) is created with the source size and expanded afterwards.
-If the provisioner can restore or clone into a larger volume, annotate the target StorageClass to have the temporary claim request the target size up front and skip the separate expansion:
+If the provisioner can restore or clone into a larger volume, set `cloneSizing: target` in the StorageProfile of the target StorageClass to have the temporary claim request the target size up front and skip the separate expansion:
 ```yaml
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: StorageProfile
 metadata:
-  annotations:
-    cdi.kubevirt.io/clone.requestTargetSize: "true"
+  name: <storage class name>
+spec:
+  cloneSizing: target
 ```
-This matters for replicated storage that refuses to resize a volume while a new replica is still syncing: with the annotation, the provisioner sizes the volume before placing additional replicas, and the clone does not wait for that sync.
-Only use it with provisioners that support it; otherwise provisioning of the temporary claim fails.
+CDI sets it by default for provisioners known to support it, see [storageprofile](./storageprofile.md#clone-sizing).
+This matters for replicated storage that refuses to resize a volume while a new replica is still syncing: with `target`, the provisioner sizes the volume before placing additional replicas, and the clone does not wait for that sync.
+Only use it with provisioners that support it; otherwise provisioning of the temporary claim fails, or a `Filesystem` volume keeps the filesystem of the source size.
 
 ### Disabling smart cloning
 If for some reason you don't want to use smart cloning and prefer using a host-assisted copy, you can disable smart cloning by editing the CDI object:

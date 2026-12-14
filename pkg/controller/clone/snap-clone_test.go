@@ -182,20 +182,35 @@ var _ = Describe("SnapshotClonePhase test", func() {
 			Expect(pvc.Labels[cc.LabelExcludeFromVeleroBackup]).To(Equal("true"))
 		})
 
-		It("should request the target size when the storage class opts in", func() {
+		DescribeTable("should size the restore according to the storage profile", func(sizing *cdiv1.CDICloneSizing, source, target, expected string) {
 			snapshot := getSnapshot()
 			snapshot.Status.ReadyToUse = ptr.To[bool](true)
-			storageClass := getStorageClass()
-			storageClass.Annotations = map[string]string{AnnCloneRequestTargetSize: "true"}
+			snapshot.Status.RestoreSize = ptr.To(resource.MustParse(source))
+			storageProfile := &cdiv1.StorageProfile{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: storageClassName,
+				},
+				Status: cdiv1.StorageProfileStatus{
+					CloneSizing: sizing,
+				},
+			}
 
-			p := createSnapshotClonePhase(snapshot, storageClass)
+			p := createSnapshotClonePhase(snapshot, getStorageClass(), storageProfile)
+			p.DesiredClaim.Spec.Resources.Requests[corev1.ResourceStorage] = resource.MustParse(target)
 			_, err := p.Reconcile(context.Background())
 			Expect(err).ToNot(HaveOccurred())
 
 			pvc, err := getDesiredClaim(p)
 			Expect(err).ToNot(HaveOccurred())
-			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse("20Gi")))
-		})
+			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse(expected)))
+		},
+			Entry("target sizing", ptr.To(cdiv1.CloneSizingTarget), "10Gi", "20Gi", "20Gi"),
+			Entry("source sizing", ptr.To(cdiv1.CloneSizingSource), "10Gi", "20Gi", "10Gi"),
+			Entry("profile without sizing", nil, "10Gi", "20Gi", "10Gi"),
+			Entry("equal sizes", ptr.To(cdiv1.CloneSizingTarget), "10Gi", "10Gi", "10Gi"),
+			Entry("smaller target", ptr.To(cdiv1.CloneSizingTarget), "10Gi", "5Gi", "10Gi"),
+			Entry("zero restore size retains the target request", ptr.To(cdiv1.CloneSizingSource), "0", "20Gi", "20Gi"),
+		)
 
 		Context("with desired claim created", func() {
 			getDesiredClaim := func() *corev1.PersistentVolumeClaim {

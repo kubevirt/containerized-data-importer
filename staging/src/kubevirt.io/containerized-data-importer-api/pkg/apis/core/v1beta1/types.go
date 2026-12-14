@@ -475,6 +475,11 @@ type StorageProfileSpec struct {
 	DataImportCronSourceFormat *DataImportCronSourceFormat `json:"dataImportCronSourceFormat,omitempty"`
 	// SnapshotClass is optional specific VolumeSnapshotClass for CloneStrategySnapshot. If not set, a VolumeSnapshotClass is chosen according to the provisioner.
 	SnapshotClass *string `json:"snapshotClass,omitempty"`
+	// CloneSizing controls the size requested for a snapshot or CSI clone into a larger target.
+	// "source" creates the clone at the source size and expands it afterwards; "target" requests the target size directly.
+	// "target" requires the provisioner to support cloning and restoring into a larger volume and growing the filesystem on mount.
+	// If unset, CDI uses the recommended value for the provisioner, or "source" when no recommendation is available.
+	CloneSizing *CDICloneSizing `json:"cloneSizing,omitempty"`
 }
 
 // StorageProfileStatus provides the most recently observed status of the StorageProfile
@@ -492,6 +497,9 @@ type StorageProfileStatus struct {
 	DataImportCronSourceFormat *DataImportCronSourceFormat `json:"dataImportCronSourceFormat,omitempty"`
 	// SnapshotClass is optional specific VolumeSnapshotClass for CloneStrategySnapshot. If not set, a VolumeSnapshotClass is chosen according to the provisioner.
 	SnapshotClass *string `json:"snapshotClass,omitempty"`
+	// CloneSizing is the effective sizing policy for snapshot and CSI clones into a larger target.
+	// It is computed from spec.cloneSizing or the provisioner's recommended value, falling back to "source".
+	CloneSizing *CDICloneSizing `json:"cloneSizing,omitempty"`
 	// Conditions contains the current conditions observed for the StorageProfile
 	Conditions []StorageProfileCondition `json:"conditions,omitempty" optional:"true"`
 }
@@ -947,6 +955,20 @@ const (
 
 	// CloneStrategyCsiClone specifies csi volume clone based cloning
 	CloneStrategyCsiClone CDICloneStrategy = "csi-clone"
+)
+
+// CDICloneSizing defines the size requested for the volume created by a snapshot or CSI clone
+// when the target is larger than the source
+// +kubebuilder:validation:Enum=source;target
+type CDICloneSizing string
+
+const (
+	// CloneSizingSource creates the clone with the source size and expands it to the target size afterwards
+	CloneSizingSource CDICloneSizing = "source"
+
+	// CloneSizingTarget creates the clone with the target size directly. The provisioner must support
+	// restoring or cloning into a larger volume, and must grow the filesystem of a Filesystem volume.
+	CloneSizingTarget CDICloneSizing = "target"
 )
 
 // CustomizeComponents defines patches for components deployed by the CDI operator.
