@@ -130,6 +130,20 @@ func withProcessorSuccess(f func()) {
 	replaceProcessorFunc(saveProcessorSuccess, f)
 }
 
+func withCountingProcessor(called *bool, f func()) {
+	replaceProcessorFunc(func(stream io.ReadCloser, dest, imageSize string, filesystemOverhead float64, preallocation bool, contentType string, dvContentType cdiv1.DataVolumeContentType) (bool, error) {
+		*called = true
+		return saveProcessorSuccess(stream, dest, imageSize, filesystemOverhead, preallocation, contentType, dvContentType)
+	}, f)
+}
+
+func withCountingAsyncProcessor(called *bool, f func()) {
+	replaceAsyncProcessorFunc(func(stream io.ReadCloser, dest, imageSize string, filesystemOverhead float64, preallocation bool, contentType string) (*importer.DataProcessor, error) {
+		*called = true
+		return saveAsyncProcessorSuccess(stream, dest, imageSize, filesystemOverhead, preallocation, contentType)
+	}, f)
+}
+
 func withProcessorFailure(f func()) {
 	replaceProcessorFunc(saveProcessorFailure, f)
 }
@@ -332,6 +346,29 @@ var _ = Describe("Upload server tests", func() {
 	},
 		Entry("Sync", withProcessorSuccess, common.UploadFormSync),
 		Entry("Async", withAsyncProcessorSuccess, common.UploadFormAsync),
+	)
+
+	DescribeTable("Form request that is not multipart", func(withProcessor func(*bool, func()), path string) {
+		var called bool
+		withProcessor(&called, func() {
+			server := newServer()
+
+			req, err := http.NewRequest(http.MethodPost, path, strings.NewReader("data"))
+			Expect(err).ToNot(HaveOccurred())
+			rr := httptest.NewRecorder()
+			server.ServeHTTP(rr, req)
+			Expect(rr.Code).To(Equal(http.StatusBadRequest))
+			Expect(called).To(BeFalse(), "the request without a file must not reach the processor")
+
+			// The rejected request must not block the next upload.
+			rr = httptest.NewRecorder()
+			server.ServeHTTP(rr, newFormRequest(path))
+			Expect(rr.Code).To(Equal(http.StatusOK))
+			Expect(called).To(BeTrue())
+		})
+	},
+		Entry("Sync", withCountingProcessor, common.UploadFormSync),
+		Entry("Async", withCountingAsyncProcessor, common.UploadFormAsync),
 	)
 
 	DescribeTable("Stream fail", func(processorFunc func(func()), uploadPath string) {
