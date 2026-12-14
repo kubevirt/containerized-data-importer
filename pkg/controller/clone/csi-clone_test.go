@@ -209,7 +209,7 @@ var _ = Describe("CSIClonePhase test", func() {
 			})
 
 			_, err := p.Reconcile(context.Background())
-			Expect(err).To(MatchError(lookupErr))
+			Expect(errors.Is(err, lookupErr)).To(BeTrue())
 			err = baseClient.Get(context.Background(), client.ObjectKeyFromObject(p.DesiredClaim), &corev1.PersistentVolumeClaim{})
 			Expect(k8serrors.IsNotFound(err)).To(BeTrue())
 

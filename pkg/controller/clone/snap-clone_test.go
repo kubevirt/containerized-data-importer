@@ -234,7 +234,7 @@ var _ = Describe("SnapshotClonePhase test", func() {
 			})
 
 			_, err := p.Reconcile(context.Background())
-			Expect(err).To(MatchError(lookupErr))
+			Expect(errors.Is(err, lookupErr)).To(BeTrue())
 			_, err = getDesiredClaim(p)
 			assertNotFound(err)
 
