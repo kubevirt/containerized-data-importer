@@ -1132,13 +1132,18 @@ var _ = Describe("ALL Operator tests", func() {
 				Expect(err).ToNot(HaveOccurred())
 
 				By("Ensuring this pod is the leader")
-				Eventually(func() (string, error) {
-					out, err := f.K8sClient.CoreV1().
-						Pods(f.CdiInstallNs).
-						GetLogs(pod.Name, &corev1.PodLogOptions{SinceTime: &metav1.Time{Time: CurrentSpecReport().StartTime}}).
-						DoRaw(context.Background())
-					return string(out), err
-				}, 2*time.Minute, time.Second).Should(ContainSubstring("successfully acquired lease"))
+				Eventually(func() ([]corev1.Event, error) {
+					events, err := f.K8sClient.CoreV1().Events(f.CdiInstallNs).List(context.TODO(), metav1.ListOptions{
+						FieldSelector: "reason=LeaderElection,involvedObject.name=" + common.CDIControllerLeaderElectionHelperName,
+					})
+					if err != nil {
+						return nil, err
+					}
+					return events.Items, nil
+				}, 2*time.Minute, time.Second).Should(ContainElement(SatisfyAll(
+					HaveField("LastTimestamp.Time", BeTemporally(">", CurrentSpecReport().StartTime)),
+					HaveField("Message", ContainSubstring(pod.Name)),
+				)))
 
 				waitCDI(f, cr, cdiPods)
 			})
