@@ -48,7 +48,7 @@ For CS9 cross builds, set `CDI_CENTOS_STREAM_VERSION=9` and omit
 ## Builder overrides and persistent state
 
 An explicit `BUILDER_IMAGE` overrides the default image for the selected stream.
-The wrappers check that its userspace version matches the selected stream.
+It must be a builder for that stream; the wrappers do not check it.
 
 CS9 and CS10 use separate persistent builder containers and volumes.
 If an existing Bazel server uses a different image from the requested builder,

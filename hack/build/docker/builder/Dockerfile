@@ -1,9 +1,15 @@
 # hack/build/bazel-build-builder.sh registers QEMU interpreters when building
 # for architectures other than the host architecture.
-FROM quay.io/centos/centos:stream10
+# CENTOS_STREAM_VERSION (9 or 10) is a mandatory build-arg that selects the base image.
+ARG CENTOS_STREAM_VERSION
+FROM quay.io/centos/centos:stream${CENTOS_STREAM_VERSION}
 LABEL maintainer="The KubeVirt Project <kubevirt-dev@googlegroups.com>"
 
+ARG CENTOS_STREAM_VERSION
 ARG ARCH
+
+# Fail early if the build-arg is missing or does not match the base image.
+RUN test -n "${CENTOS_STREAM_VERSION}" && . /etc/os-release && test "${VERSION_ID%%.*}" = "${CENTOS_STREAM_VERSION}"
 
 # Print each command to help diagnose package installation failures.
 RUN set -ex; \
@@ -49,7 +55,7 @@ ADD https://storage.googleapis.com/builddeps/swagger2markup-cli-1.3.3.jar /opt/s
 
 ENV JAVA_HOME=/usr/lib/jvm/java-21
 
-ENV GIMME_GO_VERSION=1.26.8 GOPATH="/go" GO111MODULE="on"
+ENV GIMME_GO_VERSION=1.26.11 GOPATH="/go" GO111MODULE="on"
 
 RUN mkdir -p /gimme && curl -sL https://raw.githubusercontent.com/travis-ci/gimme/master/gimme | HOME=/gimme bash >> /etc/profile.d/gimme.sh
 
@@ -79,8 +85,9 @@ RUN if test "${ARCH}" != "s390x"; then \
     fi
 
 
+# Enable s390x cross-compilation on the amd64 builder.
 RUN if test "$(sh /output-bazel-arch.sh)" = x86_64; then \
-      dnf install -y --setopt=install_weak_deps=False  --installroot /usr/s390x-linux-gnu/sys-root --forcearch s390x --releasever 10 \
+      dnf install -y --setopt=install_weak_deps=False  --installroot /usr/s390x-linux-gnu/sys-root --forcearch s390x --releasever "${CENTOS_STREAM_VERSION}" \
           glibc-devel \
           glibc-static && \
       dnf install -y epel-release && \
