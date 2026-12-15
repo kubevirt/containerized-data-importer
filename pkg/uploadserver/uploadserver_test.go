@@ -348,15 +348,13 @@ var _ = Describe("Upload server tests", func() {
 		Entry("Async", withAsyncProcessorSuccess, common.UploadFormAsync),
 	)
 
-	DescribeTable("Form request that is not multipart", func(withProcessor func(*bool, func()), path string) {
+	DescribeTable("Form request without a file", func(withProcessor func(*bool, func()), newRequest func(string) *http.Request, path string) {
 		var called bool
 		withProcessor(&called, func() {
 			server := newServer()
 
-			req, err := http.NewRequest(http.MethodPost, path, strings.NewReader("data"))
-			Expect(err).ToNot(HaveOccurred())
 			rr := httptest.NewRecorder()
-			server.ServeHTTP(rr, req)
+			server.ServeHTTP(rr, newRequest(path))
 			Expect(rr.Code).To(Equal(http.StatusBadRequest))
 			Expect(called).To(BeFalse(), "the request without a file must not reach the processor")
 
@@ -367,8 +365,10 @@ var _ = Describe("Upload server tests", func() {
 			Expect(called).To(BeTrue())
 		})
 	},
-		Entry("Sync", withCountingProcessor, common.UploadFormSync),
-		Entry("Async", withCountingAsyncProcessor, common.UploadFormAsync),
+		Entry("Sync, not multipart", withCountingProcessor, newNonMultipartRequest, common.UploadFormSync),
+		Entry("Async, not multipart", withCountingAsyncProcessor, newNonMultipartRequest, common.UploadFormAsync),
+		Entry("Sync, multipart without a file part", withCountingProcessor, newFormRequestWithoutFile, common.UploadFormSync),
+		Entry("Async, multipart without a file part", withCountingAsyncProcessor, newFormRequestWithoutFile, common.UploadFormAsync),
 	)
 
 	DescribeTable("Stream fail", func(processorFunc func(func()), uploadPath string) {
@@ -493,6 +493,24 @@ var _ = Describe("Clone processor tests", func() {
 		Expect(cleanedPath).To(Equal(dest))
 	})
 })
+
+func newNonMultipartRequest(path string) *http.Request {
+	req, err := http.NewRequest(http.MethodPost, path, strings.NewReader("data"))
+	Expect(err).ToNot(HaveOccurred())
+	return req
+}
+
+func newFormRequestWithoutFile(path string) *http.Request {
+	var b bytes.Buffer
+	w := multipart.NewWriter(&b)
+	Expect(w.WriteField("name", "myimage.img")).To(Succeed())
+	Expect(w.Close()).To(Succeed())
+
+	req, err := http.NewRequest(http.MethodPost, path, &b)
+	Expect(err).ToNot(HaveOccurred())
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	return req
+}
 
 func newFormRequest(path string) *http.Request {
 	var b bytes.Buffer
