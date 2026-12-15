@@ -274,6 +274,56 @@ var _ = Describe("Forklift populator tests", func() {
 			Expect(result.RequeueAfter).To(BeNumerically(">", 0))
 		})
 
+		It("Should delete the populator pod in the same reconcile that deletes the prime PVC", func() {
+			// CNV-103842: after the bind, the target PVC is complete and the
+			// prime PVC is Lost. reconcileCleanup deletes the prime, but the
+			// in-memory pvcPrime predates the deletion, so without a re-fetch
+			// the pod cleanup is skipped and nothing re-triggers the
+			// reconcile (no watch on the prime PVC), leaving the pod holding
+			// the prime's finalizer forever.
+			targetPvc := CreatePvcInStorageClass(targetPvcName, metav1.NamespaceDefault, &sc.Name, nil, nil, corev1.ClaimBound)
+			targetPvc.Spec.DataSourceRef = dataSourceRef
+			targetPvc.Annotations = map[string]string{AnnPodPhase: string(corev1.PodSucceeded)}
+			pvcPrime := getPVCPrime(targetPvc, make(map[string]string))
+			pvcPrime.Annotations = map[string]string{AnnPodPhase: string(corev1.PodSucceeded)}
+			pvcPrime.Status.Phase = corev1.ClaimLost
+			pv := &corev1.PersistentVolume{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "pv",
+				},
+				Spec: corev1.PersistentVolumeSpec{
+					ClaimRef: &corev1.ObjectReference{
+						Namespace: pvcPrime.Namespace,
+						Name:      pvcPrime.Name,
+					},
+				},
+			}
+			pvcPrime.Spec.VolumeName = pv.Name
+			populatorPod := getPopulatorPod(targetPvc, pvcPrime)
+			populatorPod.Status.Phase = corev1.PodSucceeded
+			populatorPod.Status.ContainerStatuses = []corev1.ContainerStatus{
+				{
+					RestartCount: 0,
+				},
+			}
+
+			By("Reconcile")
+			reconciler = createForkliftPopulatorReconciler(targetPvc, pvcPrime, pv, sc, populatorPod, ovirtCr)
+			_, err := reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: targetPvcName, Namespace: metav1.NamespaceDefault}})
+			Expect(err).To(Not(HaveOccurred()))
+
+			By("Checking the populator pod was deleted")
+			pod := &corev1.Pod{}
+			podKey := types.NamespacedName{Name: populatorPod.Name, Namespace: metav1.NamespaceDefault}
+			err = reconciler.client.Get(context.TODO(), podKey, pod)
+			if err == nil {
+				// If the pod still exists it must at least be terminating.
+				Expect(pod.DeletionTimestamp).ToNot(BeNil())
+			} else {
+				Expect(k8serrors.IsNotFound(err)).To(BeTrue())
+			}
+		})
+
 		It("Should fail on CR invalid CR kind", func() {
 			targetPvc := CreatePvcInStorageClass(targetPvcName, metav1.NamespaceDefault, &sc.Name, nil, nil, corev1.ClaimPending)
 			pvcPrime := getPVCPrime(targetPvc, nil)

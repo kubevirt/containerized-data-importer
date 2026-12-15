@@ -196,6 +196,21 @@ func (r *ForkliftPopulatorReconciler) reconcile(ctx context.Context, req reconci
 
 	if cc.IsPVCComplete(pvc) {
 		res, err = r.reconcileCleanup(pvcPrime)
+		// reconcileCleanup may have deleted the prime PVC above, but the
+		// in-memory pvcPrime predates that deletion, so its DeletionTimestamp
+		// is still unset and the pod cleanup below would be skipped until a
+		// later reconcile. Nothing watches the prime PVC, and after a
+		// successful bind the watched objects (target PVC, populator CR,
+		// pod) all go quiet, so that later reconcile may never fire —
+		// leaving the populate pod alive, holding the prime's
+		// pvc-protection finalizer and wedging it in Terminating/Lost.
+		// Re-fetch the prime so the teardown below runs in this pass.
+		if err == nil {
+			fresh, getErr := r.getPVCPrime(pvc)
+			if getErr == nil && fresh != nil {
+				pvcPrime = fresh
+			}
+		}
 	}
 
 	if pvcPrime.DeletionTimestamp != nil {
