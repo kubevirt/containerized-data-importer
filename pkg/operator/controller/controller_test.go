@@ -53,6 +53,7 @@ import (
 
 	"sigs.k8s.io/controller-runtime/pkg/cache"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 	fakeClient "sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
@@ -2331,12 +2332,44 @@ func doReconcileExpectDelete(args *args) {
 	Expect(errors.IsNotFound(err)).To(BeTrue())
 }
 
+// newTypedGVKInterceptor works around controller-runtime fake client clearing
+// TypeMeta on typed objects (controller-runtime#3229). The real client preserves
+// GVK from the API server response, so we restore it from the scheme to match
+// production behavior.
+func newTypedGVKInterceptor() interceptor.Funcs {
+	restoreGVK := func(obj client.Object) {
+		gvk, err := apiutil.GVKForObject(obj, scheme.Scheme)
+		if err != nil {
+			panic(fmt.Sprintf("failed to get GVK for %T: %v", obj, err))
+		}
+		obj.GetObjectKind().SetGroupVersionKind(gvk)
+	}
+	return interceptor.Funcs{
+		Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+			if err := c.Get(ctx, key, obj, opts...); err != nil {
+				return err
+			}
+			restoreGVK(obj)
+			return nil
+		},
+		Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
+			if err := c.Update(ctx, obj, opts...); err != nil {
+				return err
+			}
+			restoreGVK(obj)
+			return nil
+		},
+	}
+}
+
 func createClient(objs ...client.Object) client.Client {
 	var runtimeObjs []runtime.Object
 	for _, obj := range objs {
 		runtimeObjs = append(runtimeObjs, obj)
 	}
-	return fakeClient.NewClientBuilder().WithScheme(scheme.Scheme).WithRuntimeObjects(runtimeObjs...).Build()
+	return fakeClient.NewClientBuilder().WithScheme(scheme.Scheme).WithRuntimeObjects(runtimeObjs...).
+		WithInterceptorFuncs(newTypedGVKInterceptor()).
+		Build()
 }
 
 func newPrometheusRuleCRD() *extv1.CustomResourceDefinition {
