@@ -107,6 +107,7 @@ func (r *StorageProfileReconciler) reconcileStorageProfile(sc *storagev1.Storage
 	}
 	storageProfile.Status.CloneStrategy = r.reconcileCloneStrategy(sc, storageProfile.Spec.CloneStrategy, snapClass)
 	storageProfile.Status.DataImportCronSourceFormat = r.reconcileDataImportCronSourceFormat(sc, storageProfile.Spec.DataImportCronSourceFormat, snapClass)
+	storageProfile.Status.CloneSizing = r.reconcileCloneSizing(sc, storageProfile.Spec.CloneSizing)
 
 	// Reconcile StorageProfile annotations based on provisioner capabilities
 	r.reconcileMinimumSupportedPVCSize(sc, storageProfile)
@@ -308,6 +309,19 @@ func (r *StorageProfileReconciler) reconcileDataImportCronSourceFormat(sc *stora
 	}
 
 	return &format
+}
+
+func (r *StorageProfileReconciler) reconcileCloneSizing(sc *storagev1.StorageClass, desiredSizing *cdiv1.CDICloneSizing) *cdiv1.CDICloneSizing {
+	if desiredSizing != nil {
+		return desiredSizing
+	}
+
+	sizing := cdiv1.CloneSizingSource
+	if knownSizing, ok := storagecapabilities.GetAdvisedCloneSizing(sc); ok {
+		sizing = knownSizing
+	}
+
+	return &sizing
 }
 
 func (r *StorageProfileReconciler) reconcileMinimumSupportedPVCSize(sc *storagev1.StorageClass, sp *cdiv1.StorageProfile) {

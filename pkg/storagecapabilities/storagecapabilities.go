@@ -220,6 +220,14 @@ var CloneStrategyByProvisionerKey = map[string]cdiv1.CDICloneStrategy{
 	"blockvolume.csi.oraclecloud.com":          cdiv1.CloneStrategyCsiClone,
 }
 
+// CloneSizingByProvisionerKey defines the advised clone sizing for a provisioner
+// Certain storage provisioners clone into a larger volume faster than they expand the clone afterwards
+var CloneSizingByProvisionerKey = map[string]cdiv1.CDICloneSizing{
+	// linstor-csi grows the volume before placing additional replicas and resizes the filesystem on mount,
+	// while expanding a clone waits until every replica is in sync
+	"linstor.csi.linbit.com": cdiv1.CloneSizingTarget,
+}
+
 // MinimumSupportedPVCSizeByProvisionerKey defines the minimum supported PVC size for a provisioner
 var MinimumSupportedPVCSizeByProvisionerKey = map[string]string{
 	"pd.csi.storage.gke.io/hyperdisk": "4Gi",
@@ -350,6 +358,13 @@ func GetAdvisedCloneStrategy(sc *storagev1.StorageClass) (cdiv1.CDICloneStrategy
 	provisionerKey := storageProvisionerKey(sc)
 	strategy, found := CloneStrategyByProvisionerKey[provisionerKey]
 	return strategy, found
+}
+
+// GetAdvisedCloneSizing finds and returns the advised clone sizing
+func GetAdvisedCloneSizing(sc *storagev1.StorageClass) (cdiv1.CDICloneSizing, bool) {
+	provisionerKey := storageProvisionerKey(sc)
+	sizing, found := CloneSizingByProvisionerKey[provisionerKey]
+	return sizing, found
 }
 
 // GetMinimumSupportedPVCSize finds and returns the minimum supported PVC size

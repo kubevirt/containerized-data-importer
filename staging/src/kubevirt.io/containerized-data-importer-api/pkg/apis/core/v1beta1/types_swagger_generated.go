@@ -214,6 +214,7 @@ func (StorageProfileSpec) SwaggerDoc() map[string]string {
 		"claimPropertySets":          "ClaimPropertySets is a provided set of properties applicable to PVC\n+kubebuilder:validation:MaxItems=8",
 		"dataImportCronSourceFormat": "DataImportCronSourceFormat defines the format of the DataImportCron-created disk image sources",
 		"snapshotClass":              "SnapshotClass is optional specific VolumeSnapshotClass for CloneStrategySnapshot. If not set, a VolumeSnapshotClass is chosen according to the provisioner.",
+		"cloneSizing":                "CloneSizing controls the size requested for a snapshot or CSI clone into a larger target.\n\"source\" creates the clone at the source size and expands it afterwards; \"target\" requests the target size directly.\n\"target\" requires the provisioner to support cloning and restoring into a larger volume and growing the filesystem on mount.\nIf unset, CDI uses the recommended value for the provisioner, or \"source\" when no recommendation is available.",
 	}
 }
 
@@ -226,6 +227,7 @@ func (StorageProfileStatus) SwaggerDoc() map[string]string {
 		"claimPropertySets":          "ClaimPropertySets computed from the spec and detected in the system\n+kubebuilder:validation:MaxItems=8",
 		"dataImportCronSourceFormat": "DataImportCronSourceFormat defines the format of the DataImportCron-created disk image sources",
 		"snapshotClass":              "SnapshotClass is optional specific VolumeSnapshotClass for CloneStrategySnapshot. If not set, a VolumeSnapshotClass is chosen according to the provisioner.",
+		"cloneSizing":                "CloneSizing is the effective sizing policy for snapshot and CSI clones into a larger target.\nIt is computed from spec.cloneSizing or the provisioner's recommended value, falling back to \"source\".",
 		"conditions":                 "Conditions contains the current conditions observed for the StorageProfile",
 	}
 }

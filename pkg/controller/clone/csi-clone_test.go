@@ -18,20 +18,24 @@ package clone
 
 import (
 	"context"
+	"errors"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
 	corev1 "k8s.io/api/core/v1"
 	storagev1 "k8s.io/api/storage/v1"
+	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/tools/record"
+	"k8s.io/utils/ptr"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	cdiv1 "kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1beta1"
@@ -160,6 +164,59 @@ var _ = Describe("CSIClonePhase test", func() {
 				To(Equal(sourceClaim.Status.Capacity[corev1.ResourceStorage]))
 			Expect(pvc.Labels[p.OwnershipLabel]).To(Equal("uid"))
 			Expect(pvc.Labels[cc.LabelExcludeFromVeleroBackup]).To(Equal("true"))
+		})
+
+		DescribeTable("should size the clone according to the storage profile", func(sizing *cdiv1.CDICloneSizing, target, expected string) {
+			storageProfile := &cdiv1.StorageProfile{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: storageClassName,
+				},
+				Status: cdiv1.StorageProfileStatus{
+					CloneSizing: sizing,
+				},
+			}
+			p := createCSIClonePhase(sourceClaim, getStorageClass(), storageProfile)
+			p.DesiredClaim.Spec.Resources.Requests[corev1.ResourceStorage] = resource.MustParse(target)
+
+			_, err := p.Reconcile(context.Background())
+			Expect(err).ToNot(HaveOccurred())
+
+			pvc := getDesiredClaim(p)
+			Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse(expected)))
+		},
+			Entry("target sizing", ptr.To(cdiv1.CDICloneSizing("target")), "20Gi", "20Gi"),
+			Entry("source sizing", ptr.To(cdiv1.CDICloneSizing("source")), "20Gi", "10Gi"),
+			Entry("profile without sizing", nil, "20Gi", "10Gi"),
+			Entry("equal sizes", ptr.To(cdiv1.CloneSizingTarget), "10Gi", "10Gi"),
+			Entry("smaller target", ptr.To(cdiv1.CloneSizingTarget), "5Gi", "10Gi"),
+		)
+
+		It("should propagate storage profile lookup errors without creating a claim", func() {
+			storageProfile := &cdiv1.StorageProfile{
+				ObjectMeta: metav1.ObjectMeta{Name: storageClassName},
+				Status:     cdiv1.StorageProfileStatus{CloneSizing: ptr.To(cdiv1.CDICloneSizing("target"))},
+			}
+			p := createCSIClonePhase(sourceClaim, getStorageClass(), storageProfile)
+			baseClient := p.Client
+			lookupErr := errors.New("storage profile lookup failed")
+			p.Client = interceptor.NewClient(baseClient.(client.WithWatch), interceptor.Funcs{
+				Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+					if _, ok := obj.(*cdiv1.StorageProfile); ok {
+						return lookupErr
+					}
+					return c.Get(ctx, key, obj, opts...)
+				},
+			})
+
+			_, err := p.Reconcile(context.Background())
+			Expect(errors.Is(err, lookupErr)).To(BeTrue())
+			err = baseClient.Get(context.Background(), client.ObjectKeyFromObject(p.DesiredClaim), &corev1.PersistentVolumeClaim{})
+			Expect(k8serrors.IsNotFound(err)).To(BeTrue())
+
+			p.Client = baseClient
+			_, err = p.Reconcile(context.Background())
+			Expect(err).ToNot(HaveOccurred())
+			Expect(getDesiredClaim(p).Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse("20Gi")))
 		})
 
 		Context("with desired claim created", func() {

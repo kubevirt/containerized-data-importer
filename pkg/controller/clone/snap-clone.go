@@ -103,8 +103,12 @@ func (p *SnapshotClonePhase) createClaim(ctx context.Context, snapshot *snapshot
 	// 0 restore size is a special case, provisioners that do that seem to allow restoring to bigger pvcs
 	rs := snapshot.Status.RestoreSize
 	if !rs.IsZero() {
-		p.Log.V(3).Info("setting desired pvc request size to", "restoreSize", *rs)
-		claim.Spec.Resources.Requests[corev1.ResourceStorage] = *rs
+		requestSize, err := cloneRequestSize(ctx, p.Client, claim, *rs)
+		if err != nil {
+			return nil, err
+		}
+		p.Log.V(3).Info("setting desired pvc request size to", "restoreSize", requestSize)
+		claim.Spec.Resources.Requests[corev1.ResourceStorage] = requestSize
 	}
 
 	cc.AddAnnotation(claim, cc.AnnEventSourceKind, p.Owner.GetObjectKind().GroupVersionKind().Kind)

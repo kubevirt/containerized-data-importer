@@ -19397,6 +19397,13 @@ func schema_pkg_apis_core_v1beta1_StorageProfileSpec(ref common.ReferenceCallbac
 							Format:      "",
 						},
 					},
+					"cloneSizing": {
+						SchemaProps: spec.SchemaProps{
+							Description: "CloneSizing controls the size requested for a snapshot or CSI clone into a larger target. \"source\" creates the clone at the source size and expands it afterwards; \"target\" requests the target size directly. \"target\" requires the provisioner to support cloning and restoring into a larger volume and growing the filesystem on mount. If unset, CDI uses the recommended value for the provisioner, or \"source\" when no recommendation is available.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
 				},
 			},
 		},
@@ -19457,6 +19464,13 @@ func schema_pkg_apis_core_v1beta1_StorageProfileStatus(ref common.ReferenceCallb
 					"snapshotClass": {
 						SchemaProps: spec.SchemaProps{
 							Description: "SnapshotClass is optional specific VolumeSnapshotClass for CloneStrategySnapshot. If not set, a VolumeSnapshotClass is chosen according to the provisioner.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"cloneSizing": {
+						SchemaProps: spec.SchemaProps{
+							Description: "CloneSizing is the effective sizing policy for snapshot and CSI clones into a larger target. It is computed from spec.cloneSizing or the provisioner's recommended value, falling back to \"source\".",
 							Type:        []string{"string"},
 							Format:      "",
 						},
