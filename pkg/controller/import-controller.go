@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"path"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -60,6 +61,10 @@ const (
 	// secretExtraHeadersVolumeName is the format string that specifies where extra HTTP header secrets will be mounted
 	secretExtraHeadersVolumeName = "cdi-secret-extra-headers-vol-%d"
 )
+
+var boundConditionReasonOverrides = []string{
+	common.AwaitingVDDK,
+}
 
 // ImportReconciler members
 type ImportReconciler struct {
@@ -214,8 +219,10 @@ func (r *ImportReconciler) Reconcile(_ context.Context, req reconcile.Request) (
 
 	// only want to update bound condition for relevant type
 	if checkPVC(pvc, cc.AnnEndpoint, log) || checkPVC(pvc, cc.AnnSource, log) {
-		if err := cc.UpdatePVCBoundConditionFromEvents(pvc, r.client, log); err != nil {
-			return reconcile.Result{}, err
+		if overridden := slices.Contains(boundConditionReasonOverrides, pvc.GetAnnotations()[cc.AnnBoundConditionReason]); !overridden {
+			if err := cc.UpdatePVCBoundConditionFromEvents(pvc, r.client, log); err != nil {
+				return reconcile.Result{}, err
+			}
 		}
 	}
 

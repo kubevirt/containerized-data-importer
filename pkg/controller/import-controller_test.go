@@ -1286,6 +1286,75 @@ var _ = Describe("Update PVC from POD", func() {
 		Expect(resPvc.GetAnnotations()[cc.AnnBoundConditionMessage]).To(Equal(eventBasedBoundMessage))
 		Expect(resPvc.GetAnnotations()[cc.AnnBoundConditionReason]).To(Equal(eventBasedBoundReason))
 	})
+
+	It("Should not overwrite AwaitingVDDK bound condition with event-based condition", func() {
+		vddkMessage := fmt.Sprintf("waiting for %s configmap or %s annotation for VDDK image", common.VddkConfigMap, cc.AnnVddkInitImageURL)
+		pvc := cc.CreatePvcInStorageClass("testPvc1", "default", &testStorageClass, map[string]string{
+			cc.AnnEndpoint:              testEndPoint,
+			cc.AnnSource:                cc.SourceVDDK,
+			cc.AnnImportPod:             "importer-testPvc1",
+			cc.AnnBoundCondition:        "false",
+			cc.AnnBoundConditionMessage: vddkMessage,
+			cc.AnnBoundConditionReason:  common.AwaitingVDDK,
+		}, nil, corev1.ClaimPending)
+
+		pvcEvent := &corev1.Event{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "testPvc1-event",
+				Namespace: "default",
+			},
+			InvolvedObject: corev1.ObjectReference{
+				Name: pvc.Name,
+				UID:  pvc.UID,
+			},
+			Message:             "waiting for first consumer to be created before binding",
+			LastTimestamp:       metav1.Now(),
+			Type:                corev1.EventTypeNormal,
+			Reason:              "WaitForFirstConsumer",
+			ReportingController: "persistentvolume-controller",
+		}
+
+		s := scheme.Scheme
+		_ = cdiv1.AddToScheme(s)
+		objs := []runtime.Object{pvc, pvcEvent, cc.MakeEmptyCDICR()}
+		cdiConfig := cc.MakeEmptyCDIConfigSpec(common.ConfigName)
+		cdiConfig.Status = cdiv1.CDIConfigStatus{ScratchSpaceStorageClass: testStorageClass}
+		objs = append(objs, cdiConfig)
+
+		cl := fake.NewClientBuilder().
+			WithScheme(s).
+			WithRuntimeObjects(objs...).
+			WithIndex(&corev1.Event{}, "involvedObject.name", func(obj client.Object) []string {
+				return []string{obj.(*corev1.Event).InvolvedObject.Name}
+			}).
+			WithIndex(&corev1.Event{}, "involvedObject.uid", func(obj client.Object) []string {
+				return []string{string(obj.(*corev1.Event).InvolvedObject.UID)}
+			}).
+			Build()
+
+		reconciler = &ImportReconciler{
+			client:              cl,
+			uncachedClient:      cl,
+			scheme:              s,
+			log:                 importLog,
+			recorder:            record.NewFakeRecorder(10),
+			featureGates:        featuregates.NewFeatureGates(cl),
+			serverCertGenerator: &generatortest.CertGenerator{},
+			installerLabels: map[string]string{
+				common.AppKubernetesPartOfLabel:  "testing",
+				common.AppKubernetesVersionLabel: "v0.0.0-tests",
+			},
+		}
+
+		_, err := reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: "testPvc1", Namespace: "default"}})
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("waiting for"))
+
+		resPvc := &corev1.PersistentVolumeClaim{}
+		Expect(reconciler.client.Get(context.TODO(), types.NamespacedName{Name: "testPvc1", Namespace: "default"}, resPvc)).To(Succeed())
+		Expect(resPvc.GetAnnotations()[cc.AnnBoundConditionReason]).To(Equal(common.AwaitingVDDK))
+		Expect(resPvc.GetAnnotations()[cc.AnnBoundConditionMessage]).To(Equal(vddkMessage))
+	})
 })
 
 var _ = Describe("Create Importer Pod", func() {
