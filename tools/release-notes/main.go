@@ -5,9 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/go-git/go-git/v5"
@@ -250,33 +248,21 @@ func (r *ReleaseData) getCommitsInRange() ([]*object.Commit, error) {
 }
 
 func (r *ReleaseData) extractPRNumbers(commits []*object.Commit) []int {
-	// Try multiple regex patterns to catch different merge commit formats
-	patterns := []*regexp.Regexp{
-		regexp.MustCompile(`Merge pull request #(\d+)`), // GitHub merge
-		regexp.MustCompile(`\(#(\d+)\)`),                // Squash merge format
-		regexp.MustCompile(`#(\d+)`),                    // Any mention of PR number
-	}
-
 	var prNumbers []int
 	seen := make(map[int]bool)
 
 	for _, commit := range commits {
-		message := commit.Message
-		if strings.TrimSpace(message) == "" {
+		prs, _, err := r.githubClient.PullRequests.ListPullRequestsWithCommit(
+			context.Background(), r.org, r.repo, commit.Hash.String(), &github.ListOptions{PerPage: 1})
+		if err != nil {
+			log.Printf("Warning: Failed to look up PRs for commit %s: %v", commit.Hash.String()[:8], err)
 			continue
 		}
 
-		for _, pattern := range patterns {
-			matches := pattern.FindAllStringSubmatch(message, -1)
-			for _, match := range matches {
-				if len(match) > 1 {
-					prNum, err := strconv.Atoi(match[1])
-					if err == nil && !seen[prNum] {
-						prNumbers = append(prNumbers, prNum)
-						seen[prNum] = true
-						break // Found a PR number, move to next commit
-					}
-				}
+		for _, pr := range prs {
+			if pr.Number != nil && pr.MergedAt != nil && !seen[*pr.Number] {
+				prNumbers = append(prNumbers, *pr.Number)
+				seen[*pr.Number] = true
 			}
 		}
 	}
