@@ -164,9 +164,18 @@ if [ -z "$(${CDI_CRI} ps --format '{{.Names}}' | grep ${BAZEL_BUILDER_SERVER})" 
 fi
 
 echo "Starting bazel server"
+# In a git worktree .git is a file pointing outside the tree, so git fails in the
+# builder: resolve the version here and pass it in.
+GIT_ENV=""
+if [ -f "${CDI_DIR}/.git" ]; then
+    source "${script_dir}"/version.sh
+    cdi::version::get_version_vars
+    GIT_ENV="-e CDI_GIT_COMMIT=${CDI_GIT_COMMIT-} -e CDI_GIT_TREE_STATE=${CDI_GIT_TREE_STATE-} -e CDI_GIT_VERSION=${CDI_GIT_VERSION-}"
+fi
+
 # Run the command
 test -t 1 && USE_TTY="-it"
-${CDI_CRI} exec ${USE_TTY} -e "CDI_CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION}" ${BAZEL_BUILDER_SERVER} /entrypoint-bazel.sh "$@"
+${CDI_CRI} exec ${USE_TTY} ${GIT_ENV} -e "CDI_CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION}" ${BAZEL_BUILDER_SERVER} /entrypoint-bazel.sh "$@"
 
 # Copy the whole containerized-data-importer data out to get generated sources and formatting changes
 _rsync \
