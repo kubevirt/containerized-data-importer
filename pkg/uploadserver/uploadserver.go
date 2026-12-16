@@ -347,6 +347,17 @@ func (app *uploadServerApp) validateShouldHandleRequest(w http.ResponseWriter, r
 	return true
 }
 
+// rejectUpload answers a request whose body could not be read with
+// 400 Bad Request and releases the upload slot taken by
+// validateShouldHandleRequest, so that the client can try again.
+func (app *uploadServerApp) rejectUpload(w http.ResponseWriter, err error) {
+	klog.Errorf("Rejecting upload request: %v", err)
+	app.mutex.Lock()
+	app.uploading = false
+	app.mutex.Unlock()
+	w.WriteHeader(http.StatusBadRequest)
+}
+
 func (app *uploadServerApp) uploadHandlerAsync(irc imageReadCloser) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodHead {
@@ -364,7 +375,8 @@ func (app *uploadServerApp) uploadHandlerAsync(irc imageReadCloser) http.Handler
 
 		readCloser, err := irc(r)
 		if err != nil {
-			w.WriteHeader(http.StatusBadRequest)
+			app.rejectUpload(w, err)
+			return
 		}
 
 		processor, err := uploadProcessorFuncAsync(readCloser, app.config.Destination, app.config.ImageSize, app.config.FilesystemOverhead, app.config.Preallocation, cdiContentType)
@@ -413,7 +425,8 @@ func (app *uploadServerApp) processUpload(irc imageReadCloser, w http.ResponseWr
 
 	readCloser, err := irc(r)
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		app.rejectUpload(w, err)
+		return
 	}
 
 	preallocationApplied, err := uploadProcessorFunc(readCloser, app.config.Destination, app.config.ImageSize, app.config.FilesystemOverhead, app.config.Preallocation, cdiContentType, dvContentType)
