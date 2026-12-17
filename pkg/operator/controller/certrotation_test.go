@@ -3,6 +3,7 @@ package controller
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -14,6 +15,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/kubernetes/fake"
 	"k8s.io/client-go/testing"
@@ -289,6 +291,74 @@ var _ = Describe("Cert rotation tests", func() {
 			Expect(uploadServerCAConfig2).To(Equal(scc))
 			Expect(uploadClientCAConfig2).To(Equal(scc))
 			Expect(uploadClientConfig2).To(Equal(scc3))
+		})
+	})
+
+	Context("with update conflicts", func() {
+		It("should return error on signer conflict instead of nil CA", func() {
+			k8sClient := fake.NewSimpleClientset()
+			cm := newCertManagerForTest(k8sClient, namespace)
+
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			Expect(cm.(*noInformerStartCertManager).Start(ctx)).To(Succeed())
+
+			populateClientAndStoreWithSecrets(k8sClient, cm.(*noInformerStartCertManager), namespace)
+			syncStoreWithClientCalls(k8sClient, cm.(*noInformerStartCertManager), namespace)
+			certs := cert.CreateCertificateDefinitions(&cert.FactoryArgs{Namespace: namespace})
+			Expect(cm.Sync(certs)).To(Succeed())
+
+			// Inject a conflict on secret updates, skipping the first per signer
+			// (ensureCertConfig) to target the EnsureSigningCertKeyPair Update
+			conflictErr := errors.NewConflict(schema.GroupResource{Group: "", Resource: "secrets"}, "", fmt.Errorf("the object has been modified"))
+			updateCount := 0
+			k8sClient.Fake.PrependReactor("update", "secrets", func(action testing.Action) (handled bool, obj runtime.Object, err error) {
+				updateCount++
+				// First update is ensureCertConfig, let it through
+				if updateCount == 1 {
+					return false, nil, nil
+				}
+				// Second update is EnsureSigningCertKeyPair, return conflict
+				return true, nil, conflictErr
+			})
+
+			// Force cert rotation by changing config
+			certs = cert.CreateCertificateDefinitions(&cert.FactoryArgs{
+				Namespace:         namespace,
+				SignerDuration:    pt(50 * time.Hour),
+				SignerRenewBefore: pt(25 * time.Hour),
+			})
+			err := cm.Sync(certs)
+			Expect(err).To(MatchError(errors.IsConflict, "IsConflict"))
+		})
+
+		It("should return error on configmap CA bundle conflict instead of nil certs", func() {
+			k8sClient := fake.NewSimpleClientset()
+			cm := newCertManagerForTest(k8sClient, namespace)
+
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			Expect(cm.(*noInformerStartCertManager).Start(ctx)).To(Succeed())
+
+			populateClientAndStoreWithSecrets(k8sClient, cm.(*noInformerStartCertManager), namespace)
+			syncStoreWithClientCalls(k8sClient, cm.(*noInformerStartCertManager), namespace)
+			certs := cert.CreateCertificateDefinitions(&cert.FactoryArgs{Namespace: namespace})
+			Expect(cm.Sync(certs)).To(Succeed())
+
+			// Inject a conflict error only on configmap updates
+			conflictErr := errors.NewConflict(schema.GroupResource{Group: "", Resource: "configmaps"}, "", fmt.Errorf("the object has been modified"))
+			k8sClient.Fake.PrependReactor("update", "configmaps", func(action testing.Action) (handled bool, obj runtime.Object, err error) {
+				return true, nil, conflictErr
+			})
+
+			// Force CA bundle update by changing signer config
+			certs = cert.CreateCertificateDefinitions(&cert.FactoryArgs{
+				Namespace:         namespace,
+				SignerDuration:    pt(50 * time.Hour),
+				SignerRenewBefore: pt(25 * time.Hour),
+			})
+			err := cm.Sync(certs)
+			Expect(err).To(MatchError(errors.IsConflict, "IsConflict"))
 		})
 	})
 })

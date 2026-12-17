@@ -31,6 +31,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apiserver/pkg/authentication/user"
 	"k8s.io/client-go/kubernetes"
 	listerscorev1 "k8s.io/client-go/listers/core/v1"
@@ -244,6 +245,9 @@ func (cm *certManager) ensureSigner(cd cdicerts.CertificateDefinition) (*crypto.
 	if err != nil {
 		return nil, err
 	}
+	if ca == nil {
+		return nil, errors.NewConflict(schema.GroupResource{Group: "", Resource: "secrets"}, cd.SignerSecret.Name, fmt.Errorf("signer not updated, will retry"))
+	}
 
 	return ca, nil
 }
@@ -266,6 +270,9 @@ func (cm *certManager) ensureCertBundle(cd cdicerts.CertificateDefinition, ca *c
 	certs, err := br.EnsureConfigMapCABundle(context.TODO(), ca, fmt.Sprintf("%s/%s", cd.SignerSecret.Namespace, cd.SignerSecret.Name))
 	if err != nil {
 		return nil, err
+	}
+	if certs == nil {
+		return nil, errors.NewConflict(schema.GroupResource{Group: "", Resource: "configmaps"}, configMap.Name, fmt.Errorf("CA bundle not updated, will retry"))
 	}
 
 	return certs, nil
@@ -321,8 +328,12 @@ func (cm *certManager) ensureTarget(cd cdicerts.CertificateDefinition, ca *crypt
 		EventRecorder: cm.eventRecorder,
 	}
 
-	if _, err := tr.EnsureTargetCertKeyPair(context.TODO(), ca, bundle); err != nil {
+	targetSecret, err := tr.EnsureTargetCertKeyPair(context.TODO(), ca, bundle)
+	if err != nil {
 		return err
+	}
+	if targetSecret == nil {
+		return errors.NewConflict(schema.GroupResource{Group: "", Resource: "secrets"}, cd.TargetSecret.Name, fmt.Errorf("target cert not updated, will retry"))
 	}
 
 	return nil
