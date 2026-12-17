@@ -51,7 +51,6 @@ import (
 func addReconcileCallbacks(r *ReconcileCDI) {
 	r.reconciler.AddCallback(&appsv1.Deployment{}, reconcileDeleteControllerDeployment)
 	r.reconciler.AddCallback(&appsv1.Deployment{}, reconcileUpdateControllerDeploymentSelector)
-	r.reconciler.AddCallback(&corev1.ServiceAccount{}, reconcileSCC)
 	r.reconciler.AddCallback(&appsv1.Deployment{}, reconcileCreatePrometheusInfra)
 	r.reconciler.AddCallback(&appsv1.Deployment{}, reconcileRemainingRelationshipLabels)
 	r.reconciler.AddCallback(&appsv1.Deployment{}, reconcileDeleteDeprecatedResources)
@@ -226,32 +225,6 @@ func reconcileVolumePopulators(args *callbacks.ReconcileCallbackArgs) error {
 
 	if updated {
 		args.Recorder.Event(cr, corev1.EventTypeNormal, createResourceSuccess, "Successfully ensured volume populators exist")
-	}
-
-	return nil
-}
-
-func reconcileSCC(args *callbacks.ReconcileCallbackArgs) error {
-	switch args.State {
-	case callbacks.ReconcileStatePreCreate, callbacks.ReconcileStatePostRead:
-	default:
-		return nil
-	}
-
-	sa := args.DesiredObject.(*corev1.ServiceAccount)
-	if sa.Name != common.ControllerServiceAccountName {
-		return nil
-	}
-
-	cr := args.Resource.(runtime.Object)
-	updated, err := ensureSCCExists(context.TODO(), args.Logger, args.Client, args.Namespace, common.ControllerServiceAccountName, common.CronJobServiceAccountName)
-	if err != nil {
-		args.Recorder.Event(cr, corev1.EventTypeWarning, createResourceFailed, fmt.Sprintf("Failed to ensure SecurityContextConstraint exists, %v", err))
-		return err
-	}
-
-	if updated {
-		args.Recorder.Event(cr, corev1.EventTypeNormal, createResourceSuccess, "Successfully ensured SecurityContextConstraint exists")
 	}
 
 	return nil

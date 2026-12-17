@@ -22,7 +22,6 @@ import (
 	"reflect"
 
 	routev1 "github.com/openshift/api/route/v1"
-	secv1 "github.com/openshift/api/security/v1"
 
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -119,11 +118,6 @@ func reconcileRemainingRelationshipLabels(args *callbacks.ReconcileCallbackArgs)
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      uploadProxyRouteName,
 				Namespace: namespace,
-			},
-		},
-		&secv1.SecurityContextConstraints{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: sccName,
 			},
 		},
 	}

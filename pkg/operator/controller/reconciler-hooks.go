@@ -38,10 +38,6 @@ func (r *ReconcileCDI) watch() error {
 	if err := r.watchPopulators(); err != nil {
 		return err
 	}
-
-	if err := r.watchSecurityContextConstraints(); err != nil {
-		return err
-	}
 	return nil
 }
 

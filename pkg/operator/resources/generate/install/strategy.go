@@ -10,7 +10,6 @@ import (
 
 	"github.com/ghodss/yaml"
 	"github.com/go-logr/logr"
-	secv1 "github.com/openshift/api/security/v1"
 
 	admissionregistrationv1 "k8s.io/api/admissionregistration/v1"
 	appsv1 "k8s.io/api/apps/v1"
@@ -44,7 +43,6 @@ type Strategy struct {
 	mutatingWebhookConfigurations   []*admissionregistrationv1.MutatingWebhookConfiguration
 	apiServices                     []*apiregistrationv1.APIService
 	certificateSecrets              []*corev1.Secret
-	sccs                            []*secv1.SecurityContextConstraints
 	configMaps                      []*corev1.ConfigMap
 	cdi                             []*cdiv1.CDI //nolint:unused // TODO: check if need to remove this field
 }
@@ -135,11 +133,6 @@ func (ins *Strategy) APIServices() []*apiregistrationv1.APIService {
 // CertificateSecrets returns list of Certificate Secrets
 func (ins *Strategy) CertificateSecrets() []*corev1.Secret {
 	return ins.certificateSecrets
-}
-
-// SCCs returns list of Security Context COnstraints
-func (ins *Strategy) SCCs() []*secv1.SecurityContextConstraints {
-	return ins.sccs
 }
 
 // ConfigMaps returns list of Config Maps
@@ -267,10 +260,6 @@ func dumpInstallStrategy(strategy *Strategy) (string, error) {
 	}
 
 	err = dumpSlice(strategy.daemonSets, writer)
-	if err != nil {
-		return "", err
-	}
-	err = dumpSlice(strategy.sccs, writer)
 	if err != nil {
 		return "", err
 	}
