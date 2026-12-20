@@ -607,18 +607,32 @@ func (r *PvcCloneReconciler) detectCloneSize(syncState *dvSyncState) (bool, erro
 // getSizeFromAnnotations checks the source PVC's annotations and returns the requested size if it has already been obtained
 func getSizeFromAnnotations(sourcePvc *corev1.PersistentVolumeClaim) (int64, bool) {
 	virtualImageSize, available := sourcePvc.Annotations[AnnVirtualImageSize]
-	if available {
-		sourceCapacity, available := sourcePvc.Annotations[AnnSourceCapacity]
-		currCapacity := sourcePvc.Status.Capacity
-		// Checks if the original PVC's capacity has changed
-		if available && currCapacity.Storage().Cmp(resource.MustParse(sourceCapacity)) == 0 {
-			// Parse the raw string containing the image size into a 64-bit int
-			imgSizeInt, _ := strconv.ParseInt(virtualImageSize, 10, 64)
-			return imgSizeInt, true
-		}
+	if !available {
+		return 0, false
 	}
 
-	return 0, false
+	sourceCapacity, available := sourcePvc.Annotations[AnnSourceCapacity]
+	if !available {
+		return 0, false
+	}
+
+	recordedCapacity, err := resource.ParseQuantity(sourceCapacity)
+	if err != nil {
+		return 0, false
+	}
+
+	// Checks if the original PVC's capacity has changed
+	if sourcePvc.Status.Capacity.Storage().Cmp(recordedCapacity) != 0 {
+		return 0, false
+	}
+
+	// Parse the raw string containing the image size into a 64-bit int
+	imgSizeInt, err := strconv.ParseInt(virtualImageSize, 10, 64)
+	if err != nil {
+		return 0, false
+	}
+
+	return imgSizeInt, true
 }
 
 // getSizeFromPod attempts to get the image size from a pod that directly obtains said value from the source PVC

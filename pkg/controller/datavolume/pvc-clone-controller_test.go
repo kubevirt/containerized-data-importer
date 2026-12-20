@@ -1080,6 +1080,57 @@ var _ = Describe("All DataVolume Tests", func() {
 			Expect(targetSizeInt64).To(Equal(expectedSizeInt64))
 		})
 
+		DescribeTable("Should ignore unparseable source PVC size annotations and detect the size from the pod",
+			func(virtualImageSize, sourceCapacity string) {
+				dv := newCloneDataVolumeWithEmptyStorage("test-dv", "default")
+				cloneStrategy := cdiv1.CloneStrategyHostAssisted
+				storageProfile := createStorageProfileWithCloneStrategy(scName, []cdiv1.ClaimPropertySet{
+					{AccessModes: accessMode, VolumeMode: &BlockMode}}, &cloneStrategy)
+
+				// Prepare the source PVC with unparseable annotations
+				pvc := CreatePvcInStorageClass("test", metav1.NamespaceDefault, &scName, annKubevirt, nil, corev1.ClaimBound)
+				pvc.Annotations[AnnVirtualImageSize] = virtualImageSize
+				pvc.Annotations[AnnSourceCapacity] = sourceCapacity
+				reconciler := createCloneReconciler(dv, pvc, storageProfile, sc)
+
+				// Prepare the size-detection Pod with the required information
+				pod := reconciler.makeSizeDetectionPodSpec(pvc, dv)
+				pod.Status.Phase = corev1.PodSucceeded
+				pod.Status.ContainerStatuses = []corev1.ContainerStatus{
+					{
+						State: corev1.ContainerState{
+							Terminated: &corev1.ContainerStateTerminated{
+								ExitCode: 0,
+								Message:  "100", // Mock value
+							},
+						},
+					},
+				}
+				err := reconciler.client.Create(context.TODO(), pod)
+				Expect(err).ToNot(HaveOccurred())
+
+				// Get the expected value
+				pvcSpec, err := renderPvcSpec(reconciler.client, reconciler.recorder, reconciler.log, dv, nil)
+				Expect(err).ToNot(HaveOccurred())
+
+				targetPvc := createTargetPvc(pvcSpec)
+				expectedSize, err := InflateSizeWithOverhead(context.TODO(), reconciler.client, int64(100), &targetPvc.Spec)
+				Expect(err).ToNot(HaveOccurred())
+				expectedSizeInt64, _ := expectedSize.AsInt64()
+
+				// Checks
+				syncState := syncState(dv, targetPvc, &targetPvc.Spec)
+				done, err := reconciler.detectCloneSize(syncState)
+				Expect(err).ToNot(HaveOccurred())
+				Expect(done).To(BeTrue())
+				targetSize := targetPvc.Spec.Resources.Requests.Storage()
+				targetSizeInt64, _ := targetSize.AsInt64()
+				Expect(targetSizeInt64).To(Equal(expectedSizeInt64))
+			},
+			Entry("with a non-numeric virtual image size", "not-a-number", "1G"),
+			Entry("with a non-numeric source capacity", "100", "not-a-quantity"),
+		)
+
 		DescribeTable("Should automatically collect the clone size from the source PVC's spec",
 			func(cloneStrategy cdiv1.CDICloneStrategy, volumeMode corev1.PersistentVolumeMode) {
 				dv := newCloneDataVolumeWithEmptyStorage("test-dv", "default")
