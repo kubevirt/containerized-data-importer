@@ -1,0 +1,19 @@
+# See the OWNERS docs at https://go.k8s.io/owners
+
+aliases:
+  approvers:
+      - aglitke
+      - awels
+      - mhenriks
+      - akalenyu
+  code-reviewers:
+      - aglitke
+      - awels
+      - mhenriks
+      - maya-r
+      - akalenyu
+      - arnongilboa
+      - ShellyKa13
+      - alromeros
+      - Acedus
+      - davmarro

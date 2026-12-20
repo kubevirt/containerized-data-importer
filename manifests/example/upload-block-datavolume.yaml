@@ -1,0 +1,12 @@
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: upload-block-datavolume
+spec:
+  source:
+      upload: {}
+  storage:
+    volumeMode: Block
+    resources:
+      requests:
+        storage: 500Mi

@@ -1,0 +1,7 @@
+go 1.26.0
+
+use (
+	.
+
+	./staging/src/kubevirt.io/containerized-data-importer-api
+)
