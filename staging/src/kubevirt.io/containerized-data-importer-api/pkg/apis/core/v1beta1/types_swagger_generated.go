@@ -4,21 +4,20 @@ package v1beta1
 
 func (DataVolume) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":       "DataVolume is an abstraction on top of PersistentVolumeClaims to allow easy population of those PersistentVolumeClaims with relation to VirtualMachines\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion\n+kubebuilder:resource:shortName=dv;dvs,categories=all\n+kubebuilder:subresource:status\n+kubebuilder:printcolumn:name=\"Phase\",type=\"string\",JSONPath=\".status.phase\",description=\"The phase the data volume is in\"\n+kubebuilder:printcolumn:name=\"Progress\",type=\"string\",JSONPath=\".status.progress\",description=\"Transfer progress in percentage if known, N/A otherwise\"\n+kubebuilder:printcolumn:name=\"Restarts\",type=\"integer\",JSONPath=\".status.restartCount\",description=\"The number of times the transfer has been restarted.\"\n+kubebuilder:printcolumn:name=\"Age\",type=\"date\",JSONPath=\".metadata.creationTimestamp\"",
-		"status": "+optional",
+		"": "DataVolume is an abstraction on top of PersistentVolumeClaims to allow easy population of those PersistentVolumeClaims with relation to VirtualMachines",
 	}
 }
 
 func (DataVolumeSpec) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":                   "DataVolumeSpec defines the DataVolume type specification",
-		"source":             "Source is the src of the data for the requested DataVolume\n+optional",
-		"sourceRef":          "SourceRef is an indirect reference to the source of data for the requested DataVolume\n+optional",
+		"source":             "Source is the src of the data for the requested DataVolume",
+		"sourceRef":          "SourceRef is an indirect reference to the source of data for the requested DataVolume",
 		"pvc":                "PVC is the PVC specification",
 		"storage":            "Storage is the requested storage specification",
 		"priorityClassName":  "PriorityClassName for Importer, Cloner and Uploader pod",
-		"serviceAccountName": "ServiceAccountName for Importer and Uploader pod\n+optional",
-		"contentType":        "DataVolumeContentType options: \"kubevirt\", \"archive\"\n+kubebuilder:validation:Enum=\"kubevirt\";\"archive\"",
+		"serviceAccountName": "ServiceAccountName for Importer and Uploader pod",
+		"contentType":        "DataVolumeContentType options: \"kubevirt\", \"archive\"",
 		"checkpoints":        "Checkpoints is a list of DataVolumeCheckpoints, representing stages in a multistage import.",
 		"finalCheckpoint":    "FinalCheckpoint indicates whether the current DataVolumeCheckpoint is the final checkpoint.",
 		"preallocation":      "Preallocation controls whether storage for DataVolumes should be allocated in advance.",
@@ -28,14 +27,14 @@ func (DataVolumeSpec) SwaggerDoc() map[string]string {
 func (StorageSpec) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":                 "StorageSpec defines the Storage type specification",
-		"accessModes":      "AccessModes contains the desired access modes the volume should have.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1\n+optional",
-		"selector":         "A label query over volumes to consider for binding.\n+optional",
-		"resources":        "Resources represents the minimum resources the volume should have.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources\n+optional",
-		"volumeName":       "VolumeName is the binding reference to the PersistentVolume backing this claim.\n+optional",
-		"storageClassName": "Name of the StorageClass required by the claim.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1\n+optional",
-		"volumeMode":       "volumeMode defines what type of volume is required by the claim.\nValue of Filesystem is implied when not included in claim spec.\n+optional",
-		"dataSource":       "This field can be used to specify either: * An existing VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot) * An existing PVC (PersistentVolumeClaim) * An existing custom resource that implements data population (Alpha) In order to use custom resource types that implement data population, the AnyVolumeDataSource feature gate must be enabled. If the provisioner or an external controller can support the specified data source, it will create a new volume based on the contents of the specified data source.\nIf the AnyVolumeDataSource feature gate is enabled, this field will always have the same contents as the DataSourceRef field.\n+optional",
-		"dataSourceRef":    "Specifies the object from which to populate the volume with data, if a non-empty volume is desired. This may be any local object from a non-empty API group (non core object) or a PersistentVolumeClaim object. When this field is specified, volume binding will only succeed if the type of the specified object matches some installed volume populator or dynamic provisioner.\nThis field will replace the functionality of the DataSource field and as such if both fields are non-empty, they must have the same value. For backwards compatibility, both fields (DataSource and DataSourceRef) will be set to the same value automatically if one of them is empty and the other is non-empty.\nThere are two important differences between DataSource and DataSourceRef:\n* While DataSource only allows two specific types of objects, DataSourceRef allows any non-core object, as well as PersistentVolumeClaim objects.\n* While DataSource ignores disallowed values (dropping them), DataSourceRef preserves all values, and generates an error if a disallowed value is specified.\n(Beta) Using this field requires the AnyVolumeDataSource feature gate to be enabled.\n+optional",
+		"accessModes":      "AccessModes contains the desired access modes the volume should have.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1",
+		"selector":         "A label query over volumes to consider for binding.",
+		"resources":        "Resources represents the minimum resources the volume should have.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
+		"volumeName":       "VolumeName is the binding reference to the PersistentVolume backing this claim.",
+		"storageClassName": "Name of the StorageClass required by the claim.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1",
+		"volumeMode":       "volumeMode defines what type of volume is required by the claim.\nValue of Filesystem is implied when not included in claim spec.",
+		"dataSource":       "This field can be used to specify either: * An existing VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot) * An existing PVC (PersistentVolumeClaim) * An existing custom resource that implements data population (Alpha) In order to use custom resource types that implement data population, the AnyVolumeDataSource feature gate must be enabled. If the provisioner or an external controller can support the specified data source, it will create a new volume based on the contents of the specified data source.\nIf the AnyVolumeDataSource feature gate is enabled, this field will always have the same contents as the DataSourceRef field.",
+		"dataSourceRef":    "Specifies the object from which to populate the volume with data, if a non-empty volume is desired. This may be any local object from a non-empty API group (non core object) or a PersistentVolumeClaim object. When this field is specified, volume binding will only succeed if the type of the specified object matches some installed volume populator or dynamic provisioner.\nThis field will replace the functionality of the DataSource field and as such if both fields are non-empty, they must have the same value. For backwards compatibility, both fields (DataSource and DataSourceRef) will be set to the same value automatically if one of them is empty and the other is non-empty.\nThere are two important differences between DataSource and DataSourceRef:\n* While DataSource only allows two specific types of objects, DataSourceRef allows any non-core object, as well as PersistentVolumeClaim objects.\n* While DataSource ignores disallowed values (dropping them), DataSourceRef preserves all values, and generates an error if a disallowed value is specified.\n(Beta) Using this field requires the AnyVolumeDataSource feature gate to be enabled.",
 	}
 }
 
@@ -94,7 +93,7 @@ func (DataVolumeSourceS3) SwaggerDoc() map[string]string {
 		"":              "DataVolumeSourceS3 provides the parameters to create a Data Volume from an S3 source",
 		"url":           "URL is the url of the S3 source",
 		"secretRef":     "SecretRef provides the secret reference needed to access the S3 source",
-		"certConfigMap": "CertConfigMap is a configmap reference, containing a Certificate Authority(CA) public key, and a base64 encoded pem certificate\n+optional",
+		"certConfigMap": "CertConfigMap is a configmap reference, containing a Certificate Authority(CA) public key, and a base64 encoded pem certificate",
 	}
 }
 
@@ -109,13 +108,13 @@ func (DataVolumeSourceGCS) SwaggerDoc() map[string]string {
 func (DataVolumeSourceRegistry) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":              "DataVolumeSourceRegistry provides the parameters to create a Data Volume from an registry source",
-		"url":           "URL is the url of the registry source (starting with the scheme: docker, oci-archive)\n+optional",
-		"imageStream":   "ImageStream is the name of image stream for import\n+optional",
-		"pullMethod":    "PullMethod can be either \"pod\" (default import), or \"node\" (node docker cache based import)\n+optional",
-		"secretRef":     "SecretRef provides the secret reference needed to access the Registry source\n+optional",
-		"certConfigMap": "CertConfigMap provides a reference to the Registry certs\n+optional",
-		"platform":      "Platform describes the minimum runtime requirements of the image\n+optional",
-		"layer":         "Layer selects a single OCI artifact layer to import as the disk image, not supported with the node pull method.\nOnly KubeVirt artifacts are currently supported, of artifact type application/vnd.kubevirt.virtualmachine.v1\nor application/vnd.kubevirt.virtualmachinetemplate.v1\n+optional",
+		"url":           "URL is the url of the registry source (starting with the scheme: docker, oci-archive)",
+		"imageStream":   "ImageStream is the name of image stream for import",
+		"pullMethod":    "PullMethod can be either \"pod\" (default import), or \"node\" (node docker cache based import)",
+		"secretRef":     "SecretRef provides the secret reference needed to access the Registry source",
+		"certConfigMap": "CertConfigMap provides a reference to the Registry certs",
+		"platform":      "Platform describes the minimum runtime requirements of the image",
+		"layer":         "Layer selects a single OCI artifact layer to import as the disk image, not supported with the node pull method.\nOnly KubeVirt artifacts are currently supported, of artifact type application/vnd.kubevirt.virtualmachine.v1\nor application/vnd.kubevirt.virtualmachinetemplate.v1",
 	}
 }
 
@@ -128,7 +127,7 @@ func (LayerSelector) SwaggerDoc() map[string]string {
 
 func (PlatformOptions) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"architecture": "Architecture specifies the image target CPU architecture\n+optional",
+		"architecture": "Architecture specifies the image target CPU architecture",
 	}
 }
 
@@ -136,12 +135,12 @@ func (DataVolumeSourceHTTP) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":                   "DataVolumeSourceHTTP can be either an http or https endpoint, with an optional basic auth user name and password, and an optional configmap containing additional CAs",
 		"url":                "URL is the URL of the http(s) endpoint",
-		"secretRef":          "SecretRef A Secret reference, the secret should contain accessKeyId (user name) base64 encoded, and secretKey (password) also base64 encoded\n+optional",
-		"certConfigMap":      "CertConfigMap is a configmap reference, containing a Certificate Authority(CA) public key, and a base64 encoded pem certificate\n+optional",
-		"extraHeaders":       "ExtraHeaders is a list of strings containing extra headers to include with HTTP transfer requests\n+optional",
-		"secretExtraHeaders": "SecretExtraHeaders is a list of Secret references, each containing an extra HTTP header that may include sensitive information\n+optional",
-		"checksum":           "Checksum is the expected checksum of the file. Format: \"algorithm:hash\", e.g., \"sha256:1234abcd...\" or \"md5:5678efgh...\"\nSupported algorithms: md5, sha1, sha256, sha512\nIf specified, the importer will verify the downloaded content matches this checksum\n+optional",
-		"insecureSkipVerify": "InsecureSkipVerify is a flag to skip certificate verification for the HTTP endpoint\n+optional",
+		"secretRef":          "SecretRef A Secret reference, the secret should contain accessKeyId (user name) base64 encoded, and secretKey (password) also base64 encoded",
+		"certConfigMap":      "CertConfigMap is a configmap reference, containing a Certificate Authority(CA) public key, and a base64 encoded pem certificate",
+		"extraHeaders":       "ExtraHeaders is a list of strings containing extra headers to include with HTTP transfer requests",
+		"secretExtraHeaders": "SecretExtraHeaders is a list of Secret references, each containing an extra HTTP header that may include sensitive information",
+		"checksum":           "Checksum is the expected checksum of the file. Format: \"algorithm:hash\", e.g., \"sha256:1234abcd...\" or \"md5:5678efgh...\"\nSupported algorithms: md5, sha1, sha256, sha512\nIf specified, the importer will verify the downloaded content matches this checksum",
+		"insecureSkipVerify": "InsecureSkipVerify is a flag to skip certificate verification for the HTTP endpoint",
 	}
 }
 
@@ -164,7 +163,7 @@ func (DataVolumeSourceVDDK) SwaggerDoc() map[string]string {
 		"backingFile":   "BackingFile is the path to the virtual hard disk to migrate from vCenter/ESXi",
 		"thumbprint":    "Thumbprint is the certificate thumbprint of the vCenter or ESXi host",
 		"secretRef":     "SecretRef provides a reference to a secret containing the username and password needed to access the vCenter or ESXi host",
-		"certConfigMap": "CertConfigMap provides a reference to a ConfigMap containing the certificate authority (CA) certificate for the vCenter or ESXi host\n+optional",
+		"certConfigMap": "CertConfigMap provides a reference to a ConfigMap containing the certificate authority (CA) certificate for the vCenter or ESXi host",
 		"initImageURL":  "InitImageURL is an optional URL to an image containing an extracted VDDK library, overrides v2v-vmware config map",
 		"extraArgs":     "ExtraArgs is a reference to a ConfigMap containing extra arguments to pass directly to the VDDK library",
 	}
@@ -174,7 +173,7 @@ func (DataVolumeSourceRef) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":          "DataVolumeSourceRef defines an indirect reference to the source of data for the DataVolume",
 		"kind":      "The kind of the source reference, currently only \"DataSource\" is supported",
-		"namespace": "The namespace of the source reference, defaults to the DataVolume namespace\n+optional",
+		"namespace": "The namespace of the source reference, defaults to the DataVolume namespace",
 		"name":      "The name of the source reference",
 	}
 }
@@ -190,7 +189,7 @@ func (DataVolumeStatus) SwaggerDoc() map[string]string {
 
 func (DataVolumeList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "DataVolumeList provides the needed parameters to do request a list of Data Volumes from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "DataVolumeList provides the needed parameters to do request a list of Data Volumes from the system",
 		"items": "Items provides a list of DataVolumes",
 	}
 }
@@ -203,7 +202,7 @@ func (DataVolumeCondition) SwaggerDoc() map[string]string {
 
 func (StorageProfile) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"": "StorageProfile provides a CDI specific recommendation for storage parameters\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion\n+kubebuilder:resource:scope=Cluster\n+kubebuilder:subresource:status",
+		"": "StorageProfile provides a CDI specific recommendation for storage parameters",
 	}
 }
 
@@ -211,7 +210,7 @@ func (StorageProfileSpec) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":                           "StorageProfileSpec defines specification for StorageProfile",
 		"cloneStrategy":              "CloneStrategy defines the preferred method for performing a CDI clone",
-		"claimPropertySets":          "ClaimPropertySets is a provided set of properties applicable to PVC\n+kubebuilder:validation:MaxItems=8",
+		"claimPropertySets":          "ClaimPropertySets is a provided set of properties applicable to PVC",
 		"dataImportCronSourceFormat": "DataImportCronSourceFormat defines the format of the DataImportCron-created disk image sources",
 		"snapshotClass":              "SnapshotClass is optional specific VolumeSnapshotClass for CloneStrategySnapshot. If not set, a VolumeSnapshotClass is chosen according to the provisioner.",
 	}
@@ -223,7 +222,7 @@ func (StorageProfileStatus) SwaggerDoc() map[string]string {
 		"storageClass":               "The StorageClass name for which capabilities are defined",
 		"provisioner":                "The Storage class provisioner plugin name",
 		"cloneStrategy":              "CloneStrategy defines the preferred method for performing a CDI clone",
-		"claimPropertySets":          "ClaimPropertySets computed from the spec and detected in the system\n+kubebuilder:validation:MaxItems=8",
+		"claimPropertySets":          "ClaimPropertySets computed from the spec and detected in the system",
 		"dataImportCronSourceFormat": "DataImportCronSourceFormat defines the format of the DataImportCron-created disk image sources",
 		"snapshotClass":              "SnapshotClass is optional specific VolumeSnapshotClass for CloneStrategySnapshot. If not set, a VolumeSnapshotClass is chosen according to the provisioner.",
 		"conditions":                 "Conditions contains the current conditions observed for the StorageProfile",
@@ -239,21 +238,21 @@ func (StorageProfileCondition) SwaggerDoc() map[string]string {
 func (ClaimPropertySet) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":            "ClaimPropertySet is a set of properties applicable to PVC",
-		"accessModes": "AccessModes contains the desired access modes the volume should have.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1\n+kubebuilder:validation:MaxItems=4\n+kubebuilder:validation:XValidation:rule=\"self.all(am, am in ['ReadWriteOnce', 'ReadOnlyMany', 'ReadWriteMany', 'ReadWriteOncePod'])\", message=\"Illegal AccessMode\"",
-		"volumeMode":  "VolumeMode defines what type of volume is required by the claim.\nValue of Filesystem is implied when not included in claim spec.\n+kubebuilder:validation:Enum=\"Block\";\"Filesystem\"",
+		"accessModes": "AccessModes contains the desired access modes the volume should have.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1",
+		"volumeMode":  "VolumeMode defines what type of volume is required by the claim.\nValue of Filesystem is implied when not included in claim spec.",
 	}
 }
 
 func (StorageProfileList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "StorageProfileList provides the needed parameters to request a list of StorageProfile from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "StorageProfileList provides the needed parameters to request a list of StorageProfile from the system",
 		"items": "Items provides a list of StorageProfile",
 	}
 }
 
 func (DataSource) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"": "DataSource references an import/clone source for a DataVolume\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion\n+kubebuilder:resource:shortName=das,categories=all",
+		"": "DataSource references an import/clone source for a DataVolume",
 	}
 }
 
@@ -266,10 +265,7 @@ func (DataSourceSpec) SwaggerDoc() map[string]string {
 
 func (DataSourceSource) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":           "DataSourceSource represents the source for our DataSource",
-		"pvc":        "+optional",
-		"snapshot":   "+optional",
-		"dataSource": "+optional",
+		"": "DataSourceSource represents the source for our DataSource",
 	}
 }
 
@@ -294,14 +290,14 @@ func (ConditionState) SwaggerDoc() map[string]string {
 
 func (DataSourceList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "DataSourceList provides the needed parameters to do request a list of Data Sources from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "DataSourceList provides the needed parameters to do request a list of Data Sources from the system",
 		"items": "Items provides a list of DataSources",
 	}
 }
 
 func (DataImportCron) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"": "DataImportCron defines a cron job for recurring polling/importing disk images as PVCs into a golden image namespace\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion\n+kubebuilder:resource:shortName=dic;dics,categories=all\n+kubebuilder:printcolumn:name=\"Format\",type=\"string\",JSONPath=\".status.sourceFormat\",description=\"The format in which created sources are saved\"",
+		"": "DataImportCron defines a cron job for recurring polling/importing disk images as PVCs into a golden image namespace",
 	}
 }
 
@@ -310,11 +306,11 @@ func (DataImportCronSpec) SwaggerDoc() map[string]string {
 		"":                   "DataImportCronSpec defines specification for DataImportCron",
 		"template":           "Template specifies template for the DVs to be created",
 		"schedule":           "Schedule specifies in cron format when and how often to look for new imports",
-		"garbageCollect":     "GarbageCollect specifies whether old PVCs should be cleaned up after a new PVC is imported.\nOptions are currently \"Outdated\" and \"Never\", defaults to \"Outdated\".\n+optional",
-		"importsToKeep":      "Number of import PVCs to keep when garbage collecting. Default is 3.\n+optional",
+		"garbageCollect":     "GarbageCollect specifies whether old PVCs should be cleaned up after a new PVC is imported.\nOptions are currently \"Outdated\" and \"Never\", defaults to \"Outdated\".",
+		"importsToKeep":      "Number of import PVCs to keep when garbage collecting. Default is 3.",
 		"managedDataSource":  "ManagedDataSource specifies the name of the corresponding DataSource this cron will manage.\nDataSource has to be in the same namespace.",
-		"retentionPolicy":    "RetentionPolicy specifies whether the created DataVolumes and DataSources are retained when their DataImportCron is deleted. Default is RetainAll.\n+optional",
-		"serviceAccountName": "ServiceAccountName is the name of the ServiceAccount for creating DataVolumes.\n+optional\n+kubebuilder:validation:MinLength=1",
+		"retentionPolicy":    "RetentionPolicy specifies whether the created DataVolumes and DataSources are retained when their DataImportCron is deleted. Default is RetainAll.",
+		"serviceAccountName": "ServiceAccountName is the name of the ServiceAccount for creating DataVolumes.",
 	}
 }
 
@@ -345,15 +341,14 @@ func (DataImportCronCondition) SwaggerDoc() map[string]string {
 
 func (DataImportCronList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "DataImportCronList provides the needed parameters to do request a list of DataImportCrons from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "DataImportCronList provides the needed parameters to do request a list of DataImportCrons from the system",
 		"items": "Items provides a list of DataImportCrons",
 	}
 }
 
 func (VolumeImportSource) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":       "VolumeImportSource works as a specification to populate PersistentVolumeClaims with data\nimported from an HTTP/S3/Registry/Blank/ImageIO/VDDK source\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion",
-		"status": "+optional",
+		"": "VolumeImportSource works as a specification to populate PersistentVolumeClaims with data\nimported from an HTTP/S3/Registry/Blank/ImageIO/VDDK source",
 	}
 }
 
@@ -383,15 +378,14 @@ func (VolumeImportSourceStatus) SwaggerDoc() map[string]string {
 
 func (VolumeImportSourceList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "VolumeImportSourceList provides the needed parameters to do request a list of Import Sources from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "VolumeImportSourceList provides the needed parameters to do request a list of Import Sources from the system",
 		"items": "Items provides a list of DataSources",
 	}
 }
 
 func (VolumeUploadSource) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":       "VolumeUploadSource is a specification to populate PersistentVolumeClaims with upload data\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion",
-		"status": "+optional",
+		"": "VolumeUploadSource is a specification to populate PersistentVolumeClaims with upload data",
 	}
 }
 
@@ -411,14 +405,14 @@ func (VolumeUploadSourceStatus) SwaggerDoc() map[string]string {
 
 func (VolumeUploadSourceList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "VolumeUploadSourceList provides the needed parameters to do request a list of Upload Sources from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "VolumeUploadSourceList provides the needed parameters to do request a list of Upload Sources from the system",
 		"items": "Items provides a list of DataSources",
 	}
 }
 
 func (VolumeCloneSource) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"": "VolumeCloneSource refers to a PVC/VolumeSnapshot of any storageclass/volumemode\nto be used as the source of a new PVC\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion",
+		"": "VolumeCloneSource refers to a PVC/VolumeSnapshot of any storageclass/volumemode\nto be used as the source of a new PVC",
 	}
 }
 
@@ -426,22 +420,21 @@ func (VolumeCloneSourceSpec) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":                  "VolumeCloneSourceSpec defines the Spec field for VolumeCloneSource",
 		"source":            "Source is the src of the data to be cloned to the target PVC",
-		"preallocation":     "Preallocation controls whether storage for the target PVC should be allocated in advance.\n+optional",
-		"priorityClassName": "PriorityClassName is the priorityclass for the claim\n+optional",
+		"preallocation":     "Preallocation controls whether storage for the target PVC should be allocated in advance.",
+		"priorityClassName": "PriorityClassName is the priorityclass for the claim",
 	}
 }
 
 func (VolumeCloneSourceList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "VolumeCloneSourceList provides the needed parameters to do request a list of VolumeCloneSources from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "VolumeCloneSourceList provides the needed parameters to do request a list of VolumeCloneSources from the system",
 		"items": "Items provides a list of DataSources",
 	}
 }
 
 func (CDI) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":       "CDI is the CDI Operator CRD\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion\n+kubebuilder:resource:shortName=cdi;cdis,scope=Cluster\n+kubebuilder:printcolumn:name=\"Age\",type=\"date\",JSONPath=\".metadata.creationTimestamp\"\n+kubebuilder:printcolumn:name=\"Phase\",type=\"string\",JSONPath=\".status.phase\"",
-		"status": "+optional",
+		"": "CDI is the CDI Operator CRD",
 	}
 }
 
@@ -465,11 +458,11 @@ func (CDICertConfig) SwaggerDoc() map[string]string {
 func (CDISpec) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":                      "CDISpec defines our specification for the CDI installation",
-		"imagePullPolicy":       "+kubebuilder:validation:Enum=Always;IfNotPresent;Never\nPullPolicy describes a policy for if/when to pull a container image",
-		"uninstallStrategy":     "+kubebuilder:validation:Enum=RemoveWorkloads;BlockUninstallIfWorkloadsExist\nCDIUninstallStrategy defines the state to leave CDI on uninstall",
+		"imagePullPolicy":       "PullPolicy describes a policy for if/when to pull a container image",
+		"uninstallStrategy":     "CDIUninstallStrategy defines the state to leave CDI on uninstall",
 		"infra":                 "Selectors and tolerations that should apply to cdi infrastructure components",
 		"workload":              "Restrict on which nodes CDI workload pods will be scheduled",
-		"cloneStrategyOverride": "Clone strategy override: should we use a host-assisted copy even if snapshots are available?\n+kubebuilder:validation:Enum=\"copy\";\"snapshot\";\"csi-clone\"",
+		"cloneStrategyOverride": "Clone strategy override: should we use a host-assisted copy even if snapshots are available?",
 		"config":                "CDIConfig at CDI level",
 		"certConfig":            "certificate configuration",
 		"priorityClass":         "PriorityClass of the CDI control plane",
@@ -487,9 +480,8 @@ func (ComponentConfig) SwaggerDoc() map[string]string {
 
 func (CustomizeComponents) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":        "CustomizeComponents defines patches for components deployed by the CDI operator.",
-		"patches": "+listType=atomic",
-		"flags":   "Configure the value used for deployment and daemonset resources",
+		"":      "CustomizeComponents defines patches for components deployed by the CDI operator.",
+		"flags": "Configure the value used for deployment and daemonset resources",
 	}
 }
 
@@ -501,9 +493,7 @@ func (Flags) SwaggerDoc() map[string]string {
 
 func (CustomizeComponentsPatch) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":             "CustomizeComponentsPatch defines a patch for some resource.",
-		"resourceName": "+kubebuilder:validation:MinLength=1",
-		"resourceType": "+kubebuilder:validation:MinLength=1",
+		"": "CustomizeComponentsPatch defines a patch for some resource.",
 	}
 }
 
@@ -515,14 +505,14 @@ func (CDIStatus) SwaggerDoc() map[string]string {
 
 func (CDIList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "CDIList provides the needed parameters to do request a list of CDIs from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "CDIList provides the needed parameters to do request a list of CDIs from the system",
 		"items": "Items provides a list of CDIs",
 	}
 }
 
 func (CDIConfig) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"": "CDIConfig provides a user configuration for CDI\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:storageversion\n+kubebuilder:resource:scope=Cluster",
+		"": "CDIConfig provides a user configuration for CDI",
 	}
 }
 
@@ -538,17 +528,17 @@ func (CDIConfigSpec) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":                         "CDIConfigSpec defines specification for user configuration",
 		"uploadProxyURLOverride":   "Override the URL used when uploading to a DataVolume",
-		"importProxy":              "ImportProxy contains importer pod proxy configuration.\n+optional",
+		"importProxy":              "ImportProxy contains importer pod proxy configuration.",
 		"scratchSpaceStorageClass": "Override the storage class to used for scratch space during transfer operations. The scratch space storage class is determined in the following order: 1. value of scratchSpaceStorageClass, if that doesn't exist, use the default storage class, if there is no default storage class, use the storage class of the DataVolume, if no storage class specified, use no storage class for scratch space",
 		"podResourceRequirements":  "ResourceRequirements describes the compute resource requirements.",
 		"featureGates":             "FeatureGates are a list of specific enabled feature gates",
-		"webhookPvcRendering":      "WebhookPvcRendering controls whether the PVC mutating webhook that completes\nPVC specs from StorageProfiles is enabled or disabled\nAllowed values are \"Enabled\" (default) and \"Disabled\"\n+optional",
+		"webhookPvcRendering":      "WebhookPvcRendering controls whether the PVC mutating webhook that completes\nPVC specs from StorageProfiles is enabled or disabled\nAllowed values are \"Enabled\" (default) and \"Disabled\"",
 		"filesystemOverhead":       "FilesystemOverhead describes the space reserved for overhead when using Filesystem volumes. A value is between 0 and 1, if not defined it is 0.06 (6% overhead)",
 		"preallocation":            "Preallocation controls whether storage for DataVolumes should be allocated in advance.",
 		"insecureRegistries":       "InsecureRegistries is a list of TLS disabled registries",
 		"tlsSecurityProfile":       "TLSSecurityProfile is used by operators to apply cluster-wide TLS security settings to operands.",
 		"imagePullSecrets":         "The imagePullSecrets used to pull the container images",
-		"logVerbosity":             "LogVerbosity overrides the default verbosity level used to initialize loggers\n+optional",
+		"logVerbosity":             "LogVerbosity overrides the default verbosity level used to initialize loggers",
 	}
 }
 
@@ -557,7 +547,7 @@ func (CDIConfigStatus) SwaggerDoc() map[string]string {
 		"":                               "CDIConfigStatus provides the most recently observed status of the CDI Config resource",
 		"uploadProxyURL":                 "The calculated upload proxy URL",
 		"uploadProxyCA":                  "UploadProxyCA is the certificate authority of the upload proxy",
-		"importProxy":                    "ImportProxy contains importer pod proxy configuration.\n+optional",
+		"importProxy":                    "ImportProxy contains importer pod proxy configuration.",
 		"scratchSpaceStorageClass":       "The calculated storage class to be used for scratch space",
 		"defaultPodResourceRequirements": "ResourceRequirements describes the compute resource requirements.",
 		"filesystemOverhead":             "FilesystemOverhead describes the space reserved for overhead when using Filesystem volumes. A percentage value is between 0 and 1",
@@ -568,7 +558,7 @@ func (CDIConfigStatus) SwaggerDoc() map[string]string {
 
 func (CDIConfigList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "CDIConfigList provides the needed parameters to do request a list of CDIConfigs from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "CDIConfigList provides the needed parameters to do request a list of CDIConfigs from the system",
 		"items": "Items provides a list of CDIConfigs",
 	}
 }
@@ -576,9 +566,9 @@ func (CDIConfigList) SwaggerDoc() map[string]string {
 func (ImportProxy) SwaggerDoc() map[string]string {
 	return map[string]string{
 		"":               "ImportProxy provides the information on how to configure the importer pod proxy.",
-		"HTTPProxy":      "HTTPProxy is the URL http://<username>:<pswd>@<ip>:<port> of the import proxy for HTTP requests.  Empty means unset and will not result in the import pod env var.\n+optional",
-		"HTTPSProxy":     "HTTPSProxy is the URL https://<username>:<pswd>@<ip>:<port> of the import proxy for HTTPS requests.  Empty means unset and will not result in the import pod env var.\n+optional",
-		"noProxy":        "NoProxy is a comma-separated list of hostnames and/or CIDRs for which the proxy should not be used. Empty means unset and will not result in the import pod env var.\n+optional",
+		"HTTPProxy":      "HTTPProxy is the URL http://<username>:<pswd>@<ip>:<port> of the import proxy for HTTP requests.  Empty means unset and will not result in the import pod env var.",
+		"HTTPSProxy":     "HTTPSProxy is the URL https://<username>:<pswd>@<ip>:<port> of the import proxy for HTTPS requests.  Empty means unset and will not result in the import pod env var.",
+		"noProxy":        "NoProxy is a comma-separated list of hostnames and/or CIDRs for which the proxy should not be used. Empty means unset and will not result in the import pod env var.",
 		"trustedCAProxy": "TrustedCAProxy is the name of a ConfigMap in the cdi namespace that contains a user-provided trusted certificate authority (CA) bundle.\nThe TrustedCAProxy ConfigMap is consumed by the DataImportCron controller for creating cronjobs, and by the import controller referring a copy of the ConfigMap in the import namespace.\nHere is an example of the ConfigMap (in yaml):\n\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: my-ca-proxy-cm\n  namespace: cdi\ndata:\n  ca.pem: |",
 	}
 }

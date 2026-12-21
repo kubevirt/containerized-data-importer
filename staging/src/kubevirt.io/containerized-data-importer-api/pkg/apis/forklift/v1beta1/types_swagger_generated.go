@@ -4,8 +4,7 @@ package v1beta1
 
 func (OvirtVolumePopulator) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":       "OvirtVolumePopulator is the CR used to populator a volume from an oVirt disk\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+k8s:openapi-gen=true\n+kubebuilder:resource:shortName={ovvp,ovvps}",
-		"status": "+optional",
+		"": "OvirtVolumePopulator is the CR used to populator a volume from an oVirt disk",
 	}
 }
 
@@ -18,21 +17,19 @@ func (OvirtVolumePopulatorSpec) SwaggerDoc() map[string]string {
 
 func (OvirtVolumePopulatorStatus) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":         "OvirtVolumePopulatorStatus is the status of the OvirtVolumePopulator CR",
-		"progress": "+optional",
+		"": "OvirtVolumePopulatorStatus is the status of the OvirtVolumePopulator CR",
 	}
 }
 
 func (OvirtVolumePopulatorList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"": "OvirtVolumePopulatorList contains a list of OvirtVolumePopulators\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"": "OvirtVolumePopulatorList contains a list of OvirtVolumePopulators",
 	}
 }
 
 func (OpenstackVolumePopulator) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":       "OpenstackVolumePopulator is the CR used to populator a volume from an Openstack image\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+k8s:openapi-gen=true\n+kubebuilder:resource:shortName={osvp,osvps}",
-		"status": "+optional",
+		"": "OpenstackVolumePopulator is the CR used to populator a volume from an Openstack image",
 	}
 }
 
@@ -45,13 +42,12 @@ func (OpenstackVolumePopulatorSpec) SwaggerDoc() map[string]string {
 
 func (OpenstackVolumePopulatorStatus) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":         "OpenstackVolumePopulatorStatus is the status of the OpenstackVolumePopulator CR",
-		"progress": "+optional",
+		"": "OpenstackVolumePopulatorStatus is the status of the OpenstackVolumePopulator CR",
 	}
 }
 
 func (OpenstackVolumePopulatorList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"": "OpenstackVolumePopulatorList contains a list of OpenstackVolumePopulators\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"": "OpenstackVolumePopulatorList contains a list of OpenstackVolumePopulators",
 	}
 }

@@ -4,7 +4,7 @@ package v1beta1
 
 func (UploadTokenRequest) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":       "UploadTokenRequest is the CR used to initiate a CDI upload\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":       "UploadTokenRequest is the CR used to initiate a CDI upload",
 		"spec":   "Spec contains the parameters of the request",
 		"status": "Status contains the status of the request",
 	}
@@ -26,7 +26,7 @@ func (UploadTokenRequestStatus) SwaggerDoc() map[string]string {
 
 func (UploadTokenRequestList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "UploadTokenRequestList contains a list of UploadTokenRequests\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "UploadTokenRequestList contains a list of UploadTokenRequests",
 		"items": "Items contains a list of UploadTokenRequests",
 	}
 }

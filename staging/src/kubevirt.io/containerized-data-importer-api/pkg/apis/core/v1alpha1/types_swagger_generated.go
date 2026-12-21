@@ -4,14 +4,13 @@ package v1alpha1
 
 func (CDI) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":       "CDI is the CDI Operator CRD\n+genclient\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object\n+kubebuilder:object:root=true\n+kubebuilder:resource:shortName=cdi;cdis,scope=Cluster\n+kubebuilder:printcolumn:name=\"Age\",type=\"date\",JSONPath=\".metadata.creationTimestamp\"\n+kubebuilder:printcolumn:name=\"Phase\",type=\"string\",JSONPath=\".status.phase\"",
-		"status": "+optional",
+		"": "CDI is the CDI Operator CRD",
 	}
 }
 
 func (CDIList) SwaggerDoc() map[string]string {
 	return map[string]string{
-		"":      "CDIList provides the needed parameters to do request a list of CDIs from the system\n+k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object",
+		"":      "CDIList provides the needed parameters to do request a list of CDIs from the system",
 		"items": "Items provides a list of CDIs",
 	}
 }
