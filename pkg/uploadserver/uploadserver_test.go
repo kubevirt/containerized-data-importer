@@ -130,6 +130,20 @@ func withProcessorSuccess(f func()) {
 	replaceProcessorFunc(saveProcessorSuccess, f)
 }
 
+func withCountingProcessor(called *bool, f func()) {
+	replaceProcessorFunc(func(stream io.ReadCloser, dest, imageSize string, filesystemOverhead float64, preallocation bool, contentType string, dvContentType cdiv1.DataVolumeContentType) (bool, error) {
+		*called = true
+		return saveProcessorSuccess(stream, dest, imageSize, filesystemOverhead, preallocation, contentType, dvContentType)
+	}, f)
+}
+
+func withCountingAsyncProcessor(called *bool, f func()) {
+	replaceAsyncProcessorFunc(func(stream io.ReadCloser, dest, imageSize string, filesystemOverhead float64, preallocation bool, contentType string) (*importer.DataProcessor, error) {
+		*called = true
+		return saveAsyncProcessorSuccess(stream, dest, imageSize, filesystemOverhead, preallocation, contentType)
+	}, f)
+}
+
 func withProcessorFailure(f func()) {
 	replaceProcessorFunc(saveProcessorFailure, f)
 }
@@ -334,6 +348,29 @@ var _ = Describe("Upload server tests", func() {
 		Entry("Async", withAsyncProcessorSuccess, common.UploadFormAsync),
 	)
 
+	DescribeTable("Form request without a file", func(withProcessor func(*bool, func()), newRequest func(string) *http.Request, path string) {
+		var called bool
+		withProcessor(&called, func() {
+			server := newServer()
+
+			rr := httptest.NewRecorder()
+			server.ServeHTTP(rr, newRequest(path))
+			Expect(rr.Code).To(Equal(http.StatusBadRequest))
+			Expect(called).To(BeFalse(), "the request without a file must not reach the processor")
+
+			// The rejected request must not block the next upload.
+			rr = httptest.NewRecorder()
+			server.ServeHTTP(rr, newFormRequest(path))
+			Expect(rr.Code).To(Equal(http.StatusOK))
+			Expect(called).To(BeTrue())
+		})
+	},
+		Entry("Sync, not multipart", withCountingProcessor, newNonMultipartRequest, common.UploadFormSync),
+		Entry("Async, not multipart", withCountingAsyncProcessor, newNonMultipartRequest, common.UploadFormAsync),
+		Entry("Sync, multipart without a file part", withCountingProcessor, newFormRequestWithoutFile, common.UploadFormSync),
+		Entry("Async, multipart without a file part", withCountingAsyncProcessor, newFormRequestWithoutFile, common.UploadFormAsync),
+	)
+
 	DescribeTable("Stream fail", func(processorFunc func(func()), uploadPath string) {
 		processorFunc(func() {
 			req, err := http.NewRequest(http.MethodPost, uploadPath, strings.NewReader("data"))
@@ -456,6 +493,24 @@ var _ = Describe("Clone processor tests", func() {
 		Expect(cleanedPath).To(Equal(dest))
 	})
 })
+
+func newNonMultipartRequest(path string) *http.Request {
+	req, err := http.NewRequest(http.MethodPost, path, strings.NewReader("data"))
+	Expect(err).ToNot(HaveOccurred())
+	return req
+}
+
+func newFormRequestWithoutFile(path string) *http.Request {
+	var b bytes.Buffer
+	w := multipart.NewWriter(&b)
+	Expect(w.WriteField("name", "myimage.img")).To(Succeed())
+	Expect(w.Close()).To(Succeed())
+
+	req, err := http.NewRequest(http.MethodPost, path, &b)
+	Expect(err).ToNot(HaveOccurred())
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	return req
+}
 
 func newFormRequest(path string) *http.Request {
 	var b bytes.Buffer
