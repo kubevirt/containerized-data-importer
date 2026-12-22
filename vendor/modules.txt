@@ -673,11 +673,6 @@ github.com/openshift/client-go/route/applyconfigurations/route/v1
 github.com/openshift/client-go/route/clientset/versioned
 github.com/openshift/client-go/route/clientset/versioned/scheme
 github.com/openshift/client-go/route/clientset/versioned/typed/route/v1
-github.com/openshift/client-go/security/applyconfigurations/internal
-github.com/openshift/client-go/security/applyconfigurations/security/v1
-github.com/openshift/client-go/security/clientset/versioned
-github.com/openshift/client-go/security/clientset/versioned/scheme
-github.com/openshift/client-go/security/clientset/versioned/typed/security/v1
 # github.com/openshift/custom-resource-status v1.1.2
 ## explicit; go 1.12
 github.com/openshift/custom-resource-status/conditions/v1

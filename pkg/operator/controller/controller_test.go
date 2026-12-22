@@ -41,7 +41,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	extv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	apiequality "k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -244,7 +243,7 @@ var _ = Describe("Controller", func() {
 				doReconcileRequeue(args)
 			})
 
-			It("should apply securitycontextconstraints and related changes", func() {
+			It("should apply infrastructure security settings", func() {
 				args := createArgs()
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
@@ -297,61 +296,75 @@ var _ = Describe("Controller", func() {
 					}
 				}
 
-				scc := &secv1.SecurityContextConstraints{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "containerized-data-importer",
-					},
-				}
-
-				scc, err = getSCC(args.client, scc)
-				Expect(err).ToNot(HaveOccurred())
-				Expect(scc.Labels[common.AppKubernetesPartOfLabel]).To(Equal("testing"))
-				Expect(scc.Priority).To(BeNil())
-
-				Expect(scc.Users).To(ContainElement("system:serviceaccount:cdi:cdi-sa"))
-
-				Expect(scc.Volumes).To(ConsistOf(
-					secv1.FSTypeConfigMap,
-					secv1.FSTypeDownwardAPI,
-					secv1.FSTypeEmptyDir,
-					secv1.FSTypePersistentVolumeClaim,
-					secv1.FSProjected,
-					secv1.FSTypeSecret,
-					secv1.FSTypeCSI,
-					secv1.FSTypeEphemeral,
-					secv1.FSTypeImage,
-				))
-				Expect(scc.AllowPrivilegeEscalation).To(HaveValue(BeFalse()))
 				validateEvents(args.reconciler, createReadyEventValidationMap())
 			})
 
-			It("should not fire event over order differences in scc volumes stanza", func() {
-				scc := &secv1.SecurityContextConstraints{
+			It("should not create the legacy containerized-data-importer SCC", func() {
+				args := createArgs()
+				doReconcile(args)
+				Expect(setDeploymentsReady(args)).To(BeTrue())
+
+				sccList := &secv1.SecurityContextConstraintsList{}
+				Expect(args.client.List(context.TODO(), sccList)).To(Succeed())
+				Expect(sccList.Items).To(BeEmpty())
+				validateEvents(args.reconciler, createReadyEventValidationMap())
+			})
+
+			It("should leave a pre-existing legacy SCC untouched through reconcile and upgrade", func() {
+				newVersion := "1.10.0"
+				prevVersion := "1.9.5"
+
+				args := createFromArgs(newVersion)
+
+				// Simulate a legacy SCC with a custom priority that older operators would reset.
+				legacyPriority := int32(10)
+				legacy := &secv1.SecurityContextConstraints{
 					ObjectMeta: metav1.ObjectMeta{
-						Name: sccName,
+						Name: "containerized-data-importer",
 						Labels: map[string]string{
-							"cdi.kubevirt.io": "",
+							common.CDIComponentLabel: "",
 						},
 					},
+					Priority: &legacyPriority,
 					Users: []string{
 						"system:serviceaccount:cdi:cdi-sa",
 						"system:serviceaccount:cdi:cdi-cronjob",
 					},
 				}
-				setSCC(scc)
-				sccCpy := scc.DeepCopy()
-				// Shuffle order
-				scc.Volumes[0], scc.Volumes[1] = scc.Volumes[1], scc.Volumes[0]
-				Expect(apiequality.Semantic.DeepEqual(sccCpy.Volumes, scc.Volumes)).To(BeFalse())
-				args := createArgs(scc)
+				Expect(controllerutil.SetControllerReference(args.cdi, legacy, scheme.Scheme)).To(Succeed())
+				Expect(args.client.Create(context.TODO(), legacy)).To(Succeed())
+				before := &secv1.SecurityContextConstraints{}
+				Expect(args.client.Get(context.TODO(), client.ObjectKeyFromObject(legacy), before)).To(Succeed())
+
+				expectUnchanged := func() {
+					after := &secv1.SecurityContextConstraints{}
+					Expect(args.client.Get(context.TODO(), client.ObjectKeyFromObject(before), after)).To(Succeed())
+					Expect(after).To(Equal(before))
+				}
+
+				By("deploying CDI and reconciling it")
 				doReconcile(args)
 				Expect(setDeploymentsReady(args)).To(BeTrue())
+				Expect(args.cdi.Status.Phase).To(Equal(sdkapi.PhaseDeployed))
+				doReconcile(args)
+				expectUnchanged()
 
-				events := args.reconciler.recorder.(*record.FakeRecorder).Events
-				close(events)
-				for event := range events {
-					Expect(event).ToNot(ContainSubstring("SecurityContextConstraint"))
-				}
+				By("upgrading CDI")
+				// Simulate an existing installation of an older CDI version.
+				Expect(crSetVersion(args.reconciler.reconciler, args.cdi, prevVersion)).To(Succeed())
+				Expect(args.client.Update(context.TODO(), args.cdi)).To(Succeed())
+
+				// Simulate unavailable deployments during the upgrade.
+				setDeploymentsDegraded(args)
+				Expect(args.cdi.Status.Phase).To(Equal(sdkapi.PhaseUpgrading))
+
+				// Simulate deployments becoming ready again.
+				Expect(setDeploymentsReady(args)).To(BeTrue())
+				doReconcile(args)
+
+				Expect(args.cdi.Status.Phase).To(Equal(sdkapi.PhaseDeployed))
+				Expect(args.cdi.Status.ObservedVersion).To(Equal(newVersion))
+				expectUnchanged()
 			})
 
 			It("should create all resources", func() {
@@ -1902,7 +1915,6 @@ var _ = Describe("Controller", func() {
 			// - Update Role/ClusterRole
 
 			//ServiceAccount upgrade
-			// - update ServiceAccount SCC
 			// - update ServiceAccount Labels/Annotations
 
 		) //updates objects on upgrade
@@ -2152,14 +2164,6 @@ func getCDI(client client.Client, cdi *cdiv1.CDI) (*cdiv1.CDI, error) {
 		return nil, err
 	}
 	return result.(*cdiv1.CDI), nil
-}
-
-func getSCC(client client.Client, scc *secv1.SecurityContextConstraints) (*secv1.SecurityContextConstraints, error) {
-	result, err := getObject(client, scc)
-	if err != nil {
-		return nil, err
-	}
-	return result.(*secv1.SecurityContextConstraints), nil
 }
 
 func setDeploymentsReady(args *args) bool {
@@ -2536,7 +2540,6 @@ func createNotReadyEventValidationMap() map[string]bool {
 	match[normalCreateSuccess+" *v1.ClusterRole cdi-metrics-reader"] = false
 	match[normalCreateSuccess+" *v1.ClusterRoleBinding cdi-metrics-reader"] = false
 	match[normalCreateSuccess+" *v1.ClusterRole cdi-pprof-reader"] = false
-	match[normalCreateEnsured+" SecurityContextConstraint exists"] = false
 
 	return match
 }

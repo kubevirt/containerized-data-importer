@@ -13,10 +13,10 @@ import (
 
 	routev1 "github.com/openshift/api/route/v1"
 	routeclient "github.com/openshift/client-go/route/clientset/versioned"
-	secclient "github.com/openshift/client-go/security/clientset/versioned"
 	conditions "github.com/openshift/custom-resource-status/conditions/v1"
 
 	appsv1 "k8s.io/api/apps/v1"
+	authv1 "k8s.io/api/authorization/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	schedulev1 "k8s.io/api/scheduling/v1"
@@ -26,7 +26,6 @@ import (
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
-	"k8s.io/utils/ptr"
 
 	crclient "sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -221,19 +220,36 @@ var _ = Describe("ALL Operator tests", func() {
 				Expect(promService.Spec.Selector[common.PrometheusLabelKey]).To(Equal(common.PrometheusLabelValue))
 			})
 
-			It("[test_id:3952]add cdi-sa to containerized-data-importer scc", func() {
+			It("cdi-sa should be authorized to use the nonroot-v2 SCC", func() {
 				if !utils.IsOpenshift(f.K8sClient) {
 					Skip("This test is OpenShift specific")
 				}
 
-				secClient, err := secclient.NewForConfig(f.RestConfig)
+				// Equivalent to the following command for CDI installed in namespace cdi:
+				// oc auth can-i use securitycontextconstraints/nonroot-v2 \
+				//   --as=system:serviceaccount:cdi:cdi-sa \
+				//   --as-group=system:serviceaccounts \
+				//   --as-group=system:serviceaccounts:cdi \
+				//   --as-group=system:authenticated
+				sar := &authv1.SubjectAccessReview{
+					Spec: authv1.SubjectAccessReviewSpec{
+						User: fmt.Sprintf("system:serviceaccount:%s:%s", f.CdiInstallNs, common.ControllerServiceAccountName),
+						Groups: []string{
+							"system:serviceaccounts",
+							"system:serviceaccounts:" + f.CdiInstallNs,
+							"system:authenticated",
+						},
+						ResourceAttributes: &authv1.ResourceAttributes{
+							Verb:     "use",
+							Group:    "security.openshift.io",
+							Resource: "securitycontextconstraints",
+							Name:     "nonroot-v2",
+						},
+					},
+				}
+				sar, err := f.K8sClient.AuthorizationV1().SubjectAccessReviews().Create(context.TODO(), sar, metav1.CreateOptions{})
 				Expect(err).ToNot(HaveOccurred())
-
-				scc, err := secClient.SecurityV1().SecurityContextConstraints().Get(context.TODO(), "containerized-data-importer", metav1.GetOptions{})
-				Expect(err).ToNot(HaveOccurred())
-
-				cdiSA := fmt.Sprintf("system:serviceaccount:%s:cdi-sa", f.CdiInstallNs)
-				Expect(scc.Users).Should(ContainElement(cdiSA))
+				Expect(sar.Status.Allowed).To(BeTrue(), "reason: %s, evaluation error: %s", sar.Status.Reason, sar.Status.EvaluationError)
 			})
 
 			// Condition flags can be found here with their meaning https://github.com/kubevirt/hyperconverged-cluster-operator/blob/main/docs/conditions.md
@@ -721,28 +737,6 @@ var _ = Describe("ALL Operator tests", func() {
 				}, 2*time.Minute, 1*time.Second).Should(BeTrue())
 			})
 
-			It("SCC priority always reset to default", func() {
-				if !utils.IsOpenshift(f.K8sClient) {
-					Skip("This test is OpenShift specific")
-				}
-
-				secClient, err := secclient.NewForConfig(f.RestConfig)
-				Expect(err).ToNot(HaveOccurred())
-
-				scc, err := secClient.SecurityV1().SecurityContextConstraints().Get(context.TODO(), "containerized-data-importer", metav1.GetOptions{})
-				Expect(err).ToNot(HaveOccurred())
-
-				By("Overwrite priority of SCC")
-				scc.Priority = ptr.To[int32](10)
-				_, err = secClient.SecurityV1().SecurityContextConstraints().Update(context.TODO(), scc, metav1.UpdateOptions{})
-				Expect(err).ToNot(HaveOccurred())
-
-				Eventually(func() *int32 {
-					scc, err := secClient.SecurityV1().SecurityContextConstraints().Get(context.TODO(), "containerized-data-importer", metav1.GetOptions{})
-					Expect(err).ToNot(HaveOccurred())
-					return scc.Priority
-				}, 2*time.Minute, 1*time.Second).Should(BeNil())
-			})
 			It("[test_id:4785] Should update infra pod number when modify the replica in CDI CR", func() {
 				By("Modify the replica separately")
 				cdi := getCDI(f)

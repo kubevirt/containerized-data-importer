@@ -310,6 +310,22 @@ func getControllerClusterPolicyRules() []rbacv1.PolicyRule {
 				"create",
 			},
 		},
+		// Lets OpenShift admit CDI worker Pods (fixed UID 107) through the built-in nonroot-v2 SCC.
+		// Inert on Kubernetes, where the security.openshift.io API group is not served.
+		{
+			APIGroups: []string{
+				"security.openshift.io",
+			},
+			Resources: []string{
+				"securitycontextconstraints",
+			},
+			ResourceNames: []string{
+				"nonroot-v2",
+			},
+			Verbs: []string{
+				"use",
+			},
+		},
 	}
 }
 
