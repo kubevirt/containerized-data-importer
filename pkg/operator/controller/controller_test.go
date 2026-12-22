@@ -316,8 +316,7 @@ var _ = Describe("Controller", func() {
 
 				args := createFromArgs(newVersion)
 
-				// Older operators reset Priority to nil, forced their SCC strategies and added
-				// the recommended labels, so each of these fields would change on reconcile.
+				// Simulate a legacy SCC with a custom priority that older operators would reset.
 				legacyPriority := int32(10)
 				legacy := &secv1.SecurityContextConstraints{
 					ObjectMeta: metav1.ObjectMeta{
@@ -351,12 +350,18 @@ var _ = Describe("Controller", func() {
 				expectUnchanged()
 
 				By("upgrading CDI")
+				// Simulate an existing installation of an older CDI version.
 				Expect(crSetVersion(args.reconciler.reconciler, args.cdi, prevVersion)).To(Succeed())
 				Expect(args.client.Update(context.TODO(), args.cdi)).To(Succeed())
+
+				// Simulate unavailable deployments during the upgrade.
 				setDeploymentsDegraded(args)
 				Expect(args.cdi.Status.Phase).To(Equal(sdkapi.PhaseUpgrading))
+
+				// Simulate deployments becoming ready again.
 				Expect(setDeploymentsReady(args)).To(BeTrue())
 				doReconcile(args)
+
 				Expect(args.cdi.Status.Phase).To(Equal(sdkapi.PhaseDeployed))
 				Expect(args.cdi.Status.ObservedVersion).To(Equal(newVersion))
 				expectUnchanged()

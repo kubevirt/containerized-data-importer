@@ -225,7 +225,12 @@ var _ = Describe("ALL Operator tests", func() {
 					Skip("This test is OpenShift specific")
 				}
 
-				// Authorization only: a successful review does not prove that a Pod is admitted.
+				// Equivalent to the following command for CDI installed in namespace cdi:
+				// oc auth can-i use securitycontextconstraints/nonroot-v2 \
+				//   --as=system:serviceaccount:cdi:cdi-sa \
+				//   --as-group=system:serviceaccounts \
+				//   --as-group=system:serviceaccounts:cdi \
+				//   --as-group=system:authenticated
 				sar := &authv1.SubjectAccessReview{
 					Spec: authv1.SubjectAccessReviewSpec{
 						User: fmt.Sprintf("system:serviceaccount:%s:%s", f.CdiInstallNs, common.ControllerServiceAccountName),

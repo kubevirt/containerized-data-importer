@@ -1,6 +1,6 @@
 # Security Context Constraints on OpenShift
 
-CDI worker Pods (importer, upload server, clone source, populator and related Pods) run as UID 107. Most of them also set fsGroup 107 when their containers mount volumes. Some set no fsGroup, for example Pods that only attach a block device. The `restricted-v2` SCC rejects these fixed IDs.
+CDI worker Pods (importer, upload server, clone source, populator and related Pods) run as UID 107. Most of them also set fsGroup 107 when their containers mount volumes. Some set no fsGroup, for example Pods that only attach a block device. 107 is the ID of the `qemu` user and group, so that virtual machines can use the disk images that CDI writes. The `restricted-v2` SCC rejects these fixed IDs, because it allows only IDs from the ranges allocated to the Pod's namespace.
 
 ## Authorization
 
@@ -13,13 +13,17 @@ The `cdi` ClusterRole, which is bound to the `cdi-sa` ServiceAccount, contains t
   verbs: ["use"]
 ```
 
-The operator's own role contains the same rule, so that the operator can create and update the `cdi` ClusterRole without the RBAC `escalate` permission. On Kubernetes clusters without the `security.openshift.io` API the rule has no effect.
+The CDI operator's ClusterRole contains the same rule, so that the operator can create and update the `cdi` ClusterRole without the RBAC `escalate` permission.
 
-RBAC authorization does not guarantee admission. CDI creates worker Pods as `cdi-sa`. OpenShift admits a Pod only with an SCC that `cdi-sa` or the Pod's ServiceAccount is allowed to use and whose constraints the Pod satisfies. The CDI infrastructure Deployments and the DataImportCron poller CronJobs require `restricted-v2` through the `openshift.io/required-scc` annotation.
+Granting permission to use `nonroot-v2` does not force OpenShift to select it. CDI creates worker Pods as `cdi-sa`, and OpenShift may select another SCC available to `cdi-sa` or the Pod's ServiceAccount.
+
+The CDI infrastructure Deployments and DataImportCron poller CronJobs explicitly require `restricted-v2` through the `openshift.io/required-scc` annotation.
+
+On Kubernetes clusters without SCC support, the RBAC rule and the `openshift.io/required-scc` annotation have no effect.
 
 ## The legacy `containerized-data-importer` SCC
 
-Earlier CDI releases created an SCC named `containerized-data-importer` and listed `cdi-sa` and `cdi-cronjob` in its `users`. CDI releases that grant `use` on `nonroot-v2` as described above do not create, update, watch or delete it.
+Earlier CDI releases created an SCC named `containerized-data-importer` and listed `cdi-sa` and `cdi-cronjob` in its `users`. Newer CDI releases do not create, update, watch or delete it.
 
 On fresh installations CDI does not create the SCC. On upgraded installations the SCC stays until an administrator removes it. While it exists and lists `cdi-sa`, OpenShift may still select it for new worker Pods.
 
@@ -27,14 +31,14 @@ If the SCC has an ownerReference to the CDI CR, Kubernetes garbage collection de
 
 ## Removing the legacy SCC
 
-Run the commands in Bash with `set -o pipefail`. Check the exit status and output after each command. Stop if a command fails or its output differs from the expected result, unless the step explicitly describes that failure as expected. Do not delete the SCC until every precondition passes.
+Run the commands in Bash with `set -o pipefail`, so that a failing `oc` command is not hidden by the `jq` command that reads its output. Check the exit status and output after each command. Stop if a command fails or its output differs from the expected result, unless the step explicitly describes that failure as expected. Do not delete the SCC until every precondition passes.
 
 ```bash
 set -o pipefail
 CDI_NS=cdi   # namespace where CDI is installed, for example openshift-cnv on OpenShift Virtualization
 ```
 
-OpenShift documents how SCC access works in "Managing security context constraints", in the Authentication and authorization guide of the [OpenShift documentation](https://docs.redhat.com/en/documentation/openshift_container_platform/) for your version.
+For how OpenShift selects an SCC for a Pod, see the security context constraints section of the [OpenShift documentation](https://docs.redhat.com/en/documentation/openshift_container_platform/) for your version.
 
 ### Preconditions
 
@@ -90,7 +94,7 @@ OpenShift documents how SCC access works in "Managing security context constrain
    oc get scc containerized-data-importer -o json | jq '{users, groups}'
    ```
 
-   Expected: `users` contains only `system:serviceaccount:<CDI namespace>:cdi-sa` and `system:serviceaccount:<CDI namespace>:cdi-cronjob`, and `groups` is `null` or `[]`. If the command reports `NotFound`, the SCC is already gone. Set `DELETED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)` and go to the post-removal checks.
+   Expected: `users` contains only `system:serviceaccount:<CDI namespace>:cdi-sa` and `system:serviceaccount:<CDI namespace>:cdi-cronjob`, and `groups` is `null` or `[]`. If the command reports `NotFound`, the SCC is already gone. Go to the post-removal checks.
 
    Users and groups that RBAC allows to use the SCC:
 
@@ -142,22 +146,18 @@ OpenShift documents how SCC access works in "Managing security context constrain
 ### Removal
 
 ```bash
-oc delete scc containerized-data-importer &&
-  DELETED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+oc delete scc containerized-data-importer
 ```
 
 ### Post-removal checks
 
-1. CDI reconciles without recreating the SCC. After a successful pass the operator reconciles the CDI CR again about a minute later, and it logs `Finished degraded check` at the end of every complete pass. The message and the interval come from the controller-lifecycle-operator-sdk that CDI uses; they are implementation details and can change in later releases. After a few minutes, run:
+1. Wait a few minutes and verify that the legacy SCC has not been recreated:
 
    ```bash
-   oc logs deployment/cdi-operator -n "$CDI_NS" --since-time="$DELETED_AT" | grep -c 'Finished degraded check'
    oc get scc containerized-data-importer
    ```
 
-   Expected for the first command: exit status 0 and a count of 2 or more. Two passes are needed because the first one may have started before the deletion. A non-zero exit status means the check failed, whatever count is printed: `oc logs` failed, or no matching line was found. A count of 1 means that two complete passes have not been observed yet; it does not mean that CDI has not reconciled. Wait and run it again. If the count does not grow, look for errors in the operator log. If the operator runs more than one replica, read the logs of the replica that holds the leader lease.
-
-   Expected for the second command: it fails with `Error from server (NotFound)`. Any other error means the check failed.
+   Expected: it fails with `Error from server (NotFound)`. Any other error means the check failed.
 
 2. CDI is healthy. Run precondition 1 again; the expected result is the same, including the three conditions.
 
