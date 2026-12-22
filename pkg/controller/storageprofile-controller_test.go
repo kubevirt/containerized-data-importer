@@ -48,6 +48,7 @@ import (
 	"kubevirt.io/containerized-data-importer/pkg/common"
 	. "kubevirt.io/containerized-data-importer/pkg/controller/common"
 	metrics "kubevirt.io/containerized-data-importer/pkg/monitoring/metrics/cdi-controller"
+	"kubevirt.io/containerized-data-importer/pkg/operator/resources/cluster"
 	"kubevirt.io/containerized-data-importer/pkg/storagecapabilities"
 )
 
@@ -585,6 +586,71 @@ var _ = Describe("Storage profile controller reconcile loop", func() {
 		Entry("provisioner with volumesnapshotclass and no known advised strategy", "strategy.unknown.provisioner.csi.com", cdiv1.CloneStrategySnapshot, true),
 		Entry("provisioner without volumesnapshotclass and no known advised strategy", "strategy.unknown.provisioner.csi.com", cdiv1.CloneStrategyHostAssisted, false),
 		Entry("provisioner that is known to prefer csi clone", "csi-powermax.dellemc.com", cdiv1.CloneStrategyCsiClone, false),
+	)
+
+	DescribeTable("should set cloneSizing", func(provisioner string, specSizing *cdiv1.CDICloneSizing, expectedSizing cdiv1.CDICloneSizing) {
+		storageClass := CreateStorageClassWithProvisioner(storageClassName, nil, nil, provisioner)
+		reconciler = createStorageProfileReconciler(storageClass)
+		_, err := reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: storageClassName}})
+		Expect(err).ToNot(HaveOccurred())
+
+		sp := &cdiv1.StorageProfile{}
+		err = reconciler.client.Get(context.TODO(), types.NamespacedName{Name: storageClassName}, sp, &client.GetOptions{})
+		Expect(err).ToNot(HaveOccurred())
+
+		if specSizing != nil {
+			sp.Spec.CloneSizing = specSizing
+			err = reconciler.client.Update(context.TODO(), sp, &client.UpdateOptions{})
+			Expect(err).ToNot(HaveOccurred())
+			_, err = reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: storageClassName}})
+			Expect(err).ToNot(HaveOccurred())
+			err = reconciler.client.Get(context.TODO(), types.NamespacedName{Name: storageClassName}, sp, &client.GetOptions{})
+			Expect(err).ToNot(HaveOccurred())
+		}
+
+		Expect(sp.Status.CloneSizing).ToNot(BeNil())
+		Expect(*sp.Status.CloneSizing).To(Equal(expectedSizing))
+
+		// Removing an override must restore the provisioner's recommendation.
+		sp.Spec.CloneSizing = nil
+		err = reconciler.client.Update(context.TODO(), sp)
+		Expect(err).ToNot(HaveOccurred())
+		_, err = reconciler.Reconcile(context.TODO(), reconcile.Request{NamespacedName: types.NamespacedName{Name: storageClassName}})
+		Expect(err).ToNot(HaveOccurred())
+		err = reconciler.client.Get(context.TODO(), types.NamespacedName{Name: storageClassName}, sp)
+		Expect(err).ToNot(HaveOccurred())
+		defaultSizing := cdiv1.CDICloneSizing("source")
+		if provisioner == "linstor.csi.linbit.com" {
+			defaultSizing = cdiv1.CDICloneSizing("target")
+		}
+		Expect(sp.Status.CloneSizing).To(Equal(&defaultSizing))
+	},
+		Entry("provisioner with no known advised sizing", "sizing.unknown.provisioner.csi.com", nil, cdiv1.CDICloneSizing("source")),
+		Entry("provisioner that is known to prefer target sizing", "linstor.csi.linbit.com", nil, cdiv1.CDICloneSizing("target")),
+		Entry("spec overrides the default", "sizing.unknown.provisioner.csi.com", ptr.To(cdiv1.CDICloneSizing("target")), cdiv1.CDICloneSizing("target")),
+		Entry("spec overrides the advised sizing", "linstor.csi.linbit.com", ptr.To(cdiv1.CDICloneSizing("source")), cdiv1.CDICloneSizing("source")),
+	)
+
+	DescribeTable("should constrain cloneSizing in the installed CRD", func(section string) {
+		crd := cluster.NewStorageProfileCrd()
+		Expect(crd.Spec.Versions).ToNot(BeEmpty())
+		for _, version := range crd.Spec.Versions {
+			By("checking " + version.Name + "." + section)
+			fields := version.Schema.OpenAPIV3Schema.Properties[section]
+			Expect(fields.Properties).To(HaveKey("cloneSizing"))
+			sizing := fields.Properties["cloneSizing"]
+			Expect(sizing.Type).To(Equal("string"))
+			// The API server must reject every other string, including "".
+			Expect(sizing.Enum).To(ConsistOf(
+				extv1.JSON{Raw: []byte(`"source"`)},
+				extv1.JSON{Raw: []byte(`"target"`)},
+			))
+			Expect(fields.Required).ToNot(ContainElement("cloneSizing"))
+			Expect(sizing.Default).To(BeNil())
+		}
+	},
+		Entry("spec", "spec"),
+		Entry("status", "status"),
 	)
 
 	DescribeTable("should set cloneStrategy for pxd.portworx.com according to backend parameter", func(scParameters map[string]string, expectedCloneStrategy cdiv1.CDICloneStrategy) {

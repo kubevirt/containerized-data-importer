@@ -110,8 +110,12 @@ func (p *CSIClonePhase) createClaim(ctx context.Context) (*corev1.PersistentVolu
 	}
 
 	sourceSize := sourceClaim.Status.Capacity[corev1.ResourceStorage]
-	p.Log.V(3).Info("setting desired pvc request size to", "restoreSize", sourceSize)
-	desiredClaim.Spec.Resources.Requests[corev1.ResourceStorage] = sourceSize
+	requestSize, err := cloneRequestSize(ctx, p.Client, desiredClaim, sourceSize)
+	if err != nil {
+		return nil, err
+	}
+	p.Log.V(3).Info("setting desired pvc request size to", "restoreSize", requestSize)
+	desiredClaim.Spec.Resources.Requests[corev1.ResourceStorage] = requestSize
 
 	cc.AddAnnotation(desiredClaim, cc.AnnPopulatorKind, cdiv1.VolumeCloneSourceRef)
 	cc.AddAnnotation(desiredClaim, cc.AnnEventSourceKind, p.Owner.GetObjectKind().GroupVersionKind().Kind)

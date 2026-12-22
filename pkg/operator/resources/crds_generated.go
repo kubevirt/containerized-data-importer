@@ -7892,6 +7892,16 @@ spec:
                   type: object
                 maxItems: 8
                 type: array
+              cloneSizing:
+                description: |-
+                  CloneSizing controls the size requested for a snapshot or CSI clone into a larger target.
+                  "source" creates the clone at the source size and expands it afterwards; "target" requests the target size directly.
+                  "target" requires the provisioner to support cloning and restoring into a larger volume and growing the filesystem on mount.
+                  If unset, CDI uses the recommended value for the provisioner, or "source" when no recommendation is available.
+                enum:
+                - source
+                - target
+                type: string
               cloneStrategy:
                 description: CloneStrategy defines the preferred method for performing
                   a CDI clone
@@ -7943,6 +7953,14 @@ spec:
                   type: object
                 maxItems: 8
                 type: array
+              cloneSizing:
+                description: |-
+                  CloneSizing is the effective sizing policy for snapshot and CSI clones into a larger target.
+                  It is computed from spec.cloneSizing or the provisioner's recommended value, falling back to "source".
+                enum:
+                - source
+                - target
+                type: string
               cloneStrategy:
                 description: CloneStrategy defines the preferred method for performing
                   a CDI clone

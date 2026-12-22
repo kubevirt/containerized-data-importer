@@ -9,6 +9,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	storagev1 "k8s.io/api/storage/v1"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/client-go/tools/record"
@@ -126,6 +127,31 @@ func GetGlobalCloneStrategyOverride(ctx context.Context, c client.Client) (*cdiv
 	}
 
 	return cr.Spec.CloneStrategyOverride, nil
+}
+
+// cloneRequestSize is the size a clone claim asks the provisioner for: the source size, or the claim's own
+// request when it is larger and the StorageProfile of its StorageClass has CloneSizingTarget.
+func cloneRequestSize(ctx context.Context, c client.Client, claim *corev1.PersistentVolumeClaim, sourceSize resource.Quantity) (resource.Quantity, error) {
+	targetSize, hasTarget := claim.Spec.Resources.Requests[corev1.ResourceStorage]
+	if !hasTarget || targetSize.Cmp(sourceSize) <= 0 {
+		return sourceSize, nil
+	}
+
+	if claim.Spec.StorageClassName == nil || *claim.Spec.StorageClassName == "" {
+		return sourceSize, nil
+	}
+
+	sp := &cdiv1.StorageProfile{}
+	exists, err := getResource(ctx, c, "", *claim.Spec.StorageClassName, sp)
+	if err != nil {
+		return sourceSize, err
+	}
+
+	if !exists || sp.Status.CloneSizing == nil || *sp.Status.CloneSizing != cdiv1.CloneSizingTarget {
+		return sourceSize, nil
+	}
+
+	return targetSize, nil
 }
 
 // GetStorageClassForClaim returns the storageclass for a PVC
