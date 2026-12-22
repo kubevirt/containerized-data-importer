@@ -5,7 +5,9 @@ authentications.operator.openshift.io:
   CRDName: authentications.operator.openshift.io
   Capability: ""
   Category: ""
-  FeatureGates: []
+  FeatureGates:
+  - AuthenticationComponentProxy
+  - KMSEncryption
   FilenameOperatorName: authentication
   FilenameOperatorOrdering: "01"
   FilenameRunLevel: "0000_50"
@@ -69,8 +71,8 @@ clustercsidrivers.operator.openshift.io:
   Capability: ""
   Category: ""
   FeatureGates:
-  - AWSEFSDriverVolumeMetrics
-  - VSphereDriverConfiguration
+  - AWSEuropeanSovereignCloudInstall
+  - VSphereConfigurableMaxAllowedBlockVolumesPerNode
   FilenameOperatorName: csi-driver
   FilenameOperatorOrdering: "01"
   FilenameRunLevel: "0000_50"
@@ -156,7 +158,6 @@ etcds.operator.openshift.io:
   Category: coreoperators
   FeatureGates:
   - EtcdBackendQuota
-  - HardwareSpeed
   FilenameOperatorName: etcd
   FilenameOperatorOrdering: "01"
   FilenameRunLevel: "0000_12"
@@ -171,6 +172,29 @@ etcds.operator.openshift.io:
   TopLevelFeatureGates: []
   Version: v1
 
+ingresses.operator.openshift.io:
+  Annotations: {}
+  ApprovedPRNumber: https://github.com/openshift/api/pull/2890
+  CRDName: ingresses.operator.openshift.io
+  Capability: Ingress
+  Category: ""
+  FeatureGates:
+  - GatewayAPIManagementMode
+  FilenameOperatorName: ingress
+  FilenameOperatorOrdering: "02"
+  FilenameRunLevel: "0000_50"
+  GroupName: operator.openshift.io
+  HasStatus: true
+  KindName: Ingress
+  Labels: {}
+  PluralName: ingresses
+  PrinterColumns: []
+  Scope: Cluster
+  ShortNames: null
+  TopLevelFeatureGates:
+  - GatewayAPIManagementMode
+  Version: v1
+
 ingresscontrollers.operator.openshift.io:
   Annotations: {}
   ApprovedPRNumber: https://github.com/openshift/api/pull/616
@@ -178,8 +202,9 @@ ingresscontrollers.operator.openshift.io:
   Capability: Ingress
   Category: ""
   FeatureGates:
-  - IngressControllerLBSubnetsAWS
-  - SetEIPForNLBIngressController
+  - IngressControllerDynamicConfigurationManager
+  - IngressControllerMultipleHAProxyVersions
+  - TLSGroupPreferences
   FilenameOperatorName: ingress
   FilenameOperatorOrdering: "00"
   FilenameRunLevel: "0000_50"
@@ -221,7 +246,9 @@ kubeapiservers.operator.openshift.io:
   CRDName: kubeapiservers.operator.openshift.io
   Capability: ""
   Category: coreoperators
-  FeatureGates: []
+  FeatureGates:
+  - EventTTL
+  - KMSEncryption
   FilenameOperatorName: kube-apiserver
   FilenameOperatorOrdering: "01"
   FilenameRunLevel: "0000_20"
@@ -306,8 +333,9 @@ machineconfigurations.operator.openshift.io:
   Capability: ""
   Category: ""
   FeatureGates:
-  - ManagedBootImages
-  - NodeDisruptionPolicy
+  - BootImageSkewEnforcement
+  - IrreconcilableMachineConfig
+  - ManagedBootImagesCPMS
   FilenameOperatorName: machine-config
   FilenameOperatorOrdering: "01"
   FilenameRunLevel: "0000_80"
@@ -329,9 +357,7 @@ networks.operator.openshift.io:
   Capability: ""
   Category: ""
   FeatureGates:
-  - AdditionalRoutingCapabilities
-  - NetworkLiveMigration
-  - RouteAdvertisements
+  - NoOverlayMode
   FilenameOperatorName: network
   FilenameOperatorOrdering: "01"
   FilenameRunLevel: "0000_70"
@@ -377,7 +403,8 @@ openshiftapiservers.operator.openshift.io:
   CRDName: openshiftapiservers.operator.openshift.io
   Capability: ""
   Category: coreoperators
-  FeatureGates: []
+  FeatureGates:
+  - KMSEncryption
   FilenameOperatorName: openshift-apiserver
   FilenameOperatorOrdering: "01"
   FilenameRunLevel: "0000_30"
