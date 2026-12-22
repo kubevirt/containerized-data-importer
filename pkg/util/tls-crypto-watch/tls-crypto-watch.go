@@ -28,6 +28,9 @@ import (
 	ocpcrypto "github.com/openshift/library-go/pkg/crypto"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/fields"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/watch"
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/klog/v2"
 
@@ -35,7 +38,6 @@ import (
 
 	cdiv1 "kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1beta1"
 	cdiclient "kubevirt.io/containerized-data-importer/pkg/client/clientset/versioned"
-	informers "kubevirt.io/containerized-data-importer/pkg/client/informers/externalversions"
 	"kubevirt.io/containerized-data-importer/pkg/common"
 )
 
@@ -62,15 +64,22 @@ type cdiConfigTLSWatcher struct {
 
 // NewCdiConfigTLSWatcher crates a new cdiConfigTLSWatcher
 func NewCdiConfigTLSWatcher(ctx context.Context, cdiClient cdiclient.Interface) (CdiConfigTLSWatcher, error) {
-	cdiInformerFactory := informers.NewFilteredSharedInformerFactory(cdiClient,
-		common.DefaultResyncPeriod,
-		metav1.NamespaceAll,
-		func(options *metav1.ListOptions) {
-			options.FieldSelector = "metadata.name=" + common.ConfigName
+	fieldSelector := fields.OneTermEqualSelector("metadata.name", common.ConfigName).String()
+	cdiConfigInformer := cache.NewSharedIndexInformer(
+		&cache.ListWatch{
+			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+				options.FieldSelector = fieldSelector
+				return cdiClient.CdiV1beta1().CDIConfigs().List(ctx, options)
+			},
+			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+				options.FieldSelector = fieldSelector
+				return cdiClient.CdiV1beta1().CDIConfigs().Watch(ctx, options)
+			},
 		},
+		&cdiv1.CDIConfig{},
+		common.DefaultResyncPeriod,
+		cache.Indexers{},
 	)
-
-	cdiConfigInformer := cdiInformerFactory.Cdi().V1beta1().CDIConfigs().Informer()
 
 	ctw := &cdiConfigTLSWatcher{
 		informer: cdiConfigInformer,
@@ -95,7 +104,7 @@ func NewCdiConfigTLSWatcher(ctx context.Context, cdiClient cdiclient.Interface) 
 		return nil, err
 	}
 
-	go cdiInformerFactory.Start(ctx.Done())
+	go cdiConfigInformer.Run(ctx.Done())
 
 	klog.V(3).Infoln("Waiting for cache sync")
 	cache.WaitForCacheSync(ctx.Done(), cdiConfigInformer.HasSynced)
