@@ -40,8 +40,8 @@ esac
 export CDI_CENTOS_STREAM_VERSION
 
 # update this whenever new builder tag is created
-BUILDER_IMAGE_CS9=quay.io/kubevirt/kubevirt-cdi-bazel-builder:2609281118-52c97a191
-BUILDER_IMAGE_CS10=quay.io/kubevirt/kubevirt-cdi-bazel-builder:2611121529-29097cbdf
+BUILDER_IMAGE_CS9=quay.io/kubevirt/kubevirt-cdi-bazel-builder:2612152115-2d67babd8-cs9
+BUILDER_IMAGE_CS10=quay.io/kubevirt/kubevirt-cdi-bazel-builder:2612152152-2d67babd8-cs10
 if [ "${CDI_CENTOS_STREAM_VERSION}" = "10" ]; then
     BUILDER_IMAGE=${BUILDER_IMAGE:-${BUILDER_IMAGE_CS10}}
     BAZEL_CS_CONFIG="--config=cs10"
