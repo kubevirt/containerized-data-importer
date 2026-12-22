@@ -135,6 +135,7 @@ oci_image(
     base = select({
         "@io_bazel_rules_go//go/platform:linux_s390x": "@registry-s390x",
         "@io_bazel_rules_go//go/platform:linux_arm64": "@registry-aarch64",
+        "@io_bazel_rules_go//go/platform:linux_ppc64le": "@registry-ppc64le",
         "//conditions:default": "@registry",
     }),
     entrypoint = ["/start-registry.sh"],
