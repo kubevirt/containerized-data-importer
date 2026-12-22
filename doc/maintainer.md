@@ -24,7 +24,7 @@ The current list of approvers can be found [here](https://github.com/kubevirt/co
 
 ## Code of Conduct
 
-[Code of Conduct](./code-of-conduct.md)
+[Code of Conduct](https://github.com/kubevirt/kubevirt/blob/main/CODE_OF_CONDUCT.md)
 violations by community members will be discussed and resolved
 on the [private Maintainer mailing list](mailto:cncf-kubevirt-maintainers@lists.cncf.io).  If the reported CoC violator
 is a Maintainer, the Maintainers will instead designate two Maintainers to work
