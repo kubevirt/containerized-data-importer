@@ -1,6 +1,6 @@
 # Building CDI with CentOS Stream
 
-CDI can be built with CentOS Stream 9 or 10. CentOS Stream 9 is the default.
+CDI can be built with CentOS Stream 9 or 10. Local builds default to CentOS Stream 9.
 
 Set `CDI_CENTOS_STREAM_VERSION` to select the builder image, RPM dependencies
 and the corresponding toolchain configuration. Supported values are `9` and `10`.
@@ -69,6 +69,13 @@ providers select CS9.
 This selection applies only to runs through `automation/test.sh`.
 Local builds, including `make cluster-sync`, default to CS9 unless
 `CDI_CENTOS_STREAM_VERSION` is set.
+
+## Publishing images
+
+Nightly, `latest` and release images default to CentOS Stream 10.
+The publishing scripts `automation/prow_periodic_push.sh` and
+`automation/prow_multi-arch_release.sh` set this default unless
+`CDI_CENTOS_STREAM_VERSION` is explicitly set.
 
 ## RPM dependencies
 
