@@ -593,6 +593,60 @@ var _ = Describe("getUrlFromIngress", func() {
 		Expect(resURL).To(Equal(""))
 	})
 
+	It("Should return blank if default backend matches but there are no rules", func() {
+		ingress := &networkingv1.Ingress{
+			TypeMeta: metav1.TypeMeta{
+				APIVersion: "networking/v1",
+			},
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test",
+				Namespace: "test",
+			},
+			Spec: networkingv1.IngressSpec{
+				DefaultBackend: &networkingv1.IngressBackend{
+					Service: &networkingv1.IngressServiceBackend{Name: testServiceName},
+				},
+			},
+		}
+		resURL := getURLFromIngress(ingress, testServiceName)
+		Expect(resURL).To(Equal(""))
+	})
+
+	It("Should return the url if a rule matches and default backend is another service", func() {
+		ingress := &networkingv1.Ingress{
+			TypeMeta: metav1.TypeMeta{
+				APIVersion: "networking/v1",
+			},
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test",
+				Namespace: "test",
+			},
+			Spec: networkingv1.IngressSpec{
+				DefaultBackend: &networkingv1.IngressBackend{
+					Service: &networkingv1.IngressServiceBackend{Name: "service1"},
+				},
+				Rules: []networkingv1.IngressRule{
+					{
+						IngressRuleValue: networkingv1.IngressRuleValue{
+							HTTP: &networkingv1.HTTPIngressRuleValue{
+								Paths: []networkingv1.HTTPIngressPath{
+									{
+										Backend: networkingv1.IngressBackend{
+											Service: &networkingv1.IngressServiceBackend{Name: testServiceName},
+										},
+									},
+								},
+							},
+						},
+						Host: testURL,
+					},
+				},
+			},
+		}
+		resURL := getURLFromIngress(ingress, testServiceName)
+		Expect(resURL).To(Equal(testURL))
+	})
+
 	It("Should return the url if first rule backend service matches", func() {
 		ingress := &networkingv1.Ingress{
 			TypeMeta: metav1.TypeMeta{
