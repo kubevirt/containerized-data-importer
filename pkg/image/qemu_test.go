@@ -357,6 +357,12 @@ var _ = Describe("quantity to qemu", func() {
 		Expect(result).To(Equal("10240"))
 		result = convertQuantityToQemuSize(resource.MustParse("10k"))
 		Expect(result).To(Equal("10000"))
+		result = convertQuantityToQemuSize(resource.MustParse("1.1Gi"))
+		Expect(result).To(Equal("1181116007"))
+		result = convertQuantityToQemuSize(resource.MustParse("0.5Ki"))
+		Expect(result).To(Equal("512"))
+		result = convertQuantityToQemuSize(resource.MustParse("1500m"))
+		Expect(result).To(Equal("2"))
 	})
 })
 

@@ -165,13 +165,9 @@ func (o *qemuOperations) ConvertToRawStream(url *url.URL, dest string, prealloca
 }
 
 // convertQuantityToQemuSize translates a quantity string into a Qemu compatible string.
+// Fractional quantities are rounded up to the next whole byte.
 func convertQuantityToQemuSize(size resource.Quantity) string {
-	int64Size, asInt := size.AsInt64()
-	if !asInt {
-		size.AsDec().SetScale(0)
-		return size.AsDec().String()
-	}
-	return strconv.FormatInt(int64Size, 10)
+	return strconv.FormatInt(size.Value(), 10)
 }
 
 func (o *qemuOperations) Resize(image string, size resource.Quantity, preallocate bool) error {
