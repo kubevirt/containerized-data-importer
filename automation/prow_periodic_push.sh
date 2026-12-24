@@ -6,6 +6,9 @@ cat "$QUAY_PASSWORD" | docker login --username $(cat "$QUAY_USER") --password-st
 export DOCKER_TAG="${build_date}_$(git show -s --format=%h)"
 export BUILD_ARCH=s390x,aarch64,x86_64
 
+# Publish CDI images using CentOS Stream 10 by default.
+export CDI_CENTOS_STREAM_VERSION="${CDI_CENTOS_STREAM_VERSION:-10}"
+
 make manifests
 make bazel-push-images
 
