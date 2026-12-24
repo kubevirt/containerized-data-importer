@@ -822,10 +822,8 @@ func watchUploadProxyCA(mgr manager.Manager, configcontroller controller.Control
 }
 
 func getURLFromIngress(ing *networkingv1.Ingress, uploadProxyServiceName string) string {
-	if ing.Spec.DefaultBackend != nil && ing.Spec.DefaultBackend.Service != nil {
-		if ing.Spec.DefaultBackend.Service.Name != uploadProxyServiceName {
-			return ""
-		}
+	if ing.Spec.DefaultBackend != nil && ing.Spec.DefaultBackend.Service != nil &&
+		ing.Spec.DefaultBackend.Service.Name == uploadProxyServiceName && len(ing.Spec.Rules) > 0 {
 		return ing.Spec.Rules[0].Host
 	}
 	for _, rule := range ing.Spec.Rules {
