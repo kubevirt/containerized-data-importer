@@ -570,6 +570,44 @@ var _ = Describe("ValidatePreScratch", func() {
 			Expect(mdp.calledPhases[0]).To(Equal(ProcessingPhaseInfo))
 		})
 	})
+
+	It("Should return an error when validation fails with the wrapped insufficient space error", func() {
+		url, err := url.Parse("http://fakeurl-notreal.fake")
+		Expect(err).ToNot(HaveOccurred())
+		mdp := &MockDataProvider{
+			infoResponse:     ProcessingPhaseValidatePreScratch,
+			transferResponse: ProcessingPhaseComplete,
+			url:              url,
+		}
+		dp := NewDataProcessor(mdp, "dest", "dataDir", "scratchDataDir", "1G", 0.06, false, "")
+		// The real QEMU operations wrap ErrLargerPVCRequired with the image and storage sizes.
+		sizeErr := fmt.Errorf("virtual image size %d is larger than the reported available storage %d. %w", 2, 1, image.ErrLargerPVCRequired)
+		qemuOperations := NewFakeQEMUOperations(nil, nil, fakeInfoOpRetVal{&fakeZeroImageInfo, nil}, sizeErr, nil, nil)
+		replaceQEMUOperations(qemuOperations, func() {
+			err = dp.ProcessData()
+			Expect(err).To(MatchError(image.ErrLargerPVCRequired))
+			Expect(mdp.calledPhases).To(HaveLen(1))
+			Expect(mdp.calledPhases[0]).To(Equal(ProcessingPhaseInfo))
+		})
+	})
+
+	It("Should continue with the transfer to scratch space when validation fails for another reason", func() {
+		url, err := url.Parse("http://fakeurl-notreal.fake")
+		Expect(err).ToNot(HaveOccurred())
+		mdp := &MockDataProvider{
+			infoResponse:     ProcessingPhaseValidatePreScratch,
+			transferResponse: ProcessingPhaseComplete,
+			url:              url,
+		}
+		dp := NewDataProcessor(mdp, "dest", "dataDir", "scratchDataDir", "1G", 0.06, false, "")
+		qemuOperations := NewFakeQEMUOperations(nil, nil, fakeInfoOpRetVal{&fakeZeroImageInfo, nil}, errors.New("Validation failure"), nil, nil)
+		replaceQEMUOperations(qemuOperations, func() {
+			err = dp.ProcessData()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(mdp.calledPhases).To(HaveLen(2))
+			Expect(mdp.transferPath).To(Equal("scratchDataDir"))
+		})
+	})
 })
 
 func replaceQEMUOperations(replacement image.QEMUOperations, f func()) {

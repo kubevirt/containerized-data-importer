@@ -15,6 +15,8 @@ type ValidationSizeError struct {
 
 func (e ValidationSizeError) Error() string { return e.err.Error() }
 
+func (e ValidationSizeError) Unwrap() error { return e.err }
+
 // ErrRequiresScratchSpace indicates that we require scratch space.
 var ErrRequiresScratchSpace = fmt.Errorf(common.ScratchSpaceRequired)
 

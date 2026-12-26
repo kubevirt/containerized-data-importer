@@ -207,7 +207,7 @@ func (dp *DataProcessor) initDefaultPhases() {
 		pp := ProcessingPhaseTransferScratch
 		var err error
 		if sizeErr := dp.validate(dp.source.GetURL()); sizeErr != nil {
-			if errors.Is(sizeErr, ValidationSizeError{image.ErrLargerPVCRequired}) {
+			if errors.Is(sizeErr, image.ErrLargerPVCRequired) {
 				pp = ProcessingPhaseError
 				err = sizeErr
 			}
