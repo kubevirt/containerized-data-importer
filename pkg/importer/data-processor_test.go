@@ -565,7 +565,7 @@ var _ = Describe("ValidatePreScratch", func() {
 		replaceQEMUOperations(qemuOperations, func() {
 			err = dp.ProcessData()
 			Expect(err).To(HaveOccurred())
-			Expect(err).To(MatchError(ValidationSizeError{image.ErrLargerPVCRequired}))
+			Expect(err).To(MatchError(image.ErrLargerPVCRequired))
 			Expect(mdp.calledPhases).To(HaveLen(1))
 			Expect(mdp.calledPhases[0]).To(Equal(ProcessingPhaseInfo))
 		})

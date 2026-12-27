@@ -6,16 +6,8 @@ import (
 	"syscall"
 
 	"kubevirt.io/containerized-data-importer/pkg/common"
+	"kubevirt.io/containerized-data-importer/pkg/image"
 )
-
-// ValidationSizeError is an error indication size validation failure.
-type ValidationSizeError struct {
-	err error
-}
-
-func (e ValidationSizeError) Error() string { return e.err.Error() }
-
-func (e ValidationSizeError) Unwrap() error { return e.err }
 
 // ErrRequiresScratchSpace indicates that we require scratch space.
 var ErrRequiresScratchSpace = fmt.Errorf(common.ScratchSpaceRequired)
@@ -48,5 +40,5 @@ func (err *ImagePullFailedError) Unwrap() error {
 func IsNoCapacityError(err error) bool {
 	return errors.Is(err, syscall.ENOSPC) ||
 		errors.Is(err, syscall.EDQUOT) ||
-		errors.As(err, &ValidationSizeError{})
+		errors.Is(err, image.ErrLargerPVCRequired)
 }
