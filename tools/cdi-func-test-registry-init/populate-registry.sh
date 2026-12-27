@@ -9,7 +9,7 @@
 ARTIFACT_ARCHIVE="/tmp/source/oci-disk-artifact.tar"
 ARTIFACT_IMAGE="oci-disk-artifact"
 
-CONTAINER_DISK_IMAGE=${CONTAINER_DISK_IMAGE:-quay.io/kubevirt/container-disk-v1alpha}
+CONTAINER_DISK_IMAGE=${CONTAINER_DISK_IMAGE:-scratch}
 ARCHITECTURES="${ARCHITECTURES:-amd64,arm64,s390x}"
 : "${MULTIARCH_IMAGES:=tinycoreqcow2}"
 MULTIARCH_IMAGES=($MULTIARCH_IMAGES)
@@ -84,13 +84,13 @@ function prepareImages {
         if [[ $FILENAME == *"gz"* ]]; then
             IMAGE_LOCATION="/"
         else
-            IMAGE_LOCATION="/disk"
+            IMAGE_LOCATION="/disk/"
         fi
 
         FILE=$FILENAME$DIR"/"$DOCKERFILE
         /bin/cat  >$FILE <<-EOF
                 FROM $CONTAINER_DISK_IMAGE
-                COPY $FILENAME $IMAGE_LOCATION
+                COPY --chown=107:107 $FILENAME $IMAGE_LOCATION
                 ENV TEST_KUBEVIRT_IO_TEST=testvalue
                 ENV TEST_KUBEVIRT_IO_EXISTING=somethingelse
                 ENV INSTANCETYPE_KUBEVIRT_IO_DEFAULT_INSTANCETYPE=test-instancetype
