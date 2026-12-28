@@ -17,6 +17,7 @@ limitations under the License.
 package importer
 
 import (
+	"fmt"
 	"net/url"
 	"os"
 
@@ -207,7 +208,7 @@ func (dp *DataProcessor) initDefaultPhases() {
 		pp := ProcessingPhaseTransferScratch
 		var err error
 		if sizeErr := dp.validate(dp.source.GetURL()); sizeErr != nil {
-			if errors.Is(sizeErr, ValidationSizeError{image.ErrLargerPVCRequired}) {
+			if errors.Is(sizeErr, image.ErrLargerPVCRequired) {
 				pp = ProcessingPhaseError
 				err = sizeErr
 			}
@@ -264,9 +265,8 @@ func (dp *DataProcessor) ProcessDataWithPause() error {
 
 func (dp *DataProcessor) validate(url *url.URL) error {
 	klog.V(1).Infoln("Validating image")
-	err := qemuOperations.Validate(url, dp.availableSpace)
-	if err != nil {
-		return ValidationSizeError{err: err}
+	if err := qemuOperations.Validate(url, dp.availableSpace); err != nil {
+		return fmt.Errorf("%w: %w", ErrImageValidation, err)
 	}
 	return nil
 }

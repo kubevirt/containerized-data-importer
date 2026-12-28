@@ -39,6 +39,7 @@ import (
 
 	cdiv1 "kubevirt.io/containerized-data-importer-api/pkg/apis/core/v1beta1"
 	"kubevirt.io/containerized-data-importer/pkg/common"
+	"kubevirt.io/containerized-data-importer/pkg/image"
 	"kubevirt.io/containerized-data-importer/pkg/importer"
 	"kubevirt.io/containerized-data-importer/pkg/util/cert"
 	"kubevirt.io/containerized-data-importer/pkg/util/cert/triple"
@@ -351,6 +352,19 @@ var _ = Describe("Upload server tests", func() {
 		Entry("async", withAsyncProcessorFailure, common.UploadPathAsync),
 		Entry("sync", withProcessorFailure, common.UploadPathSync),
 		Entry("archive", withProcessorFailure, common.UploadArchivePath),
+	)
+
+	DescribeTable("Stream error response", func(err error, expectedStatus int, expectSizeMessage bool) {
+		rr := httptest.NewRecorder()
+		handleStreamError(rr, err)
+
+		Expect(rr.Code).To(Equal(expectedStatus))
+		Expect(rr.Body.String()).To(ContainSubstring(err.Error()))
+		Expect(strings.Contains(rr.Body.String(), "effective image size is larger")).To(Equal(expectSizeMessage))
+	},
+		Entry("image too large", fmt.Errorf("%w: %w", importer.ErrImageValidation, image.ErrLargerPVCRequired), http.StatusBadRequest, true),
+		Entry("invalid image", fmt.Errorf("%w: Invalid format", importer.ErrImageValidation), http.StatusBadRequest, false),
+		Entry("other error", fmt.Errorf("Error using datastream"), http.StatusInternalServerError, false),
 	)
 
 	DescribeTable("Stream fail form", func(processorFunc func(func()), uploadPath string) {
