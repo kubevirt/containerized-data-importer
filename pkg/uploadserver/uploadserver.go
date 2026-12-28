@@ -580,10 +580,13 @@ func newSnappyReadCloser(stream io.ReadCloser) io.ReadCloser {
 }
 
 func handleStreamError(w http.ResponseWriter, err error) {
-	if importer.IsNoCapacityError(err) {
+	switch {
+	case importer.IsNoCapacityError(err):
 		w.WriteHeader(http.StatusBadRequest)
 		err = fmt.Errorf("effective image size is larger than the reported available storage: %w", err)
-	} else {
+	case errors.Is(err, importer.ErrImageValidation):
+		w.WriteHeader(http.StatusBadRequest)
+	default:
 		w.WriteHeader(http.StatusInternalServerError)
 	}
 	klog.Errorf("Saving stream failed: %s", err)

@@ -9,6 +9,9 @@ import (
 	"kubevirt.io/containerized-data-importer/pkg/image"
 )
 
+// ErrImageValidation indicates that the source image did not pass validation.
+var ErrImageValidation = errors.New("image validation failed")
+
 // ErrRequiresScratchSpace indicates that we require scratch space.
 var ErrRequiresScratchSpace = fmt.Errorf(common.ScratchSpaceRequired)
 

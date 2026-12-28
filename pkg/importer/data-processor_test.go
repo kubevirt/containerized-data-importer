@@ -348,7 +348,8 @@ var _ = Describe("Convert", func() {
 		qemuOperations := NewFakeQEMUOperations(nil, nil, fakeInfoOpRetVal{&fakeZeroImageInfo, errors.New("Scratch space required, and none found ")}, errors.New("Validation failure"), nil, nil)
 		replaceQEMUOperations(qemuOperations, func() {
 			nextPhase, err := dp.convert(mdp.GetURL())
-			Expect(err).To(HaveOccurred())
+			Expect(err).To(MatchError(ErrImageValidation))
+			Expect(IsNoCapacityError(err)).To(BeFalse())
 			Expect(ProcessingPhaseError).To(Equal(nextPhase))
 		})
 	})

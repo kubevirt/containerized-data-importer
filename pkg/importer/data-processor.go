@@ -17,6 +17,7 @@ limitations under the License.
 package importer
 
 import (
+	"fmt"
 	"net/url"
 	"os"
 
@@ -264,7 +265,10 @@ func (dp *DataProcessor) ProcessDataWithPause() error {
 
 func (dp *DataProcessor) validate(url *url.URL) error {
 	klog.V(1).Infoln("Validating image")
-	return qemuOperations.Validate(url, dp.availableSpace)
+	if err := qemuOperations.Validate(url, dp.availableSpace); err != nil {
+		return fmt.Errorf("%w: %w", ErrImageValidation, err)
+	}
+	return nil
 }
 
 // convert is called when convert the image from the url to a RAW disk image. Source formats include RAW/QCOW2 (Raw to raw conversion is a copy)
