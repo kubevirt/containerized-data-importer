@@ -12,13 +12,13 @@ For example vmidisks/fedora25:latest as described in [containerDisk](https://git
 Buildah is a tool that facilitates building Open Container Initiative (OCI) container images.
 More information is available here: [Buildah tutorial](https://github.com/containers/buildah/blob/main/docs/tutorials/02-registries-repositories.md).
 
-Create a new directory `/tmp/vmdisk` with the following Docker file and a vm image file (ex: `fedora28.qcow2`)
+Create a new directory `/tmp/vmdisk` with the following Docker file and a vm image file (ex: `vm-disk.qcow2`)
 Create a new container image with the following docker file
 
 ```bash
 cat << END > Dockerfile
-FROM kubevirt/container-disk-v1alpha
-ADD fedora28.qcow2 /disk
+FROM scratch
+ADD --chown=107:107 vm-disk.qcow2 /disk/
 END
 ```
 Build and push image to a registry.
@@ -27,24 +27,24 @@ Note: In development environment you can push to
 2. Globally accessible registry that is used for image caching and is accessible via `registry:5000` host name
 
 ```bash
-buildah bud -t vmidisk/fedora28:latest /tmp/vmdisk
-buildah push --tls-verify=false vmidisk/fedora28:latest docker://cdi-docker-registry-host.cdi/fedora28:latest
+buildah bud -t vmidisk/vm-disk:latest /tmp/vmdisk
+buildah push --tls-verify=false vmidisk/vm-disk:latest docker://cdi-docker-registry-host.cdi/vm-disk:latest
 
 ```
 ## Create a container image with Docker
 
-Create a Dockerfile with the following content in a new directory /tmp/vmdisk. Add an image file to the same directory (for example fedora28.qcow2)
+Create a Dockerfile with the following content in a new directory /tmp/vmdisk. Add an image file to the same directory (for example vm-disk.qcow2)
 
 ```
-FROM kubevirt/container-disk-v1alpha
-ADD fedora28.qcow2 /disk
+FROM scratch
+ADD --chown=107:107 vm-disk.qcow2 /disk/
 ```
 
 Build, tag and push the image:
 
 ```bash
-docker build -t vmdisks/fedora28:latest /tmp/vmdisk
-docker push vmdisks/fedora28:latest
+docker build -t vmdisks/vm-disk:latest /tmp/vmdisk
+docker push vmdisks/vm-disk:latest
 
 ```
 
@@ -61,8 +61,8 @@ receive these additional labels:
 - `instancetype.kubevirt.io/default-preference`: `fedora`
 
 ```
-FROM kubevirt/container-disk-v1alpha
-ADD fedora28.qcow2 /disk
+FROM scratch
+ADD --chown=107:107 vm-disk.qcow2 /disk/
 
 ENV INSTANCETYPE_KUBEVIRT_IO_DEFAULT_INSTANCETYPE u1.small
 ENV INSTANCETYPE_KUBEVIRT_IO_DEFAULT_PREFERENCE fedora
