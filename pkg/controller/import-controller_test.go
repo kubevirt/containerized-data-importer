@@ -40,6 +40,7 @@ import (
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
@@ -958,6 +959,208 @@ var _ = Describe("Update PVC from POD", func() {
 		Expect(resPvc.GetAnnotations()[cc.AnnBoundConditionReason]).To(Equal(creatingScratch))
 	})
 
+	It("clears AwaitingVDDK after image recovery on a bound PVC", func() {
+		const image = "example.com/vddk/init:8.0"
+		pvc := cc.CreatePvcInStorageClass("vddk-recovery", "default", &testStorageClass, map[string]string{
+			cc.AnnEndpoint:  testEndPoint,
+			cc.AnnSource:    cc.SourceVDDK,
+			cc.AnnImportPod: "importer-vddk-recovery",
+		}, nil, corev1.ClaimBound)
+
+		reconciler := createImportReconciler(pvc)
+		reconciler.image = testImage
+		ctx := context.Background()
+		req := reconcile.Request{NamespacedName: client.ObjectKeyFromObject(pvc)}
+		podKey := client.ObjectKey{Namespace: pvc.Namespace, Name: pvc.Annotations[cc.AnnImportPod]}
+
+		By("recording the missing VDDK image on the bound PVC")
+		_, err := reconciler.Reconcile(ctx, req)
+		message := fmt.Sprintf("waiting for %s configmap or %s annotation for VDDK image", common.VddkConfigMap, cc.AnnVddkInitImageURL)
+		Expect(err).To(MatchError(message))
+
+		waiting := &corev1.PersistentVolumeClaim{}
+		Expect(reconciler.client.Get(ctx, req.NamespacedName, waiting)).To(Succeed())
+		Expect(waiting.Status.Phase).To(Equal(corev1.ClaimBound))
+		Expect(waiting.Annotations).To(HaveKeyWithValue(cc.AnnBoundCondition, "false"))
+		Expect(waiting.Annotations).To(HaveKeyWithValue(cc.AnnBoundConditionReason, common.AwaitingVDDK))
+		Expect(waiting.Annotations).To(HaveKeyWithValue(cc.AnnBoundConditionMessage, message))
+		Expect(errors.IsNotFound(reconciler.client.Get(ctx, podKey, &corev1.Pod{}))).To(BeTrue())
+
+		By("providing the image and creating the importer pod on the next reconcile")
+		waiting.Annotations[cc.AnnVddkInitImageURL] = image
+		Expect(reconciler.client.Update(ctx, waiting)).To(Succeed())
+
+		_, err = reconciler.Reconcile(ctx, req)
+		Expect(err).NotTo(HaveOccurred())
+
+		pod := &corev1.Pod{}
+		Expect(reconciler.client.Get(ctx, podKey, pod)).To(Succeed())
+		Expect(pod.Spec.InitContainers).To(ContainElement(HaveField("Image", image)))
+
+		By("clearing all three bound-condition annotations after pod creation")
+		recovered := &corev1.PersistentVolumeClaim{}
+		Expect(reconciler.client.Get(ctx, req.NamespacedName, recovered)).To(Succeed())
+		for _, key := range []string{cc.AnnBoundCondition, cc.AnnBoundConditionReason, cc.AnnBoundConditionMessage} {
+			Expect(recovered.Annotations).NotTo(HaveKey(key))
+		}
+	})
+
+	DescribeTable("preserves AwaitingVDDK without PVC writes and releases it on recovery", func(phase corev1.PersistentVolumeClaimPhase, withEvent bool) {
+		vddkMessage := fmt.Sprintf("waiting for %s configmap or %s annotation for VDDK image", common.VddkConfigMap, cc.AnnVddkInitImageURL)
+		pvc := cc.CreatePvcInStorageClass("testPvc1", "default", &testStorageClass, map[string]string{
+			cc.AnnEndpoint:              testEndPoint,
+			cc.AnnSource:                cc.SourceVDDK,
+			cc.AnnImportPod:             "importer-testPvc1",
+			cc.AnnBoundCondition:        "false",
+			cc.AnnBoundConditionMessage: vddkMessage,
+			cc.AnnBoundConditionReason:  common.AwaitingVDDK,
+		}, nil, phase)
+
+		pvcEvent := &corev1.Event{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "testPvc1-event",
+				Namespace: "default",
+			},
+			InvolvedObject: corev1.ObjectReference{
+				Name: pvc.Name,
+				UID:  pvc.UID,
+			},
+			Message:             "waiting for first consumer to be created before binding",
+			LastTimestamp:       metav1.Now(),
+			Type:                corev1.EventTypeNormal,
+			Reason:              "WaitForFirstConsumer",
+			ReportingController: "persistentvolume-controller",
+		}
+
+		var writes []string
+		builder := fake.NewClientBuilder().WithInterceptorFuncs(interceptor.Funcs{
+			Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
+				err := c.Update(ctx, obj, opts...)
+				if pvc, ok := obj.(*corev1.PersistentVolumeClaim); ok && err == nil {
+					writes = append(writes, "update:"+pvc.Annotations[cc.AnnBoundConditionReason])
+				}
+				return err
+			},
+			Patch: func(ctx context.Context, c client.WithWatch, obj client.Object, patch client.Patch, opts ...client.PatchOption) error {
+				err := c.Patch(ctx, obj, patch, opts...)
+				if pvc, ok := obj.(*corev1.PersistentVolumeClaim); ok && err == nil {
+					writes = append(writes, "patch:"+pvc.Annotations[cc.AnnBoundConditionReason])
+				}
+				return err
+			},
+		}).WithIndex(&corev1.Event{}, "involvedObject.name", func(obj client.Object) []string {
+			return []string{obj.(*corev1.Event).InvolvedObject.Name}
+		}).WithIndex(&corev1.Event{}, "involvedObject.uid", func(obj client.Object) []string {
+			return []string{string(obj.(*corev1.Event).InvolvedObject.UID)}
+		})
+		if withEvent {
+			builder.WithObjects(pvcEvent)
+		}
+
+		reconciler = createImportReconcilerWithBuilder(builder, pvc)
+		cl := reconciler.client
+		ctx := context.Background()
+		req := reconcile.Request{NamespacedName: client.ObjectKeyFromObject(pvc)}
+
+		const waitingReconcileAttempts = 2
+		for range waitingReconcileAttempts {
+			_, err := reconciler.Reconcile(ctx, req)
+			Expect(err).To(MatchError(vddkMessage))
+		}
+		Expect(writes).To(BeEmpty(), "PVC writes during waiting reconciles")
+
+		resPvc := &corev1.PersistentVolumeClaim{}
+		Expect(cl.Get(ctx, req.NamespacedName, resPvc)).To(Succeed())
+		Expect(resPvc.Annotations).To(HaveKeyWithValue(cc.AnnBoundConditionReason, common.AwaitingVDDK))
+		Expect(resPvc.Annotations).To(HaveKeyWithValue(cc.AnnBoundConditionMessage, vddkMessage))
+
+		By("providing the VDDK image through the ConfigMap")
+		const image = "example.com/vddk/init:8.0"
+		Expect(cl.Create(ctx, &corev1.ConfigMap{
+			ObjectMeta: metav1.ObjectMeta{Name: common.VddkConfigMap, Namespace: "cdi"},
+			Data:       map[string]string{common.VddkConfigDataKey: image},
+		})).To(Succeed())
+		_, err := reconciler.Reconcile(ctx, req)
+		Expect(err).NotTo(HaveOccurred())
+
+		pod := &corev1.Pod{}
+		Expect(cl.Get(ctx, client.ObjectKey{Namespace: pvc.Namespace, Name: pvc.Annotations[cc.AnnImportPod]}, pod)).To(Succeed())
+		Expect(pod.Spec.InitContainers).To(ContainElement(HaveField("Image", image)))
+
+		recovered := &corev1.PersistentVolumeClaim{}
+		Expect(cl.Get(ctx, req.NamespacedName, recovered)).To(Succeed())
+		if phase == corev1.ClaimPending && withEvent {
+			Expect(recovered.Annotations).To(HaveKeyWithValue(cc.AnnBoundConditionReason, "Pending"))
+			Expect(recovered.Annotations).To(HaveKeyWithValue(cc.AnnBoundConditionMessage, pvcEvent.Message))
+		} else {
+			Expect(recovered.Annotations).NotTo(HaveKey(cc.AnnBoundCondition))
+			Expect(recovered.Annotations).NotTo(HaveKey(cc.AnnBoundConditionMessage))
+			Expect(recovered.Annotations).NotTo(HaveKey(cc.AnnBoundConditionReason))
+		}
+	},
+		Entry("pending PVC with a binding event", corev1.ClaimPending, true),
+		Entry("pending PVC without a binding event", corev1.ClaimPending, false),
+		Entry("bound PVC", corev1.ClaimBound, true),
+	)
+
+	DescribeTable("propagates a Forbidden VDDK ConfigMap read", func(waiting bool) {
+		annotations := map[string]string{
+			cc.AnnEndpoint:  testEndPoint,
+			cc.AnnSource:    cc.SourceVDDK,
+			cc.AnnImportPod: "importer-vddk-forbidden",
+		}
+		if waiting {
+			annotations[cc.AnnBoundCondition] = "false"
+			annotations[cc.AnnBoundConditionReason] = common.AwaitingVDDK
+			annotations[cc.AnnBoundConditionMessage] = fmt.Sprintf("waiting for %s configmap or %s annotation for VDDK image", common.VddkConfigMap, cc.AnnVddkInitImageURL)
+		}
+		pvc := cc.CreatePvcInStorageClass("vddk-forbidden", "default", &testStorageClass, annotations, nil, corev1.ClaimBound)
+
+		configKey := client.ObjectKey{Namespace: "cdi", Name: common.VddkConfigMap}
+		forbidden := errors.NewForbidden(corev1.Resource("configmaps"), configKey.Name, fmt.Errorf("read denied"))
+		reads, writes := 0, 0
+		builder := fake.NewClientBuilder().WithInterceptorFuncs(interceptor.Funcs{
+			Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+				if _, ok := obj.(*corev1.ConfigMap); ok && key == configKey {
+					reads++
+					return forbidden
+				}
+				return c.Get(ctx, key, obj, opts...)
+			},
+			Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
+				if _, ok := obj.(*corev1.PersistentVolumeClaim); ok {
+					writes++
+				}
+				return c.Update(ctx, obj, opts...)
+			},
+			Patch: func(ctx context.Context, c client.WithWatch, obj client.Object, patch client.Patch, opts ...client.PatchOption) error {
+				if _, ok := obj.(*corev1.PersistentVolumeClaim); ok {
+					writes++
+				}
+				return c.Patch(ctx, obj, patch, opts...)
+			},
+		})
+
+		r := createImportReconcilerWithBuilder(builder, pvc)
+		ctx := context.Background()
+		req := reconcile.Request{NamespacedName: client.ObjectKeyFromObject(pvc)}
+
+		_, err := r.Reconcile(ctx, req)
+		Expect(err).To(MatchError(forbidden))
+		Expect(reads).To(Equal(1))
+		Expect(writes).To(BeZero())
+
+		stored := &corev1.PersistentVolumeClaim{}
+		Expect(r.client.Get(ctx, req.NamespacedName, stored)).To(Succeed())
+		Expect(stored.Annotations).To(Equal(annotations))
+
+		podKey := client.ObjectKey{Namespace: pvc.Namespace, Name: annotations[cc.AnnImportPod]}
+		Expect(errors.IsNotFound(r.client.Get(ctx, podKey, &corev1.Pod{}))).To(BeTrue())
+	},
+		Entry("on a fresh PVC", false),
+		Entry("on a PVC already waiting for the image", true),
+	)
+
 	It("Should mark PVC as waiting for VDDK configmap, if not already present", func() {
 		pvc := cc.CreatePvcInStorageClass("testPvc1", "default", &testStorageClass, map[string]string{cc.AnnEndpoint: testEndPoint, cc.AnnImportPod: "testpod", cc.AnnSource: cc.SourceVDDK}, nil, corev1.ClaimPending)
 		reconciler = createImportReconciler(pvc)
@@ -1728,6 +1931,10 @@ var _ = Describe("GetEndpoint", func() {
 })
 
 func createImportReconciler(objects ...runtime.Object) *ImportReconciler {
+	return createImportReconcilerWithBuilder(fake.NewClientBuilder(), objects...)
+}
+
+func createImportReconcilerWithBuilder(builder *fake.ClientBuilder, objects ...runtime.Object) *ImportReconciler {
 	objs := []runtime.Object{}
 	objs = append(objs, objects...)
 
@@ -1744,7 +1951,7 @@ func createImportReconciler(objects ...runtime.Object) *ImportReconciler {
 	objs = append(objs, cdiConfig)
 
 	// Create a fake client to mock API calls.
-	cl := fake.NewClientBuilder().WithScheme(s).WithRuntimeObjects(objs...).Build()
+	cl := builder.WithScheme(s).WithRuntimeObjects(objs...).Build()
 
 	// Increase this if you have more than one event that fires.
 	rec := record.NewFakeRecorder(1)

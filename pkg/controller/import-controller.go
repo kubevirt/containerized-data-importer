@@ -214,7 +214,7 @@ func (r *ImportReconciler) Reconcile(_ context.Context, req reconcile.Request) (
 
 	// only want to update bound condition for relevant type
 	if checkPVC(pvc, cc.AnnEndpoint, log) || checkPVC(pvc, cc.AnnSource, log) {
-		if err := cc.UpdatePVCBoundConditionFromEvents(pvc, r.client, log); err != nil {
+		if err := r.updateBoundCondition(pvc, log); err != nil {
 			return reconcile.Result{}, err
 		}
 	}
@@ -236,6 +236,32 @@ func (r *ImportReconciler) Reconcile(_ context.Context, req reconcile.Request) (
 	}
 
 	return r.reconcilePvc(pvc, log)
+}
+
+func (r *ImportReconciler) updateBoundCondition(pvc *corev1.PersistentVolumeClaim, log logr.Logger) error {
+	if pvc.Annotations[cc.AnnBoundConditionReason] == common.AwaitingVDDK && requiresVDDKImage(pvc) {
+		image, err := r.getVddkImageName(pvc)
+		if err != nil {
+			return err
+		}
+
+		if image == nil {
+			return nil
+		}
+	}
+
+	if err := cc.UpdatePVCBoundConditionFromEvents(pvc, r.client, log); err != nil {
+		return err
+	}
+
+	// Without a PVC event, nothing replaced the VDDK condition, so clear it.
+	if pvc.Annotations[cc.AnnBoundConditionReason] == common.AwaitingVDDK {
+		delete(pvc.Annotations, cc.AnnBoundCondition)
+		delete(pvc.Annotations, cc.AnnBoundConditionMessage)
+		delete(pvc.Annotations, cc.AnnBoundConditionReason)
+		return r.updatePVC(pvc, log)
+	}
+	return nil
 }
 
 func (r *ImportReconciler) findImporterPod(pvc *corev1.PersistentVolumeClaim, log logr.Logger) (*corev1.Pod, error) {
@@ -546,6 +572,10 @@ func (r *ImportReconciler) updatePVC(pvc *corev1.PersistentVolumeClaim, log logr
 	return nil
 }
 
+func requiresVDDKImage(pvc *corev1.PersistentVolumeClaim) bool {
+	return cc.GetSource(pvc) == cc.SourceVDDK && pvc.Annotations[cc.AnnVddkNbdConnection] == ""
+}
+
 func (r *ImportReconciler) createImporterPod(pvc *corev1.PersistentVolumeClaim) error {
 	r.log.V(1).Info("Creating importer POD for PVC", "pvc.Name", pvc.Name)
 	var scratchPvcName *string
@@ -581,18 +611,21 @@ func (r *ImportReconciler) createImporterPod(pvc *corev1.PersistentVolumeClaim) 
 		}
 	}
 
-	if cc.GetSource(pvc) == cc.SourceVDDK && pvc.Annotations[cc.AnnVddkNbdConnection] == "" {
+	if requiresVDDKImage(pvc) {
 		r.log.V(1).Info("Pod requires VDDK sidecar for VMware transfer")
 		anno := pvc.GetAnnotations()
-		if imageName, ok := anno[cc.AnnVddkInitImageURL]; ok {
-			vddkImageName = &imageName
-		} else {
-			if vddkImageName, err = r.getVddkImageName(); err != nil {
-				r.log.V(1).Error(err, "failed to get VDDK image name from configmap")
-			}
+
+		vddkImageName, err = r.getVddkImageName(pvc)
+		if err != nil {
+			return err
 		}
+
 		if vddkImageName == nil {
 			message := fmt.Sprintf("waiting for %s configmap or %s annotation for VDDK image", common.VddkConfigMap, cc.AnnVddkInitImageURL)
+			if anno[cc.AnnBoundCondition] == "false" && anno[cc.AnnBoundConditionMessage] == message && anno[cc.AnnBoundConditionReason] == common.AwaitingVDDK {
+				return errors.New(message)
+			}
+
 			anno[cc.AnnBoundCondition] = "false"
 			anno[cc.AnnBoundConditionMessage] = message
 			anno[cc.AnnBoundConditionReason] = common.AwaitingVDDK
@@ -893,24 +926,22 @@ func (r *ImportReconciler) createScratchPvcForPod(pvc *corev1.PersistentVolumeCl
 	return nil
 }
 
-// Get path to VDDK image from 'v2v-vmware' ConfigMap
-func (r *ImportReconciler) getVddkImageName() (*string, error) {
-	namespace := util.GetNamespace()
-
-	cm := &corev1.ConfigMap{}
-	err := r.uncachedClient.Get(context.TODO(), types.NamespacedName{Name: common.VddkConfigMap, Namespace: namespace}, cm)
-	if k8serrors.IsNotFound(err) {
-		return nil, errors.Errorf("No %s ConfigMap present in namespace %s", common.VddkConfigMap, namespace)
-	}
-
-	image, found := cm.Data[common.VddkConfigDataKey]
-	if found {
-		msg := fmt.Sprintf("Found %s ConfigMap in namespace %s, VDDK image path is: ", common.VddkConfigMap, namespace)
-		r.log.V(1).Info(msg, common.VddkConfigDataKey, image)
+// getVddkImageName reads the image from the PVC annotation, falling back to the VDDK ConfigMap.
+func (r *ImportReconciler) getVddkImageName(pvc *corev1.PersistentVolumeClaim) (*string, error) {
+	if image, ok := pvc.Annotations[cc.AnnVddkInitImageURL]; ok {
 		return &image, nil
 	}
 
-	return nil, errors.Errorf("found %s ConfigMap in namespace %s, but it does not contain a '%s' entry", common.VddkConfigMap, namespace, common.VddkConfigDataKey)
+	cm := &corev1.ConfigMap{}
+	if err := r.uncachedClient.Get(context.TODO(), types.NamespacedName{Name: common.VddkConfigMap, Namespace: util.GetNamespace()}, cm); err != nil {
+		return nil, client.IgnoreNotFound(err)
+	}
+
+	if image, ok := cm.Data[common.VddkConfigDataKey]; ok {
+		return &image, nil
+	}
+
+	return nil, nil
 }
 
 // getVddkNodeSelector reads the optional node-selector key from the VDDK extra-args
