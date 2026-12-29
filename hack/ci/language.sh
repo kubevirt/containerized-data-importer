@@ -29,7 +29,8 @@ VIOLATIONS=$(git grep -iI -E $PHRASES -- \
         -e 'travis-ci/gimme' \
         -e 'node01.*Ready' \
         -e 'actions/checkout' \
-        -e 'coverallsapp/github-action')
+        -e 'coverallsapp/github-action' \
+        -e 'Masterminds/semver')
 # Allowed exceptions
 
 if [ ! -z "${VIOLATIONS}" ]; then

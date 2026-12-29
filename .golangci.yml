@@ -31,6 +31,11 @@ issues:
     # Outdated warning, it only applies to Go < 1.22
     # G601: Implicit memory aliasing in for loop.
     - G601
+    # TODO: Address deprecated API usage (SA1019) async
+    - "SA1019: informers.NewFilteredSharedInformerFactory is deprecated"
+    - "SA1019: mgr.GetEventRecorderFor is deprecated"
+    - "SA1019: res.*\\.Requeue is deprecated"
+    - "SA1019: v1.Endpoints is deprecated"
 
 linters-settings:
   errorlint:
