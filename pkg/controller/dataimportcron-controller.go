@@ -693,6 +693,13 @@ func (r *DataImportCronReconciler) updateContainerImageDesiredDigest(ctx context
 
 	if err := r.client.Get(ctx, nn, pod); err == nil {
 		digest, err := fetchContainerImageDigest(pod)
+		if digest == "" && pod.Status.Phase == corev1.PodFailed {
+			// The pod is not restarted, so it will never report a digest. Delete it, the next poll creates a new one.
+			if err := r.client.Delete(ctx, pod); cc.IgnoreNotFound(err) != nil {
+				return false, err
+			}
+			return false, errors.Errorf("Poller pod %s failed: %s", podName, getPodFailure(pod))
+		}
 		if err != nil || digest == "" {
 			return false, err
 		}
@@ -809,6 +816,18 @@ func fetchContainerImageDigest(pod *corev1.Pod) (string, error) {
 	}
 
 	return imageID[idx:], nil
+}
+
+func getPodFailure(pod *corev1.Pod) string {
+	if pod.Status.Reason != "" {
+		return fmt.Sprintf("%s: %s", pod.Status.Reason, pod.Status.Message)
+	}
+	for _, status := range slices.Concat(pod.Status.InitContainerStatuses, pod.Status.ContainerStatuses) {
+		if t := status.State.Terminated; t != nil && t.ExitCode != 0 {
+			return fmt.Sprintf("container %s exited with code %d: %s", status.Name, t.ExitCode, t.Message)
+		}
+	}
+	return "unknown reason"
 }
 
 func (r *DataImportCronReconciler) updatePvcDesiredDigest(ctx context.Context, dataImportCron *cdiv1.DataImportCron) error {
