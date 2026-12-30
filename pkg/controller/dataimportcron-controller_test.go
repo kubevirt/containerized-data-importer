@@ -606,6 +606,65 @@ var _ = Describe("All DataImportCron Tests", func() {
 			Expect(cron.Annotations[AnnSourceDesiredDigest]).To(Equal(testDigest))
 		})
 
+		DescribeTable("Should replace a poller Pod that failed without reporting a digest because it was", func(status corev1.PodStatus, expectedErr string) {
+			cron = newDataImportCron(cronName)
+			cron.Spec.Template.Spec.Source.Registry.PullMethod = ptr.To(cdiv1.RegistryPullNode)
+			reconciler = createDataImportCronReconciler(cron)
+
+			_, err := reconciler.Reconcile(context.TODO(), cronReq)
+			Expect(err).ToNot(HaveOccurred())
+
+			pollerPod := &corev1.Pod{}
+			err = reconciler.client.Get(context.TODO(), pollerPodKey(cron), pollerPod)
+			Expect(err).ToNot(HaveOccurred())
+			pollerPod.Status = status
+			err = reconciler.client.Status().Update(context.TODO(), pollerPod)
+			Expect(err).ToNot(HaveOccurred())
+
+			_, err = reconciler.Reconcile(context.TODO(), cronReq)
+			Expect(err).To(MatchError(ContainSubstring(expectedErr)))
+			err = reconciler.client.Get(context.TODO(), pollerPodKey(cron), pollerPod)
+			Expect(k8serrors.IsNotFound(err)).To(BeTrue())
+
+			_, err = reconciler.Reconcile(context.TODO(), cronReq)
+			Expect(err).ToNot(HaveOccurred())
+			err = reconciler.client.Get(context.TODO(), pollerPodKey(cron), pollerPod)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(pollerPod.Status.Phase).To(BeEmpty())
+		},
+			Entry("rejected by the kubelet", corev1.PodStatus{
+				Phase:   corev1.PodFailed,
+				Reason:  "NodeShutdown",
+				Message: "Pod was rejected as the node is shutting down.",
+			}, "NodeShutdown: Pod was rejected as the node is shutting down."),
+			Entry("evicted while its image was pulled", corev1.PodStatus{
+				Phase:   corev1.PodFailed,
+				Reason:  "Evicted",
+				Message: "The node was low on resource: ephemeral-storage.",
+				ContainerStatuses: []corev1.ContainerStatus{{
+					Name: "image-container",
+					State: corev1.ContainerState{
+						Terminated: &corev1.ContainerStateTerminated{ExitCode: 137, Reason: "ContainerStatusUnknown"},
+					},
+				}},
+			}, "Evicted: The node was low on resource: ephemeral-storage."),
+			Entry("stopped by a failed init container", corev1.PodStatus{
+				Phase: corev1.PodFailed,
+				InitContainerStatuses: []corev1.ContainerStatus{{
+					Name: "init",
+					State: corev1.ContainerState{
+						Terminated: &corev1.ContainerStateTerminated{ExitCode: 1, Reason: "Error", Message: "cp: No space left on device"},
+					},
+				}},
+				ContainerStatuses: []corev1.ContainerStatus{{
+					Name: "image-container",
+					State: corev1.ContainerState{
+						Waiting: &corev1.ContainerStateWaiting{Reason: "PodInitializing"},
+					},
+				}},
+			}, "container init exited with code 1: cp: No space left on device"),
+		)
+
 		It("Should recreate DataVolume if the last import was deleted", func() {
 			cron = newDataImportCron(cronName)
 			cron.Annotations[AnnSourceDesiredDigest] = testDigest
