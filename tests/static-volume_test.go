@@ -70,6 +70,9 @@ var _ = Describe("checkStaticVolume tests", func() {
 			err = utils.WaitForDataVolumePhaseWithTimeout(f, f.Namespace.Name, cdiv1.Succeeded, dv.Name, 300*time.Second)
 			Expect(err).ToNot(HaveOccurred())
 
+			err = utils.WaitForPersistentVolumeClaimPhase(f.K8sClient, dv.Namespace, corev1.ClaimBound, dv.Name)
+			Expect(err).ToNot(HaveOccurred())
+
 			pvc, err := f.K8sClient.CoreV1().PersistentVolumeClaims(dv.Namespace).Get(context.TODO(), dv.Name, metav1.GetOptions{})
 			Expect(err).ToNot(HaveOccurred())
 			pvName = pvc.Spec.VolumeName
