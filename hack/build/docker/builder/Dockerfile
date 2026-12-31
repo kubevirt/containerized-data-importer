@@ -6,7 +6,6 @@ FROM quay.io/centos/centos:stream${CENTOS_STREAM_VERSION}
 LABEL maintainer="The KubeVirt Project <kubevirt-dev@googlegroups.com>"
 
 ARG CENTOS_STREAM_VERSION
-ARG ARCH
 
 # Fail early if the build-arg is missing or does not match the base image.
 RUN test -n "${CENTOS_STREAM_VERSION}" && . /etc/os-release && test "${VERSION_ID%%.*}" = "${CENTOS_STREAM_VERSION}"
@@ -79,8 +78,10 @@ ENV BAZEL_VERSION=6.5.0
 COPY output-bazel-arch.sh /output-bazel-arch.sh
 
 # Consider using multi-stage builds here instead
-RUN if test "${ARCH}" != "s390x"; then \
-		curl -L -o /usr/bin/bazel https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-linux-$(sh /output-bazel-arch.sh) && \
+# Bazel 6.5.0 has no Linux s390x binary.
+RUN bazel_arch=$(sh /output-bazel-arch.sh) && \
+    if test "${bazel_arch}" != "s390x"; then \
+		curl --proto '=https' -fL -o /usr/bin/bazel "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-linux-${bazel_arch}" && \
 		chmod +x /usr/bin/bazel; \
     fi
 

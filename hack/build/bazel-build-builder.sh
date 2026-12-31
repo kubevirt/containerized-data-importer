@@ -129,9 +129,9 @@ if [[ "${MODE}" == "build" ]]; then
             echo "ERROR: 'build' with buildah requires CDI_CRI=podman (set KUBEVIRTCI_RUNTIME=podman), got '${CDI_CRI}'" >&2
             exit 1
         fi
-        (cd ${BUILDER_SPEC} && buildah build --platform ${native_platform} --build-arg CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION} --build-arg ARCH=${ARCH} --tag ${BUILDER_MANIFEST} .)
+        (cd ${BUILDER_SPEC} && buildah build --platform ${native_platform} --build-arg CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION} --tag ${BUILDER_MANIFEST} .)
     else
-        (cd ${BUILDER_SPEC} && docker build --platform ${native_platform} --build-arg CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION} --build-arg ARCH=${ARCH} --tag ${BUILDER_MANIFEST} .)
+        (cd ${BUILDER_SPEC} && docker build --platform ${native_platform} --build-arg CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION} --tag ${BUILDER_MANIFEST} .)
     fi
     echo "Image: ${BUILDER_MANIFEST}"
     echo "Use it with:"
@@ -171,11 +171,11 @@ elif [[ "${CDI_CONTAINER_BUILDCMD}" == "buildah" ]]; then
         done
     fi
 
-    (cd ${BUILDER_SPEC} && buildah build ${BUILDAH_PLATFORM_FLAG} --build-arg CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION} --build-arg ARCH=${ARCH} --manifest ${BUILDER_MANIFEST} .)
+    (cd ${BUILDER_SPEC} && buildah build ${BUILDAH_PLATFORM_FLAG} --build-arg CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION} --manifest ${BUILDER_MANIFEST} .)
     buildah manifest push --all ${BUILDER_MANIFEST} docker://${BUILDER_MANIFEST}
     DIGEST=$(podman inspect $(podman images | grep ${UNTAGGED_BUILDER_IMAGE} | grep ${BUILDER_TAG} | awk '{ print $3 }') | jq '.[]["Digest"]')
 else
-    (cd ${BUILDER_SPEC} && docker build --build-arg CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION} --build-arg ARCH=${ARCH} --tag ${BUILDER_MANIFEST} .)
+    (cd ${BUILDER_SPEC} && docker build --build-arg CENTOS_STREAM_VERSION=${CDI_CENTOS_STREAM_VERSION} --tag ${BUILDER_MANIFEST} .)
     docker push ${BUILDER_MANIFEST}
     DIGEST=$(docker images --digests | grep ${UNTAGGED_BUILDER_IMAGE} | grep ${BUILDER_TAG} | awk '{ print $4 }')
 fi
