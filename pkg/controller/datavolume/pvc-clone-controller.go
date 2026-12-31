@@ -569,7 +569,11 @@ func (r *PvcCloneReconciler) detectCloneSize(syncState *dvSyncState) (bool, erro
 			}
 		}
 	} else {
-		// Value() rounds up, AsInt64() fails if the capacity is not a whole number of bytes, e.g. 1.1Gi
+		if sourceCapacity.IsZero() {
+			// the source is not bound yet
+			return false, nil
+		}
+		// Value() rounds up a capacity that is not a whole number of bytes, e.g. 1.1Gi
 		targetSize = sourceCapacity.Value()
 	}
 

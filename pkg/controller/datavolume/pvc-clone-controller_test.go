@@ -1129,6 +1129,27 @@ var _ = Describe("All DataVolume Tests", func() {
 			Expect(done).To(BeTrue())
 			Expect(targetPvc.Spec.Resources.Requests.Storage().Value()).To(Equal(int64(1181116007)))
 		})
+
+		It("Should wait when the source has no capacity yet", func() {
+			dv := newCloneDataVolumeWithEmptyStorage("test-dv", "default")
+			cloneStrategy := cdiv1.CloneStrategyHostAssisted
+			storageProfile := createStorageProfileWithCloneStrategy(scName, []cdiv1.ClaimPropertySet{
+				{AccessModes: accessMode, VolumeMode: &BlockMode}}, &cloneStrategy)
+
+			pvc := CreatePvcInStorageClass("test", metav1.NamespaceDefault, &scName, nil, nil, corev1.ClaimBound)
+			pvc.Spec.VolumeMode = &BlockMode
+			pvc.Status.Capacity = corev1.ResourceList{corev1.ResourceStorage: resource.MustParse("0")}
+			reconciler := createCloneReconciler(dv, pvc, storageProfile, sc)
+
+			pvcSpec, err := renderPvcSpec(reconciler.client, reconciler.recorder, reconciler.log, dv, nil)
+			Expect(err).ToNot(HaveOccurred())
+
+			targetPvc := createTargetPvc(pvcSpec)
+			done, err := reconciler.detectCloneSize(syncState(dv, targetPvc, &targetPvc.Spec))
+			Expect(err).ToNot(HaveOccurred())
+			Expect(done).To(BeFalse())
+			Expect(targetPvc.Spec.Resources.Requests.Storage().IsZero()).To(BeTrue())
+		})
 	})
 })
 
