@@ -569,7 +569,12 @@ func (r *PvcCloneReconciler) detectCloneSize(syncState *dvSyncState) (bool, erro
 			}
 		}
 	} else {
-		targetSize, _ = sourceCapacity.AsInt64()
+		if sourceCapacity.IsZero() {
+			// the source is not bound yet
+			return false, nil
+		}
+		// Value() rounds up a capacity that is not a whole number of bytes, e.g. 1.1Gi
+		targetSize = sourceCapacity.Value()
 	}
 
 	var isPermissiveClone bool
