@@ -81,7 +81,7 @@ COPY output-bazel-arch.sh /output-bazel-arch.sh
 # Bazel 6.5.0 has no Linux s390x binary.
 RUN bazel_arch=$(sh /output-bazel-arch.sh) && \
     if test "${bazel_arch}" != "s390x"; then \
-		curl -fL -o /usr/bin/bazel "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-linux-${bazel_arch}" && \
+		curl --proto '=https' -fL -o /usr/bin/bazel "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-linux-${bazel_arch}" && \
 		chmod +x /usr/bin/bazel; \
     fi
 
