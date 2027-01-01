@@ -57,6 +57,13 @@ var _ = Describe("Validating Webhook", func() {
 			Expect(resp.Allowed).To(BeFalse())
 		})
 
+		It("should reject VolumeImportSource with nil source", func() {
+			importCR := newVolumeImportSource(cdiv1.DataVolumeKubeVirt, nil)
+			resp := validateVolumeImportSourceCreate(importCR)
+			Expect(resp.Allowed).To(BeFalse())
+			Expect(resp.Result.Message).To(ContainSubstring("Missing VolumeImport source"))
+		})
+
 		It("should reject VolumeImportSource with invalid ContentType", func() {
 			importCR := newVolumeImportSource(cdiv1.DataVolumeContentType("invalid"), &cdiv1.ImportSourceType{})
 			resp := validateVolumeImportSourceCreate(importCR)
