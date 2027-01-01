@@ -33,10 +33,12 @@ import (
 
 func validateNumberOfSources(source interface{}, sourceKind string, field *field.Path) []metav1.StatusCause {
 	numberOfSources := 0
-	s := reflect.ValueOf(source).Elem()
-	for i := 0; i < s.NumField(); i++ {
-		if !reflect.ValueOf(s.Field(i).Interface()).IsNil() {
-			numberOfSources++
+	if v := reflect.ValueOf(source); !v.IsNil() {
+		s := v.Elem()
+		for i := 0; i < s.NumField(); i++ {
+			if !reflect.ValueOf(s.Field(i).Interface()).IsNil() {
+				numberOfSources++
+			}
 		}
 	}
 	if numberOfSources == 0 {
